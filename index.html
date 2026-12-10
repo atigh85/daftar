@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 10:28";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 10:31";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -1248,7 +1248,7 @@ $('#bk-now').addEventListener('click',()=>exportBackup());
    Android refreshes an installed app's icon by itself. An iPhone keeps the picture it took
    when the app was added, so iPhone users get a one-time guide: back up, re-add, restore.
    Raise ICON_VER whenever the icon changes again. */
-const ICON_VER='blue-2026-12',ICONKEY='daftar-icon';
+const ICON_VER='blue-2026-12',ICONKEY='daftar-icon',ICON_DATE='2026-12-10'; // ICON_DATE: the day the new icon went live
 const isIOS=()=>!/Android/i.test(navigator.userAgent)&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
 const isHomeApp=()=>navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
 const hasData=()=>COLS.some(c=>state[c].length>0);
@@ -1258,6 +1258,10 @@ function iconBannerCheck(force){
   if(!LOCAL)return;
   let later=false;try{later=!!sessionStorage.getItem('icon-later');}catch(e){}
   // a freshly re-added app is empty: nothing to protect, and it already has the new icon
+  // an app added on or after ICON_DATE already has the new icon. Its daily copies all start
+  // then, while an app that still has the old icon kept copies from earlier days. So once the
+  // user has re-added the app and restored their data, the guide goes away by itself.
+  if(!force&&!iconSeen()&&isIOS()&&isHomeApp()&&hasData()&&!getSnaps().some(x=>x.day<ICON_DATE))markIconSeen();
   const show=force||(isIOS()&&isHomeApp()&&hasData()&&!iconSeen()&&!later);
   $('#icon-banner').hidden=!show;
   bannerCheck();
