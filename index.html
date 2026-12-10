@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 09:47";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 10:09";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -123,6 +123,12 @@ section.view{display:none;flex-direction:column;gap:14px}
 section.view.on{display:flex}
 .card{background:var(--surface);border:0;border-radius:18px;padding:16px;box-shadow:var(--shadow)}
 #bk-banner{background:var(--warn-soft);box-shadow:inset 0 0 0 1.5px var(--warn)}
+#icon-banner{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
+#icon-banner h2{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:17px}
+#icon-banner h2 svg{width:34px;height:34px;flex:none}
+#icon-banner ol{margin:8px 0 10px;padding-inline-start:22px;display:flex;flex-direction:column;gap:4px}
+#icon-banner .must{color:var(--bad);font-weight:600;font-size:14px;margin:0 0 10px}
+.brand .mark{cursor:pointer}
 .card h2{font-size:17px;margin:0 0 12px}
 .cmd form{display:flex;flex-wrap:wrap;gap:8px}
 .cmd input{flex:1 1 200px}
@@ -238,7 +244,7 @@ dialog h2{margin:0;font-size:18px}
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <svg class="mark" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="mark-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a78ff"/><stop offset="1" stop-color="#183c9e"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#mark-g)"/><path d="M246 140 C312 200 348 262 348 316 C348 356 322 376 282 376 L160 376" fill="none" stroke="#fff" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/><circle cx="368" cy="136" r="38" fill="#2fe0ae"/></svg>
+      <svg class="mark" id="mark" viewBox="0 0 512 512" role="button" tabindex="0" aria-label="تحديث أيقونة التطبيق على الهاتف"><defs><linearGradient id="mark-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a78ff"/><stop offset="1" stop-color="#183c9e"/></linearGradient></defs><g id="mark-art"><rect width="512" height="512" rx="116" fill="url(#mark-g)"/><path d="M246 140 C312 200 348 262 348 316 C348 356 322 376 282 376 L160 376" fill="none" stroke="#fff" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/><circle cx="368" cy="136" r="38" fill="#2fe0ae"/></g></svg>
       <div class="txt">
         <h1>دفتر التجارة</h1>
         <span id="biz-name">مشتريات، مبيعات، وحسابات الزبناء والموردين</span>
@@ -251,6 +257,24 @@ dialog h2{margin:0;font-size:18px}
   <div class="card" id="bk-banner" hidden style="border-color:var(--warn)">
     <div class="bar" style="margin:0"><span>لم تُحفظ نسخة خارجية من بياناتك اليوم.</span>
       <div class="actions"><button class="btn small" id="bk-now" type="button">احفظ نسخة اليوم</button><button class="btn ghost small" id="bk-later" type="button">لاحقًا</button></div>
+    </div>
+  </div>
+
+  <!-- iPhone only: the home-screen icon never refreshes by itself, so walk the user through it once -->
+  <div class="card" id="icon-banner" hidden>
+    <h2><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#mark-art"/></svg>الشعار الجديد جاهز لأيقونة الهاتف</h2>
+    <span class="note" style="font-size:14px">الآيفون لا يغيّر أيقونة الشاشة الرئيسية وحده. خطوات مرة واحدة فقط (دقيقتان):</span>
+    <ol>
+      <li>اضغط «نزّل نسخة احتياطية» واحفظ الملف في «الملفات».</li>
+      <li>احذف أيقونة «دفتر التجارة» من الشاشة الرئيسية.</li>
+      <li>افتح <bdi dir="ltr">atigh85.github.io/daftar</bdi> في Safari، ثم زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</li>
+      <li>افتح التطبيق الجديد ← الإعدادات ← «استرجاع من نسخة» واختر الملف.</li>
+    </ol>
+    <p class="must">مهم: حذف الأيقونة على الآيفون يحذف البيانات المحفوظة داخلها، لذلك لا تتخطَّ الخطوة 1.</p>
+    <div class="actions">
+      <button class="btn small" id="icon-bk" type="button">نزّل نسخة احتياطية</button>
+      <button class="btn ghost small" id="icon-later" type="button">لاحقًا</button>
+      <button class="btn ghost small" id="icon-done" type="button">تم، لا تُظهره مجددًا</button>
     </div>
   </div>
 
@@ -519,7 +543,7 @@ function initLocal(){
   setSync(ok?'محفوظ على هذا الجهاز':'الحفظ غير متاح في هذا المتصفح',!ok);
   $('#bk-block').hidden=false;
   $('#app-version').innerHTML='الإصدار <bdi dir="ltr">'+esc(BUILD)+'</bdi>';
-  dailySnapshot();bannerCheck();
+  dailySnapshot();bannerCheck();iconBannerCheck();
   renderAll();
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
@@ -1201,23 +1225,55 @@ function bannerCheck(){
   if(!LOCAL)return;
   let show=false;
   try{show=localStorage.getItem('daftar-dirty')==='1'&&localStorage.getItem('daftar-exported')!==today()&&!sessionStorage.getItem('bk-later');}catch(e){}
-  $('#bk-banner').hidden=!show;
+  // the iPhone icon guide already starts with a backup: one message at a time
+  $('#bk-banner').hidden=!show||!$('#icon-banner').hidden;
 }
-function exportBackup(){
+function exportBackup(forIcon){
   const o={app:'daftar',version:2,saved:today(),settings:state.settings};COLS.forEach(c=>{o[c]=state[c];});
+  // a copy made to move into the re-added app: restoring it there marks the new icon as done
+  if(forIcon===true)o.iconVer=ICON_VER;
   saveFile('نسخة احتياطية - دفتر التجارة.json',new Blob([JSON.stringify(o)]));
   try{localStorage.setItem('daftar-exported',today());localStorage.setItem('daftar-dirty','0');}catch(e){}
   if(lowSpace){lowSpace=false;setSync('محفوظ على هذا الجهاز');}
   bannerCheck();
 }
-$('#bk-save').addEventListener('click',exportBackup);
-$('#bk-now').addEventListener('click',exportBackup);
+$('#bk-save').addEventListener('click',()=>exportBackup());
+$('#bk-now').addEventListener('click',()=>exportBackup());
+
+/* ---------- new home-screen icon (iPhone) ----------
+   Android refreshes an installed app's icon by itself. An iPhone keeps the picture it took
+   when the app was added, so iPhone users get a one-time guide: back up, re-add, restore.
+   Raise ICON_VER whenever the icon changes again. */
+const ICON_VER='blue-2026-12',ICONKEY='daftar-icon';
+const isIOS=()=>!/Android/i.test(navigator.userAgent)&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+const isHomeApp=()=>navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
+const hasData=()=>COLS.some(c=>state[c].length>0);
+function iconSeen(){try{return localStorage.getItem(ICONKEY)===ICON_VER;}catch(e){return true;}}
+function markIconSeen(){try{localStorage.setItem(ICONKEY,ICON_VER);}catch(e){}}
+function iconBannerCheck(force){
+  if(!LOCAL)return;
+  let later=false;try{later=!!sessionStorage.getItem('icon-later');}catch(e){}
+  // a freshly re-added app is empty: nothing to protect, and it already has the new icon
+  const show=force||(isIOS()&&isHomeApp()&&hasData()&&!iconSeen()&&!later);
+  $('#icon-banner').hidden=!show;
+  bannerCheck();
+}
+$('#icon-bk').addEventListener('click',()=>exportBackup(true));
+$('#icon-later').addEventListener('click',()=>{try{sessionStorage.setItem('icon-later','1');}catch(e){}$('#icon-banner').hidden=true;bannerCheck();});
+$('#icon-done').addEventListener('click',()=>{markIconSeen();$('#icon-banner').hidden=true;bannerCheck();});
+// tapping the logo: the guide on an iPhone, a short note elsewhere
+const onMark=()=>{
+  if(isIOS()){iconBannerCheck(true);$('#icon-banner').scrollIntoView({block:'start',behavior:'smooth'});}
+  else toast('على أندرويد تتحدّث أيقونة التطبيق وحدها خلال يوم أو يومين من فتحه.');
+};
+$('#mark').addEventListener('click',onMark);
+$('#mark').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onMark();}});
 $('#bk-later').addEventListener('click',()=>{try{sessionStorage.setItem('bk-later','1');}catch(e){}$('#bk-banner').hidden=true;});
-function restored(msg){current.cust=null;current.supp=null;persist();renderAll();closeDialog(dlg);toast(msg);}
+function restored(msg){current.cust=null;current.supp=null;persist();renderAll();closeDialog(dlg);iconBannerCheck();toast(msg);}
 let pendingBackup=null;
 $('#bk-load').addEventListener('click',()=>{
   const b=$('#bk-load');
-  if(pendingBackup){loadData(pendingBackup);pendingBackup=null;b.textContent='استرجاع من نسخة';b.classList.remove('armed');restored('استُرجعت البيانات من النسخة');return;}
+  if(pendingBackup){if(pendingBackup.iconVer===ICON_VER)markIconSeen();loadData(pendingBackup);pendingBackup=null;b.textContent='استرجاع من نسخة';b.classList.remove('armed');restored('استُرجعت البيانات من النسخة');return;}
   $('#bk-file').click();
 });
 $('#bk-file').addEventListener('change',async e=>{
