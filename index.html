@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 14:08";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 14:18";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -274,6 +274,16 @@ dialog h2{margin:0;font-size:18px}
 .rs-actions .btn{flex:1;min-height:48px}
 #toast{position:fixed;inset-inline:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:40;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(10,20,50,.3);text-align:center;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
+#toast.act{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:start}
+#toast .undo{border:0;background:var(--accent-soft);color:var(--accent);font-weight:700;border-radius:10px;padding:7px 14px;min-height:38px;flex:none}
+.month .mh{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.month .mrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.month .mrow div{display:flex;flex-direction:column;min-width:0}
+.month .mrow span{font-size:12px;color:var(--muted)}
+.month .mrow b{font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.phacts.four{grid-template-columns:1fr 1fr}
+.btn.wa{text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center;color:#128c4a;border-color:#128c4a}
+.sortseg{margin-bottom:10px;max-width:320px}
 #toast.in-dlg{top:calc(12px + env(safe-area-inset-top));bottom:auto}
 #toast.err{background:var(--bad);color:#fff}
 @media (max-width:640px){
@@ -375,6 +385,8 @@ dialog h2{margin:0;font-size:18px}
     </form>
     <details class="ex"><summary>أمثلة</summary><p class="note">اشتريت من أحمد أرز بخمسين ألف · بعت لمحمد سكر بعشرة آلاف ودفع ثلاثة آلاف · محمد دفع خمسة آلاف · كشف حساب محمد</p></details>
   </div>
+
+  <div class="card month" id="month"></div>
 
   <div class="summary" id="summary"></div>
   </section>
@@ -743,6 +755,12 @@ function renderSummary(){
     '<div class="pcard"><div class="lbl">المشتريات</div><div class="val">'+money(p)+'</div>'+
       '<div class="meter" role="img" aria-label="دُفع '+pp+'%"><i style="width:'+pp+'%"></i></div>'+
       '<div class="split"><span class="credit">المدفوع: <b>'+money(paid)+'</b></span><span class="warn-t">الباقي للموردين: <b>'+money(owe)+'</b></span></div></div>';
+  const mon=today().slice(0,7),inM=r=>String(r.date||'').slice(0,7)===mon;
+  const mName=MONTHS[+mon.slice(5)-1];
+  $('#month').innerHTML='<div class="mh">هذا الشهر · '+mName+'</div><div class="mrow">'+
+    '<div><span>المبيعات</span><b>'+amt(sumC(state.sales.filter(inM)))+'</b></div>'+
+    '<div><span>المقبوض</span><b class="credit">'+amt(sumC(state.payments.filter(inM)))+'</b></div>'+
+    '<div><span>المشتريات</span><b>'+amt(sumC(state.purchases.filter(inM)))+'</b></div></div>';
   $('#biz-name').textContent=state.settings.biz||'مشتريات، مبيعات، وحسابات الزبناء والموردين';
 }
 /* day headings for the lists: اليوم / أمس / 9 ديسمبر (the year only when it is not this year) */
@@ -793,6 +811,7 @@ function partyView(k){
         '<button class="btn small" id="'+k+'-img" type="button">'+IMG_LABEL+'</button>'+
         '<button class="btn ghost small" id="'+k+'-monthly" type="button">الدفعات الشهرية</button>'+
       '</div></div>'+
+      '<div class="seg sortseg" role="group" aria-label="الترتيب"><button type="button" data-sort="bal">الأكثر باقيًا</button><button type="button" data-sort="name">حسب الاسم</button></div>'+
       '<div class="scroll" id="'+k+'-list"></div>'+
     '</div></div>'+
   '<div id="'+k+'-detail" style="display:none;flex-direction:column;gap:12px">'+
@@ -800,8 +819,9 @@ function partyView(k){
     '<div class="card ph">'+
       '<h2 id="'+k+'-dname"></h2><div class="sub" id="'+k+'-dsub"></div>'+
       '<div class="phbal" id="'+k+'-figs"></div>'+
-      '<div class="phacts">'+
+      '<div class="phacts'+(k==='cust'?' four':'')+'">'+
         '<button class="btn" id="'+k+'-addpay" type="button">+ دفعة</button>'+
+        (k==='cust'?'<a class="btn ghost wa" id="cust-remind" target="_blank" rel="noopener">تذكير واتساب</a>':'')+
         '<button class="btn ghost" id="'+k+'-expimg" type="button" title="'+IMG_LABEL+'">الكشف</button>'+
         '<button class="btn ghost" id="'+k+'-expdebt" type="button">باقي الدين</button>'+
       '</div>'+
@@ -810,6 +830,7 @@ function partyView(k){
     '<div id="'+k+'-ledger"></div>'+
   '</div>';
 }
+function getSort(k){try{return localStorage.getItem('daftar-sort-'+k)==='name'?'name':'bal';}catch(e){return 'bal';}}
 function renderParty(k){
   const K=KINDS[k],all=partyList(k);
   $('#'+k+'-names').innerHTML=all.map(c=>'<option value="'+esc(c.name)+'">').join('');
@@ -819,7 +840,10 @@ function renderParty(k){
   if(c){renderDetail(k,c);return;}
   const q=norm($('#'+k+'-q').value);
   const hits=q?matchNames(k,q):null;
-  const rows=hits?all.filter(x=>hits.indexOf(x.name)>=0):all;
+  const sortBy=getSort(k);
+  document.querySelectorAll('#'+k+'-index [data-sort]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sort===sortBy)));
+  let rows=hits?all.filter(x=>hits.indexOf(x.name)>=0):all;
+  if(sortBy==='name'&&!hits)rows=rows.slice().sort((a,b)=>a.name.localeCompare(b.name,'ar'));
   if(!rows.length){$('#'+k+'-list').innerHTML='<p class="empty">'+(q?K.noMatch:K.emptyReg)+'</p>';return;}
   $('#'+k+'-list').innerHTML='<div class="list">'+rows.map(x=>{
     const w=balanceWords(x.bal,k),cls=x.bal>0?'due':x.bal<0?'adv':'credit';
@@ -836,6 +860,12 @@ function renderDetail(k,c){
   const bcls=c.bal>0?'due':c.bal<0?'adv':'ok';
   $('#'+k+'-figs').innerHTML='<div><div class="lbl">'+(c.bal>0?K.dueWord:w.label)+'</div><div class="big '+bcls+'">'+amt(Math.abs(c.bal))+' <small>'+esc(cur())+'</small></div></div>'+
     '<div class="side">'+K.fig1+' <b>'+amt(c.debit)+'</b><br>'+K.fig2+' <b class="credit">'+amt(c.credit)+'</b></div>';
+  if(k==='cust'){
+    const a=$('#cust-remind'),ph=String(c.phone||'').replace(/[^\d]/g,''),to=ph.length===8?'222'+ph:ph.replace(/^00/,'');
+    const msg='السلام عليكم '+c.name+'،\nنذكّركم بأن الباقي في حسابكم'+(state.settings.biz?' لدى '+state.settings.biz:'')+' هو '+fmt(c.bal)+' '+cur()+'.\nوشكرًا لكم.';
+    a.href='https://wa.me/'+to+'?text='+encodeURIComponent(msg);a.hidden=!(c.bal>0);
+    $('#cust-detail .phacts').classList.toggle('four',c.bal>0);
+  }
   if(!rows.length){$('#'+k+'-ledger').innerHTML='<p class="empty">لا توجد حركات على هذا الحساب بعد.</p>';return;}
   $('#'+k+'-ledger').innerHTML='<div class="list">'+rows.slice().reverse().map(r=>
     '<button class="it" type="button" data-edit="'+r.col+'" data-id="'+esc(r.id)+'"><span class="m"><span class="n">'+esc(r.desc)+'</span><span class="d">'+dayLabel(r.date)+'</span></span>'+
@@ -861,11 +891,41 @@ function openParty(k,name){
 
 /* ---------- toast & guards ---------- */
 let toastT;
-function toast(msg,err){const t=$('#toast'),dl=[...document.querySelectorAll('dialog[open]')].pop()||document.body;if(t.parentNode!==dl)dl.appendChild(t);t.classList.toggle('in-dlg',dl!==document.body);t.textContent=msg;t.classList.add('show');t.classList.toggle('err',!!err);clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove('show','err');},3200);}
+let undoFn=null;
+function undoToast(msg,fn){
+  toast(msg);undoFn=fn;const t=$('#toast'),b=document.createElement('button');
+  b.type='button';b.className='undo';b.textContent='تراجع';t.appendChild(b);t.classList.add('act');
+  clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove('show','act');undoFn=null;},6000);
+}
+function toast(msg,err){undoFn=null;$('#toast').classList.remove('act');const t=$('#toast'),dl=[...document.querySelectorAll('dialog[open]')].pop()||document.body;if(t.parentNode!==dl)dl.appendChild(t);t.classList.toggle('in-dlg',dl!==document.body);t.textContent=msg;t.classList.add('show');t.classList.toggle('err',!!err);clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove('show','err');},3200);}
+// paying more than the value is allowed (it leaves a credit) but is usually a typo: ask once, accept on the second press
+function overOk(form,sel,paid,amount){
+  const key=paid+'/'+amount;
+  if(!(paid>amount)||form.dataset.over===key)return true;
+  form.dataset.over=key;
+  bad(sel,'المدفوع ('+fmt(cents(paid))+') أكبر من القيمة ('+fmt(cents(amount))+'). إن كان صحيحًا اضغط الزر مرة أخرى.');
+  return false;
+}
 function bad(sel,msg){toast(msg,true);const el=$(sel);if(el)el.focus();return false;}
 function guard(){if(!ready){toast('لحظة، جارٍ تجهيز الحفظ…');return false;}return true;}
 function saveFailed(e){toast(e&&e.code==='quota_exceeded'?'امتلأت مساحة البيانات. احذف سجلات قديمة ثم أعد المحاولة.':'تعذّر الحفظ. قد لا تملك صلاحية التعديل على هذه الصفحة.',true);}
-function openDialog(d){if(d.showModal)d.showModal();else d.setAttribute('open','');}
+function openDialog(d){
+  if(d.showModal){if(!d.open)d.showModal();}else d.setAttribute('open','');
+  // one history step per open window, so the phone's back button closes it instead of leaving the app
+  if(!d._hist){d._hist=true;try{history.pushState({dlg:d.id},'');}catch(e){}}
+}
+let popping=false,selfBack=0;
+// take back the window's history step right away (the 'close' event can arrive late), unless the back button closed it
+function dropHist(d){
+  if(!d._hist)return;d._hist=false;
+  if(!popping){selfBack++;try{history.back();}catch(e){selfBack--;}}
+}
+document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('cancel',()=>dropHist(d));d.addEventListener('close',()=>dropHist(d));});
+window.addEventListener('popstate',()=>{
+  if(selfBack>0){selfBack--;return;} // our own step back after a window closed by its button
+  const d=[...document.querySelectorAll('dialog[open]')].pop();
+  if(d&&d._hist){popping=true;d._hist=false;d.close();popping=false;}
+});
 
 function onSubmit(sel,fn){
   $(sel).addEventListener('submit',async e=>{
@@ -875,7 +935,7 @@ function onSubmit(sel,fn){
     try{await fn(e);}finally{delete f.dataset.busy;}
   });
 }
-function closeDialog(d){if(d.close){if(d.open)d.close();}else d.removeAttribute('open');}
+function closeDialog(d){if(d.open||d.hasAttribute('open'))dropHist(d);if(d.close){if(d.open)d.close();}else d.removeAttribute('open');}
 /* ---------- build the two account views, then wire the forms ---------- */
 $('#v-suppliers').innerHTML=partyView('supp');
 $('#v-customers').innerHTML=partyView('cust');
@@ -945,6 +1005,8 @@ onSubmit('#f-sale',async e=>{
   if(!desc)return bad('#s-desc','اكتب البيان.');
   if(!(amount>0))return bad('#s-amt','اكتب قيمة البيع رقمًا أكبر من صفر.');
   if(paidRaw&&!(paid>=0))return bad('#s-paid','المبلغ المدفوع غير صحيح.');
+  if(!overOk(e.currentTarget,'#s-paid',paid,amount))return;
+  delete e.currentTarget.dataset.over;
   try{
     await ensureParty('cust',customer);
     const t=Date.now();
@@ -964,6 +1026,8 @@ onSubmit('#f-purchase',async e=>{
   if(!(amount>0))return bad('#p-amt','اكتب قيمة الشراء رقمًا أكبر من صفر.');
   if(paidRaw&&!(paid>=0))return bad('#p-paid','المبلغ المدفوع غير صحيح.');
   if(paid>0&&!supplier)return bad('#p-supp','اكتب اسم المورّد ليُسجَّل المدفوع في حسابه.');
+  if(!overOk(e.currentTarget,'#p-paid',paid,amount))return;
+  delete e.currentTarget.dataset.over;
   try{
     const t=Date.now(),rec={date:date,desc:desc,amount:amount,createdAt:t};
     if(supplier){await ensureParty('supp',supplier);rec.supplier=supplier;}
@@ -994,6 +1058,7 @@ KS.forEach(k=>{
   });
   $('#'+k+'-addpay').addEventListener('click',()=>openPay(k,current[k]));
   $('#'+k+'-q').addEventListener('input',()=>renderParty(k));
+  document.querySelectorAll('#'+k+'-index [data-sort]').forEach(b=>b.addEventListener('click',()=>{try{localStorage.setItem('daftar-sort-'+k,b.dataset.sort);}catch(e){}renderParty(k);}));
   $('#'+k+'-img').addEventListener('click',()=>{const c=pickParty(k);if(!c)return;buildStatement(k,c.name).catch(()=>toast('تعذّر إنشاء الصورة.',true));$('#'+k+'-q').value='';renderParty(k);});
   $('#'+k+'-monthly').addEventListener('click',()=>showMonthly(k));
   $('#'+k+'-back').addEventListener('click',()=>{current[k]=null;renderParty(k);window.scrollTo(0,0);});
@@ -1050,6 +1115,7 @@ $('#sales-q').addEventListener('input',renderSales);
 $('#purch-q').addEventListener('input',renderPurchases);
 
 document.addEventListener('click',async e=>{
+  if(e.target.closest('#toast .undo')){const f=undoFn;undoFn=null;$('#toast').classList.remove('show','act');if(f){try{await f();}catch(err){saveFailed(err);}}return;}
   const c=e.target.closest('[data-party]');
   if(c){openParty(c.dataset.party,c.dataset.name);return;}
   const ed=e.target.closest('[data-edit]');
@@ -1066,11 +1132,15 @@ document.addEventListener('click',async e=>{
   b.disabled=true;
   try{
     const col=b.dataset.del,k=col==='sales'?'cust':col==='purchases'?'supp':null;
-    const rec=k?state[col].find(x=>x.id===b.dataset.id):null,lp=rec?linkedPay(k,rec):null;
+    const rec=state[col].find(x=>x.id===b.dataset.id),lp=rec&&k?linkedPay(k,rec):null;
     await delDoc(col,b.dataset.id);
     if(lp)await delDoc(KINDS[k].pays,lp.id);
     if(b.id==='ed-del'){edItem=null;closeDialog($('#ed'));}
-    toast(lp?'تم حذف العملية ودفعتها':'تم الحذف');
+    const back=[[col,rec]].concat(lp?[[KINDS[k].pays,lp]]:[]).filter(x=>x[1]);
+    undoToast(lp?'تم حذف العملية ودفعتها':'تم الحذف',async()=>{
+      for(const [c,r] of back){const copy=Object.assign({},r);delete copy.id;await addDoc(c,copy);}
+      toast('تمت الاستعادة');
+    });
   }
   catch(err){b.disabled=false;saveFailed(err);}
 });
@@ -1143,6 +1213,8 @@ onSubmit('#f-ed',async e=>{
         if(!desc)return bad('#ed-desc','اكتب البيان.');
         if(paidRaw&&!(paid>=0))return bad('#ed-paid','المبلغ المدفوع غير صحيح.');
         if(paid>0&&!party)return bad('#ed-party','اكتب اسم المورّد ليُسجَّل المدفوع في حسابه.');
+        if(!overOk($('#f-ed'),'#ed-paid',paid,amount))return;
+        delete $('#f-ed').dataset.over;
         if(party)await ensureParty(it.k,party);
         const patch={date:date,desc:desc,amount:amount};patch[K.key]=party;
         await updDoc(it.col,it.id,patch);
