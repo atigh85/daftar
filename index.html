@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 10:31";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 11:12";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -197,6 +197,10 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--surface)
 dialog::backdrop{background:rgba(10,20,50,.5)}
 dialog form{display:flex;flex-direction:column;gap:12px}
 dialog h2{margin:0;font-size:18px}
+#rs{display:none;flex-direction:column;gap:10px}
+#rs[open]{display:flex}
+.rs-actions{margin-top:6px}
+.rs-actions .btn{flex:1;min-height:48px}
 #toast{position:fixed;inset-inline:16px;bottom:18px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(10,20,50,.3);text-align:center;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
 #toast.err{background:var(--bad);color:#fff}
@@ -365,6 +369,18 @@ dialog h2{margin:0;font-size:18px}
       <button class="btn small" type="submit">حفظ</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="rs">
+  <h2>استرجاع النسخة الاحتياطية</h2>
+  <p style="margin:0">من <span id="rs-from"></span>:</p>
+  <p style="margin:0;font-weight:700;color:var(--good)" id="rs-new"></p>
+  <p style="margin:0">ستحلّ محلّ ما في التطبيق الآن:</p>
+  <p style="margin:0;font-weight:700;color:var(--bad)" id="rs-cur"></p>
+  <div class="actions rs-actions">
+    <button class="btn" type="button" id="rs-ok">استرجع البيانات</button>
+    <button class="btn ghost" type="button" id="rs-cancel">إلغاء</button>
+  </div>
 </dialog>
 
 <dialog id="pv">
@@ -1278,31 +1294,41 @@ $('#mark').addEventListener('click',onMark);
 $('#mark').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onMark();}});
 $('#bk-later').addEventListener('click',()=>{try{sessionStorage.setItem('bk-later','1');}catch(e){}$('#bk-banner').hidden=true;});
 function restored(msg){current.cust=null;current.supp=null;persist();renderAll();closeDialog(dlg);iconBannerCheck();toast(msg);}
-let pendingBackup=null;
-$('#bk-load').addEventListener('click',()=>{
-  const b=$('#bk-load');
-  if(pendingBackup){if(pendingBackup.iconVer===ICON_VER)markIconSeen();loadData(pendingBackup);pendingBackup=null;b.textContent='استرجاع من نسخة';b.classList.remove('armed');restored('استُرجعت البيانات من النسخة');return;}
-  $('#bk-file').click();
-});
+/* restoring: straight away into an empty app (nothing to lose, e.g. right after re-adding it),
+   otherwise through a clear confirmation window with two big buttons and no time limit */
+let pendingRestore=null;
+const countLine=v=>{
+  const n=c=>Array.isArray(v[c])?v[c].length:0;
+  return n('sales')+' بيع، '+n('purchases')+' شراء، '+(n('payments')+n('spays'))+' دفعة، '+(n('customers')+n('suppliers'))+' زبون ومورّد';
+};
+function applyRestore(v,msg){
+  if(v.iconVer===ICON_VER)markIconSeen();
+  loadData(v);restored(msg);
+}
+function askRestore(v,from,msg){
+  if(!hasData()){applyRestore(v,msg);return;}
+  pendingRestore={v:v,msg:msg};
+  $('#rs-from').textContent=from;
+  $('#rs-new').textContent=countLine(v);
+  const cur={};COLS.forEach(c=>{cur[c]=state[c];});
+  $('#rs-cur').textContent=countLine(cur);
+  openDialog($('#rs'));
+}
+$('#rs-ok').addEventListener('click',()=>{const it=pendingRestore;pendingRestore=null;closeDialog($('#rs'));if(it)applyRestore(it.v,it.msg);});
+$('#rs-cancel').addEventListener('click',()=>{pendingRestore=null;closeDialog($('#rs'));toast('لم يتغيّر شيء.');});
+$('#bk-load').addEventListener('click',()=>$('#bk-file').click());
 $('#bk-file').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{
-    const v=JSON.parse(await f.text());
-    if(!v||v.app!=='daftar'||!Array.isArray(v.sales))throw new Error('x');
-    pendingBackup=v;const b=$('#bk-load');
-    b.textContent='تأكيد: استبدال البيانات الحالية ('+v.sales.length+' بيع في النسخة)';b.classList.add('armed');
-    setTimeout(()=>{if(pendingBackup===v){pendingBackup=null;b.textContent='استرجاع من نسخة';b.classList.remove('armed');}},8000);
-  }catch(err){toast('هذا الملف ليس نسخة احتياطية صالحة من دفتر التجارة.',true);}
+  let v=null;
+  try{v=JSON.parse(await f.text());if(!v||v.app!=='daftar'||!Array.isArray(v.sales))throw new Error('x');}
+  catch(err){toast('هذا الملف ليس نسخة احتياطية صالحة من دفتر التجارة.',true);return;}
+  askRestore(v,'الملف «'+f.name+'»'+(v.saved?' المحفوظ في '+arDate(v.saved):''),'استُرجعت البيانات من النسخة: '+countLine(v));
 });
-let snapArmed=null;
 $('#snap-load').addEventListener('click',()=>{
-  const b=$('#snap-load'),day=$('#snap-sel').value,sn=getSnaps().find(x=>x.day===day);
+  const day=$('#snap-sel').value,sn=getSnaps().find(x=>x.day===day);
   if(!sn)return;
-  if(snapArmed!==day){snapArmed=day;b.textContent='تأكيد: استبدال البيانات الحالية بنسخة '+arDate(day);b.classList.add('armed');
-    setTimeout(()=>{if(snapArmed===day){snapArmed=null;b.textContent='استرجاع هذه النسخة';b.classList.remove('armed');}},8000);return;}
-  snapArmed=null;b.textContent='استرجاع هذه النسخة';b.classList.remove('armed');
-  try{loadData(JSON.parse(sn.data));restored('استُرجعت بيانات بداية يوم '+arDate(day));}
-  catch(e){toast('تعذّر استرجاع هذه النسخة.',true);}
+  let v=null;try{v=JSON.parse(sn.data);}catch(e){toast('تعذّر استرجاع هذه النسخة.',true);return;}
+  askRestore(v,'النسخة اليومية لبداية يوم '+arDate(day),'استُرجعت بيانات بداية يوم '+arDate(day));
 });
 
 /* ---------- export ---------- */
