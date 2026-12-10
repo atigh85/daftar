@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 13:57";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 14:08";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -274,6 +274,7 @@ dialog h2{margin:0;font-size:18px}
 .rs-actions .btn{flex:1;min-height:48px}
 #toast{position:fixed;inset-inline:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:40;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(10,20,50,.3);text-align:center;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
+#toast.in-dlg{top:calc(12px + env(safe-area-inset-top));bottom:auto}
 #toast.err{background:var(--bad);color:#fff}
 @media (max-width:640px){
   .summary{grid-template-columns:1fr}
@@ -860,7 +861,7 @@ function openParty(k,name){
 
 /* ---------- toast & guards ---------- */
 let toastT;
-function toast(msg,err){const t=$('#toast');t.textContent=msg;t.className='show'+(err?' err':'');clearTimeout(toastT);toastT=setTimeout(()=>{t.className='';},3200);}
+function toast(msg,err){const t=$('#toast'),dl=[...document.querySelectorAll('dialog[open]')].pop()||document.body;if(t.parentNode!==dl)dl.appendChild(t);t.classList.toggle('in-dlg',dl!==document.body);t.textContent=msg;t.classList.add('show');t.classList.toggle('err',!!err);clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove('show','err');},3200);}
 function bad(sel,msg){toast(msg,true);const el=$(sel);if(el)el.focus();return false;}
 function guard(){if(!ready){toast('لحظة، جارٍ تجهيز الحفظ…');return false;}return true;}
 function saveFailed(e){toast(e&&e.code==='quota_exceeded'?'امتلأت مساحة البيانات. احذف سجلات قديمة ثم أعد المحاولة.':'تعذّر الحفظ. قد لا تملك صلاحية التعديل على هذه الصفحة.',true);}
@@ -1001,8 +1002,9 @@ KS.forEach(k=>{
 });
 suggest('#cust-q','cust');suggest('#supp-q','supp');suggest('#s-cust','cust');suggest('#p-supp','supp');
 /* ---------- entry sheets ---------- */
-function openSheet(id,focus){
+function openSheet(id,focus,fresh){
   const d=$(id);
+  if(fresh)d.querySelectorAll('.datewrap input').forEach(i=>{i.value=today();});
   d.querySelectorAll('.datewrap input').forEach(i=>{if(!i.value)i.value=today();});
   refreshDates();openDialog(d);
   if(focus)setTimeout(()=>{const f=$(focus);if(f&&!f.value)f.focus();},80);
@@ -1021,11 +1023,16 @@ function openPay(k,name){
 }
 document.querySelectorAll('#sh-pay .seg button').forEach(b=>b.addEventListener('click',()=>{if(payK!==b.dataset.k){setPayKind(b.dataset.k);$('#y-party').value='';}}));
 suggest('#y-party',()=>payK);
-$('#q-sale').addEventListener('click',()=>openSheet('#sh-sale','#s-cust'));
-$('#q-purchase').addEventListener('click',()=>openSheet('#sh-purchase','#p-supp'));
+$('#q-sale').addEventListener('click',()=>openSheet('#sh-sale','#s-cust',1));
+$('#q-purchase').addEventListener('click',()=>openSheet('#sh-purchase','#p-supp',1));
 $('#q-pay').addEventListener('click',()=>openPay('cust',''));
-$('#add-sale').addEventListener('click',()=>openSheet('#sh-sale','#s-cust'));
-$('#add-purchase').addEventListener('click',()=>openSheet('#sh-purchase','#p-supp'));
+$('#add-sale').addEventListener('click',()=>openSheet('#sh-sale','#s-cust',1));
+$('#add-purchase').addEventListener('click',()=>openSheet('#sh-purchase','#p-supp',1));
+/* tapping the section you are already in brings you back to its start (e.g. from an account to the full list) */
+document.querySelectorAll('.bnav a').forEach(a=>a.addEventListener('click',()=>{
+  const t=a.dataset.tab;if(location.hash.replace('#','')!==t&&!(t==='home'&&!location.hash))return;
+  KS.forEach(k=>{if(KINDS[k].tab===t)current[k]=null;});clearSearch();window.scrollTo({top:0,behavior:'smooth'});
+}));
 onSubmit('#f-pay',async e=>{
   e.preventDefault();if(!guard())return;
   const k=payK,K=KINDS[k],name=norm($('#y-party').value);
