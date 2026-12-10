@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>دفتر التجارة</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0e5c63">
+<meta name="theme-color" content="#2457d6">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="دفتر التجارة">
@@ -22,36 +22,47 @@
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-11-15 14:07";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 09:47";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* Layout idea: a merchant's ledger. Summary strip on top, three working tabs below,
    each tab is "entry form above, register below". Debit/credit columns and the
    double rule under totals follow bookkeeping convention. */
+/* Colours (v40): clear blue, chosen for reading easily in daylight. Blue for the app and
+   its actions, green for money that came in, amber for what is still owed. */
 :root{
-  --bg:#edf1f0; --surface:#ffffff; --ink:#14282b; --muted:#5a6f73; --line:#d3dcda;
-  --accent:#0e5c63; --accent-ink:#ffffff; --accent-soft:#deeded;
-  --good:#17754a; --warn:#9a6200; --bad:#b3372f;
-  --good-soft:#e2f2e9; --warn-soft:#f8ecd2; --bad-soft:#f8e3e0;
+  --bg:#f4f7fd; --surface:#ffffff; --ink:#14213d; --muted:#5b6782; --line:#e3e9f5;
+  --accent:#2457d6; --accent-ink:#ffffff; --accent-soft:#e4ecfc;
+  --good:#047857; --warn:#b45309; --bad:#c42b43;
+  --good-soft:#d9f3e9; --warn-soft:#fdecd3; --bad-soft:#fbe2e6;
+  --hero:linear-gradient(135deg,#3470ff 0%,#2457d6 55%,#1a3fae 100%);
+  --hero-soft:rgba(255,255,255,.16); --hero-muted:#d6e2ff;
+  --shadow:0 1px 2px rgba(20,40,110,.06),0 4px 14px rgba(20,40,110,.05);
   --font-display:'Reem Kufi','IBM Plex Sans Arabic',Tahoma,sans-serif;
   --font-body:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#0e1618; --surface:#162124; --ink:#e5eeee; --muted:#93a8ab; --line:#293a3e;
-    --accent:#5cc2c9; --accent-ink:#06272a; --accent-soft:#1b3235;
-    --good:#62d096; --warn:#e4b352; --bad:#f08e84;
-    --good-soft:#173326; --warn-soft:#3a2e12; --bad-soft:#3d1f1c;
+    --bg:#0c1322; --surface:#141e34; --ink:#e8eefb; --muted:#9aa8c4; --line:#24324f;
+    --accent:#6f9cff; --accent-ink:#0a1838; --accent-soft:#1b2a4b;
+    --good:#34d399; --warn:#f5b14c; --bad:#ff8a98;
+    --good-soft:#0f3328; --warn-soft:#3a2a12; --bad-soft:#3d1c26;
+    --hero:linear-gradient(135deg,#2f63ec 0%,#1f47c0 60%,#14307f 100%);
+    --hero-soft:rgba(255,255,255,.12); --hero-muted:#c8d6ff;
+    --shadow:0 0 0 1px var(--line);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0e1618; --surface:#162124; --ink:#e5eeee; --muted:#93a8ab; --line:#293a3e;
-  --accent:#5cc2c9; --accent-ink:#06272a; --accent-soft:#1b3235;
-  --good:#62d096; --warn:#e4b352; --bad:#f08e84;
-  --good-soft:#173326; --warn-soft:#3a2e12; --bad-soft:#3d1f1c;
+  --bg:#0c1322; --surface:#141e34; --ink:#e8eefb; --muted:#9aa8c4; --line:#24324f;
+  --accent:#6f9cff; --accent-ink:#0a1838; --accent-soft:#1b2a4b;
+  --good:#34d399; --warn:#f5b14c; --bad:#ff8a98;
+  --good-soft:#0f3328; --warn-soft:#3a2a12; --bad-soft:#3d1c26;
+  --hero:linear-gradient(135deg,#2f63ec 0%,#1f47c0 60%,#14307f 100%);
+  --hero-soft:rgba(255,255,255,.12); --hero-muted:#c8d6ff;
+  --shadow:0 0 0 1px var(--line);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -59,23 +70,27 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.6}
 .wrap{max-width:980px;margin:0 auto;padding:20px 16px 64px;display:flex;flex-direction:column;gap:18px}
 header.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
-.brand{display:flex;flex-direction:column;flex:1 1 200px;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;flex:1 1 220px;min-width:0}
+.brand .mark{width:50px;height:50px;flex:none;border-radius:15px;box-shadow:0 6px 16px rgba(26,63,174,.28)}
+.brand .txt{display:flex;flex-direction:column;min-width:0}
 .brand h1{font-family:var(--font-display);font-size:28px;line-height:1.3;margin:0;color:var(--accent)}
 .brand span{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
-.chip{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.chip{font-size:13px;padding:4px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
 .chip.warn{background:var(--warn-soft);color:var(--warn)}
 button{font:inherit;cursor:pointer;touch-action:manipulation}
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
-.btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:9px 16px;border-radius:8px;font-weight:600}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:10px 18px;border-radius:12px;font-weight:600;transition:transform .12s ease,box-shadow .12s ease}
+.btn:not(.ghost){box-shadow:0 4px 12px rgba(36,87,214,.25)}
+.btn:active{transform:scale(.97)}
 .btn.ghost{background:transparent;color:var(--accent)}
-.btn.small{padding:5px 12px;font-size:14px}
+.btn.small{padding:6px 14px;font-size:14px;border-radius:10px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .link{border:0;background:none;color:var(--accent);padding:0;font-weight:600;text-align:start}
-.del{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:2px 10px;font-size:13px;white-space:nowrap}
+.del{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:2px 10px;font-size:13px;white-space:nowrap}
 .sugwrap{position:relative;display:block;min-width:0}
 .bar .sugwrap{flex:1 1 160px;max-width:220px}
 .bar .sugwrap input{max-width:none}
-.sug{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:4px;touch-action:none}
+.sug{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(20,40,110,.18);padding:4px;touch-action:none}
 .sug button{display:block;width:100%;text-align:start;border:0;background:none;color:var(--ink);padding:10px 12px;border-radius:8px;font:inherit}
 .sug button:hover,.sug button:focus-visible{background:var(--accent-soft)}
 .acts{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
@@ -83,22 +98,31 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.fig{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.fig{background:var(--surface);border:0;border-radius:16px;padding:12px 14px;min-width:0;box-shadow:var(--shadow)}
 .fig .lbl{font-size:13px;color:var(--muted)}
 .fig .val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.35}
 .fig .val small{font-size:13px;font-weight:500;color:var(--muted)}
-.fig.due{border-color:var(--accent)}
 .fig.due .val{color:var(--accent)}
-.fig.owe{border-color:var(--warn)}
 .fig.owe .val{color:var(--warn)}
+/* the main figure: net, with what customers owe us and what we owe suppliers */
+.hero{grid-column:1/-1;background:var(--hero);color:#fff;border-radius:22px;padding:16px 18px 14px;box-shadow:0 10px 26px rgba(26,63,174,.28)}
+.hero .lbl{font-size:13px;color:var(--hero-muted)}
+.hero .val{font-size:30px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hero .val small{font-size:14px;font-weight:500;color:var(--hero-muted)}
+.hero .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.hero .two>div{background:var(--hero-soft);border-radius:14px;padding:8px 11px;min-width:0}
+.hero .two .lbl{font-size:12px}
+.hero .two .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hero .two .v small{font-size:11px;font-weight:500;color:var(--hero-muted)}
 
-nav.tabs{display:flex;gap:6px;border-bottom:2px solid var(--line)}
-nav.tabs a{flex:1;text-align:center;text-decoration:none;color:var(--muted);font-weight:600;padding:10px 8px;border-radius:8px 8px 0 0;margin-bottom:-2px;border-bottom:2px solid transparent}
-nav.tabs a[aria-current="page"]{color:var(--accent);border-bottom-color:var(--accent);background:var(--accent-soft)}
+nav.tabs{display:flex;gap:4px;background:var(--accent-soft);border-radius:16px;padding:5px}
+nav.tabs a{flex:1;text-align:center;text-decoration:none;color:var(--muted);font-weight:600;padding:9px 8px;border-radius:12px;transition:background .15s ease,color .15s ease}
+nav.tabs a[aria-current="page"]{color:var(--accent);background:var(--surface);box-shadow:0 1px 4px rgba(20,40,110,.14)}
 
 section.view{display:none;flex-direction:column;gap:14px}
 section.view.on{display:flex}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card{background:var(--surface);border:0;border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+#bk-banner{background:var(--warn-soft);box-shadow:inset 0 0 0 1.5px var(--warn)}
 .card h2{font-size:17px;margin:0 0 12px}
 .cmd form{display:flex;flex-wrap:wrap;gap:8px}
 .cmd input{flex:1 1 200px}
@@ -107,10 +131,11 @@ section.view.on{display:flex}
 form.entry{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
 form.entry .wide{grid-column:span 2}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:0}
-input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0}
+input:focus,select:focus{border-color:var(--accent);background:var(--surface)}
 input[type="date"]{-webkit-appearance:none;appearance:none;display:block;min-height:44px;text-align:start}
 .datewrap{position:relative;display:block}
-.datetxt{display:flex;align-items:center;min-height:44px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);white-space:nowrap}
+.datetxt{display:flex;align-items:center;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);white-space:nowrap}
 .datewrap input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}
 .datewrap:focus-within .datetxt{outline:2px solid var(--accent);outline-offset:2px}
 input.amt{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
@@ -142,13 +167,13 @@ table.led .meta .del{margin:0;padding:1px 6px;font-size:11px;min-height:0}
 #pv,#mo{width:min(640px,calc(100vw - 24px));padding:14px}
 #pv h2,#mo h2{margin:0 0 10px;font-size:17px}
 #pv-body,#mo-body{max-height:62vh;overflow:auto;margin-bottom:12px}
-details.mo{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+details.mo{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
 details.mo summary{display:flex;justify-content:space-between;align-items:baseline;gap:10px;list-style:none}
 details.mo summary::-webkit-details-marker{display:none}
 details.mo summary small{font-weight:400;color:var(--muted)}
 details.mo[open] summary{margin-bottom:6px}
 details.mo table{min-width:0}
-#pv-body canvas{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;margin-bottom:8px;background:#fff}
+#pv-body canvas{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff}
 .empty{color:var(--muted);text-align:center;padding:22px 10px}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .pill.due{background:var(--warn-soft);color:var(--warn)}
@@ -162,16 +187,19 @@ details.mo table{min-width:0}
 .note{font-size:13px;color:var(--muted)}
 details summary{cursor:pointer;font-weight:600;color:var(--accent)}
 details[open] summary{margin-bottom:12px}
-dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:20px;width:min(420px,calc(100vw - 32px))}
-dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);padding:20px;width:min(420px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(10,20,50,.5)}
 dialog form{display:flex;flex-direction:column;gap:12px}
 dialog h2{margin:0;font-size:18px}
-#toast{position:fixed;inset-inline:16px;bottom:18px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;text-align:center;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast{position:fixed;inset-inline:16px;bottom:18px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(10,20,50,.3);text-align:center;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
 #toast.err{background:var(--bad);color:#fff}
 @media (max-width:640px){
   .summary{grid-template-columns:repeat(2,1fr)}
+  .summary .fig:last-child{grid-column:1/-1}
   .fig .val{font-size:19px}
+  .hero .val{font-size:26px}
+  .brand .mark{width:44px;height:44px;border-radius:13px}
   form.entry .wide{grid-column:auto}
   .three{grid-template-columns:1fr}
   /* pop-up windows fill the phone screen; actions stay at the bottom */
@@ -180,8 +208,8 @@ dialog h2{margin:0;font-size:18px}
   #settings form,#ed form{flex:1;min-height:0;overflow:auto}
   #settings form>.actions:last-child,#ed form>.actions:last-child{margin-top:auto;position:sticky;bottom:0;background:var(--surface);padding-top:10px}
   #pv-body,#mo-body{flex:1;min-height:0;max-height:none}
-  nav.tabs{gap:2px}
-  nav.tabs a{font-size:15px;padding:10px 2px}
+  nav.tabs{gap:2px;padding:4px}
+  nav.tabs a{font-size:15px;padding:9px 2px}
   #pv .actions .btn,#mo .actions .btn,#settings form>.actions:last-child .btn,#ed form>.actions:last-child .btn{flex:1;min-height:46px}
   input,select{font-size:16px}
   table{min-width:0;font-size:13px}
@@ -203,15 +231,18 @@ dialog h2{margin:0;font-size:18px}
   table.two tr.total{border-top:1px solid var(--ink);border-bottom:3px double var(--ink)}
   table.two tr.total td{border:0}
 }
-@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+@media (prefers-reduced-motion:reduce){#toast,.btn,nav.tabs a{transition:none}.btn:active{transform:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1>دفتر التجارة</h1>
-      <span id="biz-name">مشتريات، مبيعات، وحسابات الزبناء والموردين</span>
+      <svg class="mark" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="mark-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a78ff"/><stop offset="1" stop-color="#183c9e"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#mark-g)"/><path d="M246 140 C312 200 348 262 348 316 C348 356 322 376 282 376 L160 376" fill="none" stroke="#fff" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/><circle cx="368" cy="136" r="38" fill="#2fe0ae"/></svg>
+      <div class="txt">
+        <h1>دفتر التجارة</h1>
+        <span id="biz-name">مشتريات، مبيعات، وحسابات الزبناء والموردين</span>
+      </div>
     </div>
     <span class="chip" id="sync">جارٍ التحميل…</span>
     <button class="btn ghost small" id="open-settings" type="button">الإعدادات</button>
@@ -405,13 +436,30 @@ const dt=d=>'<bdi dir="ltr">'+esc(numDate(d))+'</bdi>';
 
 /* ---------- storage ---------- */
 const KEY='daftar-data-v1',SNAP='daftar-snaps';
+let lowSpace=false; // set when old daily copies had to be dropped; cleared by an outside backup
 function setSync(text,warn){const el=$('#sync');el.textContent=text;el.classList.toggle('warn',!!warn);}
 function persist(){
   if(!LOCAL)return;
-  try{
-    const o={settings:state.settings};COLS.forEach(c=>{o[c]=state[c];});
-    localStorage.setItem(KEY,JSON.stringify(o));localStorage.setItem('daftar-dirty','1');setSync('محفوظ على هذا الجهاز');
-  }catch(e){setSync('تعذّر الحفظ على هذا الجهاز',true);}
+  const o={settings:state.settings};COLS.forEach(c=>{o[c]=state[c];});
+  const raw=JSON.stringify(o),put=()=>{try{localStorage.setItem(KEY,raw);return true;}catch(e){return false;}};
+  let ok=put(),freed=false;
+  // the phone's space is full: the data matters more than the daily copies, so drop
+  // the oldest copy, then the next, until the data fits
+  if(!ok){
+    let a=getSnaps();
+    while(!ok&&a.length){a.shift();freed=true;try{localStorage.setItem(SNAP,JSON.stringify(a));}catch(e){}ok=put();}
+    if(!ok){try{localStorage.removeItem(SNAP);}catch(e){}freed=true;ok=put();}
+  }
+  if(ok){
+    try{localStorage.setItem('daftar-dirty','1');}catch(e){}
+    if(freed&&!lowSpace)setTimeout(()=>toast('مساحة الحفظ على الهاتف شبه ممتلئة، فحُذفت نسخ يومية قديمة. نزّل نسخة احتياطية من الإعدادات.',true),3400);
+    if(freed)lowSpace=true;
+    if(lowSpace)setSync('المساحة شبه ممتلئة: نزّل نسخة احتياطية',true);
+    else setSync('محفوظ على هذا الجهاز');
+  }else{
+    setSync('تعذّر الحفظ على هذا الجهاز',true);
+    toast('لم يُحفظ آخر تعديل: مساحة الهاتف ممتلئة. نزّل نسخة احتياطية الآن من الإعدادات.',true);
+  }
   bannerCheck();
 }
 function loadData(v){
@@ -539,13 +587,14 @@ const pos=(t,c)=>t+(c.bal>0?c.bal:0);
 function renderSummary(){
   const s=sumC(state.sales),p=sumC(state.purchases),paid=sumC(state.payments);
   const due=partyList('cust').reduce(pos,0),owe=partyList('supp').reduce(pos,0);
+  // same six figures as before: net (with debts owed both ways) in the main box, the rest below it
   $('#summary').innerHTML=
+    '<div class="hero"><div class="lbl">صافي الربح</div><div class="val">'+money(s-p)+'</div>'+
+      '<div class="two"><div><div class="lbl">إجمالي المستحقات (الديون)</div><div class="v">'+money(due)+'</div></div>'+
+      '<div><div class="lbl">إجمالي مستحقات الموردين</div><div class="v">'+money(owe)+'</div></div></div></div>'+
     '<div class="fig"><div class="lbl">إجمالي المشتريات</div><div class="val">'+money(p)+'</div></div>'+
     '<div class="fig"><div class="lbl">إجمالي المبيعات</div><div class="val">'+money(s)+'</div></div>'+
-    '<div class="fig"><div class="lbl">صافي الربح</div><div class="val">'+money(s-p)+'</div></div>'+
-    '<div class="fig"><div class="lbl">إجمالي المدفوعات</div><div class="val credit">'+money(paid)+'</div></div>'+
-    '<div class="fig due"><div class="lbl">إجمالي المستحقات (الديون)</div><div class="val">'+money(due)+'</div></div>'+
-    '<div class="fig owe"><div class="lbl">إجمالي مستحقات الموردين</div><div class="val">'+money(owe)+'</div></div>';
+    '<div class="fig"><div class="lbl">إجمالي المدفوعات</div><div class="val credit">'+money(paid)+'</div></div>';
   $('#biz-name').textContent=state.settings.biz||'مشتريات، مبيعات، وحسابات الزبناء والموردين';
 }
 function renderSales(){
@@ -845,7 +894,6 @@ function openEdit(col,id){
   $('#ed-title').textContent=isDoc?(k==='cust'?'تعديل عملية بيع':'تعديل عملية شراء'):'تعديل دفعة';
   edShow('#ed-date-w',true);edShow('#ed-party-w',isDoc);edShow('#ed-desc-w',isDoc||!at);edShow('#ed-amt-w',true);edShow('#ed-paid-w',isDoc);edShow('#ed-phone-w',false);
   $('#ed-party-l').textContent=K.nameLabel+(k==='supp'?' (اختياري)':'');
-  $('#ed-party').setAttribute('list',k+'-names');
   $('#ed-amt-l').textContent=isDoc?(k==='cust'?'قيمة البيع':'قيمة الشراء'):'مبلغ الدفعة';
   $('#ed-date').value=r.date||today();$('#ed-party').value=r[K.key]||'';
   $('#ed-desc').value=isDoc?(r.desc||''):((at||r.desc==='دفعة')?'':(r.desc||''));
@@ -1159,6 +1207,7 @@ function exportBackup(){
   const o={app:'daftar',version:2,saved:today(),settings:state.settings};COLS.forEach(c=>{o[c]=state[c];});
   saveFile('نسخة احتياطية - دفتر التجارة.json',new Blob([JSON.stringify(o)]));
   try{localStorage.setItem('daftar-exported',today());localStorage.setItem('daftar-dirty','0');}catch(e){}
+  if(lowSpace){lowSpace=false;setSync('محفوظ على هذا الجهاز');}
   bannerCheck();
 }
 $('#bk-save').addEventListener('click',exportBackup);
@@ -1195,15 +1244,37 @@ $('#snap-load').addEventListener('click',()=>{
 /* ---------- export ---------- */
 let pvItem=null;
 function closePreview(){pvItem=null;closeDialog($('#pv'));$('#pv-body').innerHTML='';}
-function previewAndSave(canvases,filename,data){
+// one image per page; a long account gives several pages, named "(1 من 3)", "(2 من 3)"…
+async function previewAndSave(canvases,base){
+  const files=[];
+  for(let i=0;i<canvases.length;i++){
+    const png=await new Promise(res=>canvases[i].toBlob(res,'image/png'));
+    if(!png)throw new Error('image');
+    files.push({name:base+(canvases.length>1?' ('+(i+1)+' من '+canvases.length+')':'')+'.png',data:png});
+  }
   const body=$('#pv-body');body.innerHTML='';
   canvases.forEach(cv=>body.appendChild(cv));
-  pvItem={filename:filename,data:data};
+  pvItem={files:files};
+  const n=canvases.length,pagesWord=n===2?'صفحتان':n<=10?n+' صفحات':n+' صفحة';
+  $('#pv h2').textContent=n>1?'راجع قبل الإرسال ('+pagesWord+')':'راجع قبل الإرسال';
   openDialog($('#pv'));
   body.scrollTop=0;
 }
 $('#pv-cancel').addEventListener('click',closePreview);
-$('#pv-ok').addEventListener('click',()=>{const it=pvItem;closePreview();if(it)saveFile(it.filename,it.data);});
+$('#pv-ok').addEventListener('click',()=>{const it=pvItem;closePreview();if(it)saveFiles(it.files);});
+// several images go to WhatsApp in one share; elsewhere each is downloaded
+async function saveFiles(list){
+  if(list.length===1)return saveFile(list[0].name,list[0].data);
+  if(LOCAL){
+    const files=list.map(f=>new File([f.data],f.name,{type:'image/png'}));
+    const touch=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
+    if(touch&&navigator.canShare&&navigator.canShare({files:files})){
+      try{await navigator.share({files:files,title:list[0].name});return;}
+      catch(e){if(e&&e.name==='AbortError')return;}
+    }
+  }
+  for(const f of list)await saveFile(f.name,f.data);
+}
 const safeName=s=>s.replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim();
 async function saveFile(filename,data){
   if(LOCAL){
@@ -1229,7 +1300,10 @@ async function saveFile(filename,data){
   }
 }
 /* shared drawing kit for the statement and the invoice images */
-const INK='#14282b',MUTED='#5a6f73',LINE='#d3dcda',ACC='#0e5c63',GOOD='#17754a',WHITE='#ffffff';
+const INK='#14213d',MUTED='#5b6782',LINE='#e3e9f5',ACC='#1f4fc9',GOOD='#047857',WHITE='#ffffff';
+const MINT='#2fe0ae',ACC_SOFT='#e4ecfc',GOOD_SOFT='#d9f3e9',ON_ACC='#d6e2ff',PANEL='#f4f7fd',ZEBRA='#f8faff';
+// the blue band used at the top of both images and behind the remaining balance
+const band=(x,x0,y0,w,h)=>{const g=x.createLinearGradient(x0,y0,x0+w,y0+h);g.addColorStop(0,'#3470ff');g.addColorStop(.55,'#2457d6');g.addColorStop(1,'#1a3fae');x.fillStyle=g;x.fillRect(x0,y0,w,h);};
 const font=(wt,s)=>wt+' '+s+'px "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif';
 const mv=v=>String.fromCharCode(0x202A)+fmt(v)+String.fromCharCode(0x202C)+' '+cur();
 async function sheet(W,H){
@@ -1244,13 +1318,13 @@ async function sheet(W,H){
 // header band + party card, shared by both documents
 function sheetHead(g,title,label,c,M,TW,R,W){
   const x=g.x,ar=g.ar,fit=g.fit,biz=state.settings.biz;
-  x.fillStyle=ACC;x.fillRect(0,0,W,250);
-  x.fillStyle='#f0b84a';x.fillRect(0,250,W,8);
-  if(biz){ar(fit(biz,font(600,30),TW-360),R,84,font(600,30),'#cfe6e7');ar(title,R,178,font(700,72),WHITE);}
+  band(x,0,0,W,250);
+  x.fillStyle=MINT;x.fillRect(0,250,W,8);
+  if(biz){ar(fit(biz,font(600,30),TW-360),R,84,font(600,30),ON_ACC);ar(title,R,178,font(700,72),WHITE);}
   else ar(title,R,156,font(700,80),WHITE);
-  ar('تاريخ الإصدار',M,118,font(400,22),'#cfe6e7','left');
+  ar('تاريخ الإصدار',M,118,font(400,22),ON_ACC,'left');
   ar(arDate(today()),M,160,font(600,30),WHITE,'left');
-  x.fillStyle='#f3f7f6';x.fillRect(M,300,TW,150);
+  x.fillStyle=PANEL;x.fillRect(M,300,TW,150);
   x.fillStyle=ACC;x.fillRect(R-8,300,8,150);
   ar(label,R-36,350,font(700,30),MUTED);
   ar(fit(c.name,font(700,54),TW-420),R-36,420,font(700,54));
@@ -1258,86 +1332,106 @@ function sheetHead(g,title,label,c,M,TW,R,W){
 }
 function sheetRemain(g,c,w,y,M,TW,R){
   const x=g.x,ar=g.ar;
-  x.fillStyle=ACC;x.fillRect(M,y,TW,170);
-  x.fillStyle='#f0b84a';x.fillRect(R-10,y,10,170);
+  band(x,M,y,TW,170);
+  x.fillStyle=MINT;x.fillRect(R-10,y,10,170);
   if(c.bal===0){ar('الحساب مسدَّد بالكامل',R-44,y+104,font(700,46),WHITE);}
-  else{ar(w.label,R-44,y+72,font(600,32),'#cfe6e7');ar(mv(Math.abs(c.bal)),R-44,y+136,font(700,58),WHITE);}
+  else{ar(w.label,R-44,y+72,font(600,32),ON_ACC);ar(mv(Math.abs(c.bal)),R-44,y+136,font(700,58),WHITE);}
 }
+/* long accounts are split into pages: at most PER rows per image, so every image stays
+   well inside the largest picture an iPhone can draw (about 216 rows at this size) */
+const PER=100;
+const chunks=a=>{const o=[];for(let i=0;i<a.length;i+=PER)o.push(a.slice(i,i+PER));return o.length?o:[[]];};
+const pageTag=(g,i,n,M)=>{if(n>1)g.ar('صفحة '+(i+1)+' من '+n,M,214,font(600,24),ON_ACC,'left');};
 /* ---------- account statement (image) ---------- */
 async function buildStatement(k,name){
   const K=KINDS[k],c=partyList(k).find(x=>x.name===name);if(!c)return;
-  const w=balanceWords(c.bal,k),rows=ledger(k,name),n=Math.max(rows.length,1);
-  const W=1240,M=80,TW=W-2*M,R=W-M,RH=58,HH=66,TY=640;
-  const H=TY+HH+RH*n+40+170+70;
-  const g=await sheet(W,H),x=g.x,ar=g.ar,fit=g.fit,line=g.line;
-  sheetHead(g,K.stTitle,K.one,c,M,TW,R,W);
-  const BW=(TW-24)/2;
-  [[K.stBoxes[0],c.debit,ACC,'#deeded'],[K.stBoxes[1],c.credit,GOOD,'#e2f2e9']].forEach((b,i)=>{
-    const br=R-i*(BW+24),bl=br-BW;
-    x.fillStyle=b[3];x.fillRect(bl,480,BW,120);
-    ar(b[0],br-28,524,font(500,24),b[2]);
-    ar(mv(b[1]),br-28,576,font(700,36),b[2]);
-  });
+  const w=balanceWords(c.bal,k),all=ledger(k,name),parts=chunks(all);
+  const W=1240,M=80,TW=W-2*M,R=W-M,RH=58,HH=66;
   const cols=[{w:220,label:'التاريخ'},{w:400,label:'البيان'},{w:230,label:K.docCol},{w:230,label:'المدفوع'}];
   let edge=R;cols.forEach(q=>{q.r=edge;q.l=edge-q.w;edge=q.l;});
-  let y=TY;
-  x.fillStyle='#deeded';x.fillRect(cols[2].l,y,cols[0].w+cols[1].w+cols[2].w,HH);
-  x.fillStyle='#e2f2e9';x.fillRect(cols[3].l,y,cols[3].w,HH);
-  cols.forEach((q,i)=>ar(q.label,q.r-22,y+42,font(600,23),i===3?GOOD:ACC));
-  y+=HH;
-  if(!rows.length){ar('لا توجد حركات',cols[0].r-22,y+38,font(400,23),MUTED);line(M,y+RH,R,y+RH,LINE,1);y+=RH;}
-  rows.forEach((r,i)=>{
-    if(i%2){x.fillStyle='#f7f9f9';x.fillRect(M,y,TW,RH);}
-    ar(arDate(r.date),cols[0].r-22,y+38,font(400,23),MUTED);
-    ar(fit(r.desc,font(500,24),cols[1].w-40),cols[1].r-22,y+38,font(500,24));
-    if(r.debit)ar(mv(r.debit),cols[2].r-22,y+38,font(500,24));
-    if(r.credit)ar(mv(r.credit),cols[3].r-22,y+38,font(500,24),GOOD);
-    line(M,y+RH,R,y+RH,LINE,1);
-    y+=RH;
-  });
-  line(M,y,R,y,INK,2);
-  cols.slice(1).forEach(q=>line(q.r,TY,q.r,y,LINE,1));
-  line(M,TY,M,y,LINE,1);line(R,TY,R,y,LINE,1);line(M,TY,R,TY,LINE,1);
-  sheetRemain(g,c,w,y+40,M,TW,R);
-  const png=await new Promise(res=>g.cv.toBlob(res,'image/png'));
-  return previewAndSave([g.cv],K.stFile+' - '+safeName(name)+' - '+today()+'.png',png);
+  const pages=[];
+  for(let pi=0;pi<parts.length;pi++){
+    const rows=parts[pi],first=pi===0,last=pi===parts.length-1,TY=first?640:500,n=Math.max(rows.length,1);
+    const H=TY+HH+RH*n+(last?40+170:0)+70;
+    const g=await sheet(W,H),x=g.x,ar=g.ar,fit=g.fit,line=g.line;
+    sheetHead(g,K.stTitle,K.one,c,M,TW,R,W);pageTag(g,pi,parts.length,M);
+    if(first){
+      const BW=(TW-24)/2;
+      [[K.stBoxes[0],c.debit,ACC,ACC_SOFT],[K.stBoxes[1],c.credit,GOOD,GOOD_SOFT]].forEach((b,i)=>{
+        const br=R-i*(BW+24),bl=br-BW;
+        x.fillStyle=b[3];x.fillRect(bl,480,BW,120);
+        ar(b[0],br-28,524,font(500,24),b[2]);
+        ar(mv(b[1]),br-28,576,font(700,36),b[2]);
+      });
+    }
+    let y=TY;
+    x.fillStyle=ACC_SOFT;x.fillRect(cols[2].l,y,cols[0].w+cols[1].w+cols[2].w,HH);
+    x.fillStyle=GOOD_SOFT;x.fillRect(cols[3].l,y,cols[3].w,HH);
+    cols.forEach((q,i)=>ar(q.label,q.r-22,y+42,font(600,23),i===3?GOOD:ACC));
+    y+=HH;
+    if(!rows.length){ar('لا توجد حركات',cols[0].r-22,y+38,font(400,23),MUTED);line(M,y+RH,R,y+RH,LINE,1);y+=RH;}
+    rows.forEach((r,i)=>{
+      if((pi*PER+i)%2){x.fillStyle=ZEBRA;x.fillRect(M,y,TW,RH);}
+      ar(arDate(r.date),cols[0].r-22,y+38,font(400,23),MUTED);
+      ar(fit(r.desc,font(500,24),cols[1].w-40),cols[1].r-22,y+38,font(500,24));
+      if(r.debit)ar(mv(r.debit),cols[2].r-22,y+38,font(500,24));
+      if(r.credit)ar(mv(r.credit),cols[3].r-22,y+38,font(500,24),GOOD);
+      line(M,y+RH,R,y+RH,LINE,1);
+      y+=RH;
+    });
+    line(M,y,R,y,INK,2);
+    cols.slice(1).forEach(q=>line(q.r,TY,q.r,y,LINE,1));
+    line(M,TY,M,y,LINE,1);line(R,TY,R,y,LINE,1);line(M,TY,R,TY,LINE,1);
+    if(last)sheetRemain(g,c,w,y+40,M,TW,R);
+    pages.push(g.cv);
+  }
+  return previewAndSave(pages,K.stFile+' - '+safeName(name)+' - '+today());
 }
 /* ---------- remaining-debt invoice (image) ---------- */
 async function buildInvoice(k,name){
   const K=KINDS[k],c=partyList(k).find(x=>x.name===name);if(!c)return;
   const w=balanceWords(c.bal,k);
   const S=state[K.docs].filter(x=>x[K.key]===name).sort(byOldest),P=state[K.pays].filter(x=>x[K.key]===name).sort(byOldest);
-  const n=Math.max(S.length,P.length,1);
+  const idx=[];for(let i=0;i<Math.max(S.length,P.length);i++)idx.push(i);
+  const parts=chunks(idx);
   const W=1240,M=80,TW=W-2*M,R=W-M,RH=58,HH=66,TY=500;
-  const H=TY+HH+RH*n+HH+40+170+70;
-  const g=await sheet(W,H),x=g.x,ar=g.ar,line=g.line;
-  sheetHead(g,K.invTitle,K.one,c,M,TW,R,W);
   const CW=TW/4,col=i=>({r:R-i*CW,l:R-(i+1)*CW}),MID=R-2*CW;
-  let y=TY;
-  x.fillStyle='#deeded';x.fillRect(MID,y,2*CW,HH);
-  x.fillStyle='#e2f2e9';x.fillRect(M,y,2*CW,HH);
-  ['تاريخ الشراء','المشتريات','تاريخ الدفع','المدفوعات'].forEach((t,i)=>ar(t,col(i).r-22,y+42,font(600,23),i<2?ACC:GOOD));
-  y+=HH;
-  for(let i=0;i<n;i++){
-    if(i%2){x.fillStyle='#f7f9f9';x.fillRect(M,y,TW,RH);}
-    const s=S[i],p=P[i];
-    if(s){ar(arDate(s.date),col(0).r-22,y+38,font(400,23),MUTED);ar(mv(cents(s.amount)),col(1).r-22,y+38,font(500,24));}
-    if(p){ar(arDate(p.date),col(2).r-22,y+38,font(400,23),MUTED);ar(mv(cents(p.amount)),col(3).r-22,y+38,font(500,24),GOOD);}
-    if(!s&&!p)ar('لا توجد حركات',col(0).r-22,y+38,font(400,23),MUTED);
-    line(M,y+RH,R,y+RH,LINE,1);
-    y+=RH;
+  const pages=[];
+  for(let pi=0;pi<parts.length;pi++){
+    const part=parts[pi],last=pi===parts.length-1,n=Math.max(part.length,1);
+    const H=TY+HH+RH*n+(last?HH+40+170:0)+70;
+    const g=await sheet(W,H),x=g.x,ar=g.ar,line=g.line;
+    sheetHead(g,K.invTitle,K.one,c,M,TW,R,W);pageTag(g,pi,parts.length,M);
+    let y=TY;
+    x.fillStyle=ACC_SOFT;x.fillRect(MID,y,2*CW,HH);
+    x.fillStyle=GOOD_SOFT;x.fillRect(M,y,2*CW,HH);
+    ['تاريخ الشراء','المشتريات','تاريخ الدفع','المدفوعات'].forEach((t,i)=>ar(t,col(i).r-22,y+42,font(600,23),i<2?ACC:GOOD));
+    y+=HH;
+    if(!part.length){ar('لا توجد حركات',col(0).r-22,y+38,font(400,23),MUTED);line(M,y+RH,R,y+RH,LINE,1);y+=RH;}
+    part.forEach(i=>{
+      if(i%2){x.fillStyle=ZEBRA;x.fillRect(M,y,TW,RH);}
+      const s=S[i],p=P[i];
+      if(s){ar(arDate(s.date),col(0).r-22,y+38,font(400,23),MUTED);ar(mv(cents(s.amount)),col(1).r-22,y+38,font(500,24));}
+      if(p){ar(arDate(p.date),col(2).r-22,y+38,font(400,23),MUTED);ar(mv(cents(p.amount)),col(3).r-22,y+38,font(500,24),GOOD);}
+      line(M,y+RH,R,y+RH,LINE,1);
+      y+=RH;
+    });
+    line(M,y,R,y,INK,2);
+    let bottom=y;
+    if(last){
+      x.fillStyle=ACC_SOFT;x.fillRect(MID,y+1,2*CW,HH-1);
+      x.fillStyle=GOOD_SOFT;x.fillRect(M,y+1,2*CW,HH-1);
+      ar('الإجمالي',col(0).r-22,y+43,font(700,24));ar(mv(c.debit),col(1).r-22,y+43,font(700,25));
+      ar('الإجمالي',col(2).r-22,y+43,font(700,24),GOOD);ar(mv(c.credit),col(3).r-22,y+43,font(700,25),GOOD);
+      line(M,y+HH,R,y+HH,INK,2);
+      bottom=y+HH;
+    }
+    line(MID,TY,MID,bottom,INK,2);
+    line(M,TY,M,bottom,LINE,1);line(R,TY,R,bottom,LINE,1);line(M,TY,R,TY,LINE,1);
+    if(last)sheetRemain(g,c,w,bottom+40,M,TW,R);
+    pages.push(g.cv);
   }
-  line(M,y,R,y,INK,2);
-  x.fillStyle='#deeded';x.fillRect(MID,y+1,2*CW,HH-1);
-  x.fillStyle='#e2f2e9';x.fillRect(M,y+1,2*CW,HH-1);
-  ar('الإجمالي',col(0).r-22,y+43,font(700,24));ar(mv(c.debit),col(1).r-22,y+43,font(700,25));
-  ar('الإجمالي',col(2).r-22,y+43,font(700,24),GOOD);ar(mv(c.credit),col(3).r-22,y+43,font(700,25),GOOD);
-  line(M,y+HH,R,y+HH,INK,2);
-  line(MID,TY,MID,y+HH,INK,2);
-  line(M,TY,M,y+HH,LINE,1);line(R,TY,R,y+HH,LINE,1);line(M,TY,R,TY,LINE,1);
-  sheetRemain(g,c,w,y+HH+40,M,TW,R);
-  const png=await new Promise(res=>g.cv.toBlob(res,'image/png'));
-  return previewAndSave([g.cv],K.invFile+' - '+safeName(name)+' - '+today()+'.png',png);
+  return previewAndSave(pages,K.invFile+' - '+safeName(name)+' - '+today());
 }
 
 showTab();renderAll();init();
