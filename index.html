@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>دفتر التجارة</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2457d6">
@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 13:46";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 13:57";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -68,7 +68,7 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.6}
-.wrap{max-width:980px;margin:0 auto;padding:20px 16px 64px;display:flex;flex-direction:column;gap:18px}
+.wrap{max-width:980px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
 header.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .brand{display:flex;align-items:center;gap:12px;flex:1 1 220px;min-width:0}
 .brand .mark{width:50px;height:50px;flex:none;border-radius:15px;box-shadow:0 6px 16px rgba(26,63,174,.28)}
@@ -127,9 +127,66 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 .pcard .split{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13.5px;margin-top:6px}
 .pcard .split b{font-variant-numeric:tabular-nums}
 
-nav.tabs{display:flex;gap:4px;background:var(--accent-soft);border-radius:16px;padding:5px}
-nav.tabs a{flex:1;text-align:center;text-decoration:none;color:var(--muted);font-weight:600;padding:9px 8px;border-radius:12px;transition:background .15s ease,color .15s ease}
-nav.tabs a[aria-current="page"]{color:var(--accent);background:var(--surface);box-shadow:0 1px 4px rgba(20,40,110,.14)}
+/* bottom bar: the five sections within thumb reach */
+.bnav{position:fixed;inset-inline:0;bottom:0;z-index:20;max-width:980px;margin-inline:auto;display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(20,40,110,.07)}
+.bnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;font-size:12px;font-weight:600;color:var(--muted);text-decoration:none;border-radius:12px}
+.bnav a svg{width:23px;height:23px}
+.bnav a[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+/* home: three quick buttons for the everyday entries */
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.quick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:68px;border:0;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);color:var(--accent);font-weight:700;font-size:16px}
+.quick button b{font-size:26px;line-height:1;font-weight:500}
+.quick button:active{transform:scale(.97)}
+.cmd form{flex-wrap:nowrap!important}
+.cmd form input{flex:1 1 0!important;min-width:0}
+.cmd form .btn{padding:10px 14px;flex:none}
+details.ex{margin-top:6px}
+details.ex summary{font-size:13px;font-weight:600}
+details.ex[open] summary{margin-bottom:4px}
+details.ex .note{margin:0}
+/* list pages: title with the add button, search, then the entries grouped by day */
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.vhead h2{margin:0;font-size:24px;font-family:var(--font-display);color:var(--ink)}
+.vtotal{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);padding:0 4px}
+.vtotal b{color:var(--ink);font-variant-numeric:tabular-nums}
+.day{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;color:var(--muted);margin:8px 6px 4px}
+.day b{font-variant-numeric:tabular-nums}
+.list{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.it{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:10px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:start}
+.it:first-child{border-top:0}
+.it:active,.it:hover{background:var(--accent-soft)}
+.it .m{min-width:0;display:flex;flex-direction:column}
+.it .n{font-weight:700;font-size:15.5px;overflow-wrap:anywhere;line-height:1.4}
+.it .d{font-size:13px;color:var(--muted);overflow-wrap:anywhere;line-height:1.4}
+.it .n .pill{margin-inline-start:6px;vertical-align:1px}
+.it .a{flex:none;text-align:left;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.35}
+.it .a small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.it .a .credit,.it .a.credit{color:var(--good)}
+.it .a .due{color:var(--warn)}
+.it .a .adv{color:var(--accent)}
+.it .a small.credit{color:var(--good)}
+/* account page: the balance first, then actions, then the movements */
+.ph h2{font-size:24px;margin:2px 0 0;overflow-wrap:anywhere}
+.ph .sub{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.phbal{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.phbal .lbl{font-size:13px;color:var(--muted)}
+.phbal .big{font-size:30px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+.phbal .big small{font-size:14px;font-weight:500;color:var(--muted)}
+.phbal .big.due{color:var(--warn)}.phbal .big.adv{color:var(--accent)}.phbal .big.ok{color:var(--good)}
+.phbal .side{font-size:13px;color:var(--muted);text-align:left;line-height:1.6;white-space:nowrap}
+.phbal .side b{color:var(--ink);font-variant-numeric:tabular-nums}
+.phacts{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;margin-top:12px}
+.phacts .btn{padding:10px 6px;min-height:46px}
+/* entry sheets */
+dialog.sheet{width:min(560px,calc(100vw - 24px));padding:18px}
+dialog.sheet form.entry{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+dialog.sheet form.entry h2,dialog.sheet .wide,dialog.sheet .sheet-acts{grid-column:1/-1}
+.sheet-acts{display:grid!important;grid-template-columns:1fr 2fr;gap:10px;margin-top:4px}
+.sheet-acts .btn{min-height:50px;font-size:16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--accent-soft);border-radius:14px;padding:4px}
+.seg button{border:0;background:none;border-radius:11px;padding:9px;font-weight:700;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:0 1px 4px rgba(20,40,110,.14)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
 
 section.view{display:none;flex-direction:column;gap:14px}
 section.view.on{display:flex}
@@ -142,6 +199,7 @@ section.view.on{display:flex}
 #icon-banner .must{color:var(--bad);font-weight:600;font-size:14px;margin:0 0 10px}
 .brand .mark{cursor:pointer}
 .card h2{font-size:17px;margin:0 0 12px}
+.card .list{box-shadow:none;border:1px solid var(--line)}
 .cmd form{display:flex;flex-wrap:wrap;gap:8px}
 .cmd input{flex:1 1 200px}
 .cmd .note{margin:8px 0 0}
@@ -214,7 +272,7 @@ dialog h2{margin:0;font-size:18px}
 #rs[open]{display:flex}
 .rs-actions{margin-top:6px}
 .rs-actions .btn{flex:1;min-height:48px}
-#toast{position:fixed;inset-inline:16px;bottom:18px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(10,20,50,.3);text-align:center;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast{position:fixed;inset-inline:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:40;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(10,20,50,.3);text-align:center;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
 #toast.err{background:var(--bad);color:#fff}
 @media (max-width:640px){
@@ -231,8 +289,14 @@ dialog h2{margin:0;font-size:18px}
   #settings form,#ed form{flex:1;min-height:0;overflow:auto}
   #settings form>.actions:last-child,#ed form>.actions:last-child{margin-top:auto;position:sticky;bottom:0;background:var(--surface);padding-top:10px}
   #pv-body,#mo-body{flex:1;min-height:0;max-height:none}
-  nav.tabs{gap:2px;padding:4px}
-  nav.tabs a{font-size:15px;padding:9px 2px}
+  /* entry sheets fill the phone screen like the other windows, with big buttons at the bottom */
+  dialog.sheet{width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;margin:0;inset:0;border:0;border-radius:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+  dialog.sheet[open]{display:flex;flex-direction:column}
+  dialog.sheet form.entry .wide{grid-column:1/-1}
+  dialog.sheet form.entry{flex:1;min-height:0;overflow:auto;align-content:start}
+  dialog.sheet .sheet-acts{position:sticky;bottom:0;background:var(--surface);padding-top:10px;margin-top:auto}
+  .brand h1{font-size:24px}
+  .brand span{font-size:13px}
   #pv .actions .btn,#mo .actions .btn,#settings form>.actions:last-child .btn,#ed form>.actions:last-child .btn{flex:1;min-height:46px}
   input,select{font-size:16px}
   table{min-width:0;font-size:13px}
@@ -254,7 +318,7 @@ dialog h2{margin:0;font-size:18px}
   table.two tr.total{border-top:1px solid var(--ink);border-bottom:3px double var(--ink)}
   table.two tr.total td{border:0}
 }
-@media (prefers-reduced-motion:reduce){#toast,.btn,nav.tabs a{transition:none}.btn:active{transform:none}}
+@media (prefers-reduced-motion:reduce){#toast,.btn{transition:none}.btn:active,.quick button:active{transform:none}}
 </style>
 </head>
 <body>
@@ -271,6 +335,7 @@ dialog h2{margin:0;font-size:18px}
     <button class="btn ghost small" id="open-settings" type="button">الإعدادات</button>
   </header>
 
+  <section class="view" id="v-home">
   <div class="card" id="bk-banner" hidden style="border-color:var(--warn)">
     <div class="bar" style="margin:0"><span>لم تُحفظ نسخة خارجية من بياناتك اليوم.</span>
       <div class="actions"><button class="btn small" id="bk-now" type="button">احفظ نسخة اليوم</button><button class="btn ghost small" id="bk-later" type="button">لاحقًا</button></div>
@@ -295,70 +360,88 @@ dialog h2{margin:0;font-size:18px}
     </div>
   </div>
 
-  <div class="summary" id="summary"></div>
+  <div class="quick">
+    <button type="button" id="q-sale"><b aria-hidden="true">+</b>بيع</button>
+    <button type="button" id="q-purchase"><b aria-hidden="true">+</b>شراء</button>
+    <button type="button" id="q-pay"><b aria-hidden="true">+</b>دفعة</button>
+  </div>
 
   <div class="card cmd">
     <form id="f-cmd" novalidate>
-      <input type="text" id="cmd" autocomplete="off" enterkeyhint="go" placeholder="اكتب أو أملِ أمرًا" aria-label="خانة الأوامر">
+      <input type="text" id="cmd" autocomplete="off" enterkeyhint="go" placeholder="اكتب أو أملِ: بعت لمحمد سكر بعشرة آلاف" aria-label="خانة الأوامر">
       <button class="btn ghost" type="button" id="cmd-mic" hidden>إملاء</button>
       <button class="btn" type="submit">تنفيذ</button>
     </form>
-    <p class="note">أمثلة: اشتريت من أحمد أرز بخمسين ألف · بعت لمحمد سكر بعشرة آلاف ودفع ثلاثة آلاف · محمد دفع خمسة آلاف · كشف حساب محمد</p>
+    <details class="ex"><summary>أمثلة</summary><p class="note">اشتريت من أحمد أرز بخمسين ألف · بعت لمحمد سكر بعشرة آلاف ودفع ثلاثة آلاف · محمد دفع خمسة آلاف · كشف حساب محمد</p></details>
   </div>
 
-  <nav class="tabs" aria-label="الأقسام">
-    <a href="#purchases" data-tab="purchases">المشتريات</a>
-    <a href="#sales" data-tab="sales">المبيعات</a>
-    <a href="#suppliers" data-tab="suppliers">الموردون</a>
-    <a href="#customers" data-tab="customers">الزبناء</a>
-  </nav>
-
-  <!-- المشتريات -->
-  <section class="view" id="v-purchases">
-    <div class="card">
-      <h2>تسجيل عملية شراء</h2>
-      <form class="entry" id="f-purchase" novalidate>
-        <label class="f">التاريخ<input type="date" id="p-date"></label>
-        <label class="f">اسم المورّد (اختياري)<input type="text" id="p-supp" list="supp-names" autocomplete="off" placeholder="اكتب أو اختر"></label>
-        <label class="f wide">البيان<input type="text" id="p-desc" placeholder="وصف المشتريات"></label>
-        <label class="f">قيمة الشراء<input class="amt" type="text" inputmode="decimal" id="p-amt" placeholder="0.00"></label>
-        <label class="f">المدفوع الآن (اختياري)<input class="amt" type="text" inputmode="decimal" id="p-paid" placeholder="0.00"></label>
-        <button class="btn" type="submit">إضافة الشراء</button>
-      </form>
-      <p class="note" style="margin:10px 0 0">إن كتبت اسم المورّد تُقيَّد قيمة الشراء مستحقًا له، وما تدفعه الآن يُسجَّل دفعة في حسابه. الشراء دون مورّد لا يدخل في أي حساب.</p>
-    </div>
-    <div class="card">
-      <div class="bar"><h2>سجل المشتريات</h2><input type="search" id="purch-q" placeholder="بحث بالمورّد أو البيان" aria-label="بحث في المشتريات"></div>
-      <div class="scroll" id="purch-list"></div>
-    </div>
+  <div class="summary" id="summary"></div>
   </section>
 
   <!-- المبيعات -->
   <section class="view" id="v-sales">
-    <div class="card">
-      <h2>تسجيل عملية بيع</h2>
-      <form class="entry" id="f-sale" novalidate>
-        <label class="f">التاريخ<input type="date" id="s-date"></label>
-        <label class="f">اسم الزبون<input type="text" id="s-cust" list="cust-names" autocomplete="off" placeholder="اكتب أو اختر"></label>
-        <label class="f wide">البيان<input type="text" id="s-desc" placeholder="وصف البضاعة أو الخدمة"></label>
-        <label class="f">قيمة البيع<input class="amt" type="text" inputmode="decimal" id="s-amt" placeholder="0.00"></label>
-        <label class="f">المدفوع الآن (اختياري)<input class="amt" type="text" inputmode="decimal" id="s-paid" placeholder="0.00"></label>
-        <button class="btn" type="submit">إضافة البيع</button>
-      </form>
-      <p class="note" style="margin:10px 0 0">قيمة البيع تُقيَّد مستحقًا على الزبون، وما يُدفع الآن يُسجَّل دفعة في حسابه.</p>
-    </div>
-    <div class="card">
-      <div class="bar"><h2>سجل المبيعات</h2><input type="search" id="sales-q" placeholder="بحث بالزبون أو البيان" aria-label="بحث في المبيعات"></div>
-      <div class="scroll" id="sales-list"></div>
-    </div>
+    <div class="vhead"><h2>المبيعات</h2><button class="btn" type="button" id="add-sale">+ بيع جديد</button></div>
+    <input type="search" id="sales-q" placeholder="بحث بالزبون أو البيان" aria-label="بحث في المبيعات">
+    <div id="sales-list"></div>
   </section>
 
-  <section class="view" id="v-suppliers"></section>
+  <!-- المشتريات -->
+  <section class="view" id="v-purchases">
+    <div class="vhead"><h2>المشتريات</h2><button class="btn" type="button" id="add-purchase">+ شراء جديد</button></div>
+    <input type="search" id="purch-q" placeholder="بحث بالمورّد أو البيان" aria-label="بحث في المشتريات">
+    <div id="purch-list"></div>
+  </section>
+
   <section class="view" id="v-customers"></section>
+  <section class="view" id="v-suppliers"></section>
 </div>
+<nav class="bnav" aria-label="الأقسام">
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></svg>الرئيسية</a>
+  <a href="#sales" data-tab="sales"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M9 5h10v10"/></svg>المبيعات</a>
+  <a href="#purchases" data-tab="purchases"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19M15 19H5V9"/></svg>المشتريات</a>
+  <a href="#customers" data-tab="customers"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>الزبناء</a>
+  <a href="#suppliers" data-tab="suppliers"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>الموردون</a>
+</nav>
 
 <datalist id="cust-names"></datalist>
 <datalist id="supp-names"></datalist>
+
+<dialog id="sh-sale" class="sheet">
+  <form class="entry" id="f-sale" novalidate>
+    <h2>بيع جديد</h2>
+    <label class="f wide">اسم الزبون<input type="text" id="s-cust" list="cust-names" autocomplete="off" placeholder="اكتب أو اختر"></label>
+    <label class="f wide">البيان<input type="text" id="s-desc" placeholder="وصف البضاعة أو الخدمة"></label>
+    <label class="f">قيمة البيع<input class="amt" type="text" inputmode="decimal" id="s-amt" placeholder="0.00"></label>
+    <label class="f">المدفوع الآن (اختياري)<input class="amt" type="text" inputmode="decimal" id="s-paid" placeholder="0.00"></label>
+    <label class="f wide">التاريخ<input type="date" id="s-date"></label>
+    <div class="actions sheet-acts"><button class="btn ghost" type="button" data-close>إلغاء</button><button class="btn" type="submit">إضافة البيع</button></div>
+  </form>
+</dialog>
+
+<dialog id="sh-purchase" class="sheet">
+  <form class="entry" id="f-purchase" novalidate>
+    <h2>شراء جديد</h2>
+    <label class="f wide">اسم المورّد (اختياري)<input type="text" id="p-supp" list="supp-names" autocomplete="off" placeholder="اكتب أو اختر"></label>
+    <label class="f wide">البيان<input type="text" id="p-desc" placeholder="وصف المشتريات"></label>
+    <label class="f">قيمة الشراء<input class="amt" type="text" inputmode="decimal" id="p-amt" placeholder="0.00"></label>
+    <label class="f">المدفوع الآن (اختياري)<input class="amt" type="text" inputmode="decimal" id="p-paid" placeholder="0.00"></label>
+    <label class="f wide">التاريخ<input type="date" id="p-date"></label>
+    <p class="note wide" style="margin:0">الشراء بدون اسم مورّد يُعتبر مدفوعًا نقدًا.</p>
+    <div class="actions sheet-acts"><button class="btn ghost" type="button" data-close>إلغاء</button><button class="btn" type="submit">إضافة الشراء</button></div>
+  </form>
+</dialog>
+
+<dialog id="sh-pay" class="sheet">
+  <form class="entry" id="f-pay" novalidate>
+    <h2>تسجيل دفعة</h2>
+    <div class="seg wide" role="group" aria-label="نوع الدفعة"><button type="button" data-k="cust">من زبون</button><button type="button" data-k="supp">لمورّد</button></div>
+    <label class="f wide"><span id="y-party-l">اسم الزبون</span><input type="text" id="y-party" autocomplete="off" placeholder="اكتب أو اختر"></label>
+    <label class="f">مبلغ الدفعة<input class="amt" type="text" inputmode="decimal" id="y-amt" placeholder="0.00"></label>
+    <label class="f">التاريخ<input type="date" id="y-date"></label>
+    <label class="f wide">البيان (اختياري)<input type="text" id="y-desc" placeholder="نقدًا، تحويل بنكي، شيك…"></label>
+    <div class="actions sheet-acts"><button class="btn ghost" type="button" data-close>إلغاء</button><button class="btn" type="submit">إضافة الدفعة</button></div>
+  </form>
+</dialog>
 
 <dialog id="settings">
   <form id="f-settings" novalidate>
@@ -424,6 +507,7 @@ dialog h2{margin:0;font-size:18px}
     <label class="f" id="ed-paid-w">المدفوع الآن (اختياري)<input class="amt" type="text" inputmode="decimal" id="ed-paid" placeholder="0.00"></label>
     <label class="f" id="ed-phone-w">الهاتف (اختياري)<input type="text" inputmode="tel" id="ed-phone" style="direction:ltr;text-align:right"></label>
     <div class="actions" style="justify-content:flex-end">
+      <button class="btn ghost small danger" type="button" id="ed-del" style="margin-inline-end:auto">حذف</button>
       <button class="btn ghost small" type="button" id="ed-cancel">إلغاء</button>
       <button class="btn small" type="submit">حفظ التعديل</button>
     </div>
@@ -448,7 +532,7 @@ const KINDS={
   cust:{people:'customers',docs:'sales',pays:'payments',key:'customer',tab:'customers',one:'الزبون',
     addTitle:'إضافة زبون جديد',nameLabel:'اسم الزبون',saveBtn:'حفظ الزبون',regTitle:'سجل الزبناء',searchPh:'اكتب اسم الزبون',backAll:'كل الزبناء',
     payTitle:'تسجيل دفعة من الزبون',docCol:'ثمن البيع',docWord:'بيع',atWord:'عند البيع',advLabel:'زائد للزبون',pillDue:'عليه باقٍ',pillAdv:'له زائد',
-    fig1:'إجمالي المستحقات',fig2:'إجمالي المدفوعات',
+    fig1:'إجمالي المستحقات',fig2:'إجمالي المدفوعات',dueWord:'الباقي عليه',
     emptyReg:'لا يوجد زبناء بعد. يُضاف الزبون تلقائيًا عند تسجيل أول بيع له.',noMatch:'لا يوجد زبون بهذا الاسم.',dup:'هذا الزبون مسجَّل من قبل.',added:'أُضيف الزبون ',
     needName:'اكتب اسم الزبون.',pickFull:'اكتب اسم الزبون كاملًا أو اختره من القائمة.',pickFirst:'اكتب اسم الزبون في خانة البحث أولًا، ثم اضغط الزر.',
     monthlyTitle:'دفعات الزبناء حسب الشهر',monthlyEmpty:'لا توجد دفعات من الزبناء بعد.',
@@ -456,7 +540,7 @@ const KINDS={
   supp:{people:'suppliers',docs:'purchases',pays:'spays',key:'supplier',tab:'suppliers',one:'المورّد',
     addTitle:'إضافة مورّد جديد',nameLabel:'اسم المورّد',saveBtn:'حفظ المورّد',regTitle:'سجل الموردين',searchPh:'اكتب اسم المورّد',backAll:'كل الموردين',
     payTitle:'تسجيل دفعة للمورّد',docCol:'ثمن الشراء',docWord:'شراء',atWord:'عند الشراء',advLabel:'زائد لنا',pillDue:'له باقٍ',pillAdv:'لنا زائد',
-    fig1:'إجمالي مستحقاته',fig2:'إجمالي ما دفعناه',
+    fig1:'إجمالي مستحقاته',fig2:'إجمالي ما دفعناه',dueWord:'الباقي له',
     emptyReg:'لا يوجد موردون بعد. يُضاف المورّد تلقائيًا عند تسجيل أول شراء باسمه.',noMatch:'لا يوجد مورّد بهذا الاسم.',dup:'هذا المورّد مسجَّل من قبل.',added:'أُضيف المورّد ',
     needName:'اكتب اسم المورّد.',pickFull:'اكتب اسم المورّد كاملًا أو اختره من القائمة.',pickFirst:'اكتب اسم المورّد في خانة البحث أولًا، ثم اضغط الزر.',
     monthlyTitle:'دفعاتنا للموردين حسب الشهر',monthlyEmpty:'لا توجد دفعات للموردين بعد.',
@@ -660,21 +744,38 @@ function renderSummary(){
       '<div class="split"><span class="credit">المدفوع: <b>'+money(paid)+'</b></span><span class="warn-t">الباقي للموردين: <b>'+money(owe)+'</b></span></div></div>';
   $('#biz-name').textContent=state.settings.biz||'مشتريات، مبيعات، وحسابات الزبناء والموردين';
 }
+/* day headings for the lists: اليوم / أمس / 9 ديسمبر (the year only when it is not this year) */
+function dayLabel(d){
+  const t=today(),y=new Date();y.setDate(y.getDate()-1);
+  const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
+  const x=dparts(d);if(!x)return esc(d||'');
+  const short=x[2]===t.slice(0,4)?x[0]+' '+x[1]:x.join(' ');
+  return d===t?'اليوم، '+short:d===ys?'أمس، '+short:short;
+}
+const amt=c=>'<bdi dir="ltr">'+fmt(c)+'</bdi>';
+function dayList(rows,row){
+  let out='',day=null,buf='',tot=0;
+  const flush=()=>{if(day!==null)out+='<div class="day"><span>'+dayLabel(day)+'</span><b>'+amt(tot)+'</b></div><div class="list">'+buf+'</div>';};
+  rows.forEach(r=>{if(r.date!==day){flush();day=r.date;buf='';tot=0;}buf+=row(r);tot+=cents(r.amount);});
+  flush();return out;
+}
+const vtotal=(rows,word)=>'<div class="vtotal"><span>'+rows.length+' '+word+'</span><span>الإجمالي: <b>'+amt(sumC(rows))+'</b> '+esc(cur())+'</span></div>';
+function docRow(col,k,r){
+  const K=KINDS[k],party=r[K.key],lp=linkedPay(k,r),a=cents(r.amount),pd=lp?cents(lp.amount):0;
+  const paid=!party?'<small class="credit">نقدًا</small>':pd?'<small class="credit">'+(pd>=a?'دُفع كاملًا':'دُفع '+amt(pd))+'</small>':'';
+  return '<button class="it" type="button" data-edit="'+col+'" data-id="'+esc(r.id)+'"><span class="m"><span class="n">'+(party?esc(party):'بدون مورّد')+'</span><span class="d">'+esc(r.desc)+'</span></span><span class="a">'+amt(a)+paid+'</span></button>';
+}
 function renderSales(){
   const q=norm($('#sales-q').value);
   const nq=nrm(q),rows=state.sales.filter(r=>!q||nrm(r.customer||'').includes(nq)||nrm(r.desc||'').includes(nq)).sort(byNewest);
-  if(!rows.length){$('#sales-list').innerHTML='<p class="empty">'+(q?'لا توجد نتائج مطابقة.':'لا توجد مبيعات بعد. سجّل أول عملية بيع من النموذج أعلاه.')+'</p>';return;}
-  $('#sales-list').innerHTML='<table><thead><tr><th>التاريخ</th><th>الزبون</th><th>البيان</th><th class="num">قيمة البيع</th><th></th></tr></thead><tbody>'+
-    rows.map(r=>'<tr><td class="date">'+dt(r.date)+'</td><td>'+partyLink('cust',r.customer)+'</td><td class="desc">'+esc(r.desc)+'</td>'+mc(cents(r.amount))+'<td><div class="acts">'+editBtn('sales',r.id)+delBtn('sales',r.id)+'</div></td></tr>').join('')+
-    '<tr class="total"><td colspan="3">الإجمالي</td>'+mc(sumC(rows))+'<td></td></tr></tbody></table>';
+  if(!rows.length){$('#sales-list').innerHTML='<p class="empty">'+(q?'لا توجد نتائج مطابقة.':'لا توجد مبيعات بعد. اضغط «+ بيع جديد» لتسجيل أول عملية.')+'</p>';return;}
+  $('#sales-list').innerHTML=vtotal(rows,rows.length>10?'عملية بيع':'عمليات بيع')+dayList(rows,r=>docRow('sales','cust',r));
 }
 function renderPurchases(){
   const q=norm($('#purch-q').value);
   const nq=nrm(q),rows=state.purchases.filter(r=>!q||nrm(r.supplier||'').includes(nq)||nrm(r.desc||'').includes(nq)).sort(byNewest);
-  if(!rows.length){$('#purch-list').innerHTML='<p class="empty">'+(q?'لا توجد نتائج مطابقة.':'لا توجد مشتريات بعد. سجّل أول عملية شراء من النموذج أعلاه.')+'</p>';return;}
-  $('#purch-list').innerHTML='<table><thead><tr><th>التاريخ</th><th>المورّد</th><th>البيان</th><th class="num">قيمة الشراء</th><th></th></tr></thead><tbody>'+
-    rows.map(r=>'<tr><td class="date">'+dt(r.date)+'</td><td>'+(r.supplier?partyLink('supp',r.supplier):'<span class="note">—</span>')+'</td><td class="desc">'+esc(r.desc)+'</td>'+mc(cents(r.amount))+'<td><div class="acts">'+editBtn('purchases',r.id)+delBtn('purchases',r.id)+'</div></td></tr>').join('')+
-    '<tr class="total"><td colspan="3">الإجمالي</td>'+mc(sumC(rows))+'<td></td></tr></tbody></table>';
+  if(!rows.length){$('#purch-list').innerHTML='<p class="empty">'+(q?'لا توجد نتائج مطابقة.':'لا توجد مشتريات بعد. اضغط «+ شراء جديد» لتسجيل أول عملية.')+'</p>';return;}
+  $('#purch-list').innerHTML=vtotal(rows,rows.length>10?'عملية شراء':'عمليات شراء')+dayList(rows,r=>docRow('purchases','supp',r));
 }
 function partyView(k){
   const K=KINDS[k];
@@ -693,25 +794,19 @@ function partyView(k){
       '</div></div>'+
       '<div class="scroll" id="'+k+'-list"></div>'+
     '</div></div>'+
-  '<div id="'+k+'-detail" style="display:none;flex-direction:column;gap:14px">'+
-    '<div class="card" style="display:flex;flex-direction:column;gap:14px">'+
-      '<div class="cust-head"><div>'+
-        '<button class="link" id="'+k+'-back" type="button">→ '+K.backAll+'</button>'+
-        '<h2 id="'+k+'-dname"></h2><div class="sub" id="'+k+'-dsub"></div></div>'+
-        '<div class="actions">'+
-          '<button class="btn small" id="'+k+'-expimg" type="button">'+IMG_LABEL+'</button>'+
-          '<button class="btn ghost small" id="'+k+'-expdebt" type="button">باقي الدين</button>'+
-        '</div></div>'+
-      '<div class="three" id="'+k+'-figs"></div>'+
+  '<div id="'+k+'-detail" style="display:none;flex-direction:column;gap:12px">'+
+    '<button class="link" id="'+k+'-back" type="button" style="align-self:flex-start">→ '+K.backAll+'</button>'+
+    '<div class="card ph">'+
+      '<h2 id="'+k+'-dname"></h2><div class="sub" id="'+k+'-dsub"></div>'+
+      '<div class="phbal" id="'+k+'-figs"></div>'+
+      '<div class="phacts">'+
+        '<button class="btn" id="'+k+'-addpay" type="button">+ دفعة</button>'+
+        '<button class="btn ghost" id="'+k+'-expimg" type="button" title="'+IMG_LABEL+'">الكشف</button>'+
+        '<button class="btn ghost" id="'+k+'-expdebt" type="button">باقي الدين</button>'+
+      '</div>'+
     '</div>'+
-    '<div class="card"><h2>'+K.payTitle+'</h2>'+
-      '<form class="entry" id="'+k+'-fpay" novalidate>'+
-        '<label class="f">التاريخ<input type="date" id="'+k+'-ydate"></label>'+
-        '<label class="f wide">البيان (اختياري)<input type="text" id="'+k+'-ydesc" placeholder="نقدًا، تحويل بنكي، شيك…"></label>'+
-        '<label class="f">مبلغ الدفعة<input class="amt" type="text" inputmode="decimal" id="'+k+'-yamt" placeholder="0.00"></label>'+
-        '<button class="btn" type="submit">إضافة الدفعة</button>'+
-      '</form></div>'+
-    '<div class="card"><h2>حركة الحساب</h2><div class="scroll" id="'+k+'-ledger"></div></div>'+
+    '<div class="day" style="margin-top:4px"><span>حركة الحساب</span><span>الأحدث أولًا · اضغط للتعديل</span></div>'+
+    '<div id="'+k+'-ledger"></div>'+
   '</div>';
 }
 function renderParty(k){
@@ -725,32 +820,35 @@ function renderParty(k){
   const hits=q?matchNames(k,q):null;
   const rows=hits?all.filter(x=>hits.indexOf(x.name)>=0):all;
   if(!rows.length){$('#'+k+'-list').innerHTML='<p class="empty">'+(q?K.noMatch:K.emptyReg)+'</p>';return;}
-  $('#'+k+'-list').innerHTML='<table class="led"><thead><tr><th>'+K.one+'</th><th class="num">المستحقات</th><th class="num">المدفوعات</th><th class="num">الباقي</th></tr></thead><tbody>'+
-    rows.map(x=>'<tr><td class="c-main"><span class="what">'+partyLink(k,x.name)+'</span><span class="meta">'+balanceWords(x.bal,k).pill+'</span></td>'+mc(x.debit)+mc(x.credit,'credit')+mc(x.bal,'',1)+'</tr>').join('')+
-    '</tbody></table>';
+  $('#'+k+'-list').innerHTML='<div class="list">'+rows.map(x=>{
+    const w=balanceWords(x.bal,k),cls=x.bal>0?'due':x.bal<0?'adv':'credit';
+    return '<button class="it" type="button" data-party="'+k+'" data-name="'+esc(x.name)+'"><span class="m"><span class="n">'+esc(x.name)+' '+w.pill+'</span>'+
+      '<span class="d">'+K.fig1.replace('إجمالي ','')+' '+amt(x.debit)+' · '+K.fig2.replace('إجمالي ','')+' '+amt(x.credit)+'</span></span>'+
+      '<span class="a"><span class="'+cls+'">'+amt(Math.abs(x.bal))+'</span><small>'+w.label+'</small></span></button>';
+  }).join('')+'</div>';
 }
 function renderDetail(k,c){
   const K=KINDS[k],rows=ledger(k,c.name),w=balanceWords(c.bal,k);
   $('#'+k+'-dname').textContent=c.name;
   $('#'+k+'-dsub').innerHTML=(c.phone?'<span class="num">'+esc(c.phone)+'</span> · ':'')+w.pill+
     ' · <button class="del" type="button" data-editparty="'+k+'">تعديل</button>'+(!rows.length&&c.id?' '+delBtn(K.people,c.id):'');
-  $('#'+k+'-figs').innerHTML=
-    '<div class="fig"><div class="lbl">'+K.fig1+'</div><div class="val">'+money(c.debit)+'</div></div>'+
-    '<div class="fig"><div class="lbl">'+K.fig2+'</div><div class="val credit">'+money(c.credit)+'</div></div>'+
-    '<div class="fig due"><div class="lbl">'+w.label+'</div><div class="val">'+money(Math.abs(c.bal))+'</div></div>';
+  const bcls=c.bal>0?'due':c.bal<0?'adv':'ok';
+  $('#'+k+'-figs').innerHTML='<div><div class="lbl">'+(c.bal>0?K.dueWord:w.label)+'</div><div class="big '+bcls+'">'+amt(Math.abs(c.bal))+' <small>'+esc(cur())+'</small></div></div>'+
+    '<div class="side">'+K.fig1+' <b>'+amt(c.debit)+'</b><br>'+K.fig2+' <b class="credit">'+amt(c.credit)+'</b></div>';
   if(!rows.length){$('#'+k+'-ledger').innerHTML='<p class="empty">لا توجد حركات على هذا الحساب بعد.</p>';return;}
-  $('#'+k+'-ledger').innerHTML='<table class="led"><thead><tr><th>التاريخ</th><th>البيان</th><th class="num">'+K.docCol+'</th><th class="num">المدفوع</th></tr></thead><tbody>'+
-    rows.map(r=>'<tr><td class="date">'+dt(r.date)+'</td><td class="c-main"><span class="what">'+esc(r.desc)+'</span><span class="meta">'+editBtn(r.col,r.id)+delBtn(r.col,r.id)+'</span></td>'+(r.debit?mc(r.debit):'<td></td>')+(r.credit?mc(r.credit,'credit'):'<td></td>')+'</tr>').join('')+
-    '<tr class="total"><td colspan="2">'+w.label+'</td><td colspan="2" class="mny"><span><strong><bdi dir="ltr">'+fmt(Math.abs(c.bal))+'</bdi></strong> <small>'+esc(cur())+'</small></span></td></tr></tbody></table>';
+  $('#'+k+'-ledger').innerHTML='<div class="list">'+rows.slice().reverse().map(r=>
+    '<button class="it" type="button" data-edit="'+r.col+'" data-id="'+esc(r.id)+'"><span class="m"><span class="n">'+esc(r.desc)+'</span><span class="d">'+dayLabel(r.date)+'</span></span>'+
+    '<span class="a"><span class="'+(r.pay?'credit':'')+'"><bdi dir="ltr">'+(r.pay?'−':'+')+fmt(r.pay?r.credit:r.debit)+'</bdi></span><small>الرصيد '+amt(r.bal)+'</small></span></button>').join('')+'</div>';
 }
 function renderAll(){plCache={};renderSummary();renderSales();renderPurchases();KS.forEach(renderParty);}
 
 /* ---------- tabs ---------- */
-const TABS=['purchases','sales','suppliers','customers'];
+const TABS=['home','sales','purchases','customers','suppliers'];
 function showTab(){
-  let t=(location.hash||'').replace('#','');if(TABS.indexOf(t)<0)t='purchases';
+  let t=(location.hash||'').replace('#','');if(TABS.indexOf(t)<0)t='home';
   TABS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===t);});
-  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  $('header.top').hidden=t!=='home';
+  document.querySelectorAll('.bnav a').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
 }
 window.addEventListener('hashchange',()=>{clearSearch();showTab();window.scrollTo(0,0);});
 function openParty(k,name){
@@ -782,7 +880,7 @@ $('#v-suppliers').innerHTML=partyView('supp');
 $('#v-customers').innerHTML=partyView('cust');
 $('#pv-ok').textContent=LOCAL?'إرسال':'تنزيل';
 
-['#s-date','#p-date','#cust-ydate','#supp-ydate','#ed-date'].forEach(sel=>{
+['#s-date','#p-date','#y-date','#ed-date'].forEach(sel=>{
   const inp=$(sel),w=document.createElement('span'),lab=document.createElement('span');
   inp.value=today();
   w.className='datewrap';lab.className='datetxt';
@@ -852,7 +950,7 @@ onSubmit('#f-sale',async e=>{
     await addDoc('sales',{date:date,customer:customer,desc:desc,amount:amount,createdAt:t});
     if(paid>0)await addDoc('payments',{date:date,customer:customer,desc:'دفعة عند البيع: '+desc,atSale:true,amount:paid,createdAt:t+1});
     ['#s-cust','#s-desc','#s-amt','#s-paid'].forEach(s=>{$(s).value='';});
-    toast('أُضيف البيع إلى حساب '+customer);
+    closeDialog($('#sh-sale'));toast('أُضيف البيع إلى حساب '+customer);
   }catch(err){saveFailed(err);}
 });
 
@@ -871,7 +969,7 @@ onSubmit('#f-purchase',async e=>{
     await addDoc('purchases',rec);
     if(paid>0)await addDoc('spays',{date:date,supplier:supplier,desc:'دفعة عند الشراء: '+desc,atSale:true,amount:paid,createdAt:t+1});
     ['#p-supp','#p-desc','#p-amt','#p-paid'].forEach(s=>{$(s).value='';});
-    toast(supplier?'أُضيف الشراء إلى حساب '+supplier:'أُضيف الشراء');
+    closeDialog($('#sh-purchase'));toast(supplier?'أُضيف الشراء إلى حساب '+supplier:'أُضيف الشراء');
   }catch(err){saveFailed(err);}
 });
 
@@ -893,15 +991,7 @@ KS.forEach(k=>{
     try{await addDoc(K.people,{name:name,phone:phone});$('#'+k+'-name').value='';$('#'+k+'-phone').value='';toast(K.added+name);}
     catch(err){saveFailed(err);}
   });
-  onSubmit('#'+k+'-fpay',async e=>{
-    e.preventDefault();if(!guard()||!current[k])return;
-    const date=$('#'+k+'-ydate').value,desc=norm($('#'+k+'-ydesc').value),amount=parseAmount($('#'+k+'-yamt').value);
-    if(!date)return bad('#'+k+'-ydate','اختر تاريخ الدفعة.');
-    if(!(amount>0))return bad('#'+k+'-yamt','اكتب مبلغ الدفعة رقمًا أكبر من صفر.');
-    const rec={date:date,desc:desc||'دفعة',amount:amount};rec[K.key]=current[k];
-    try{await addDoc(K.pays,rec);$('#'+k+'-ydesc').value='';$('#'+k+'-yamt').value='';toast('سُجِّلت الدفعة');}
-    catch(err){saveFailed(err);}
-  });
+  $('#'+k+'-addpay').addEventListener('click',()=>openPay(k,current[k]));
   $('#'+k+'-q').addEventListener('input',()=>renderParty(k));
   $('#'+k+'-img').addEventListener('click',()=>{const c=pickParty(k);if(!c)return;buildStatement(k,c.name).catch(()=>toast('تعذّر إنشاء الصورة.',true));$('#'+k+'-q').value='';renderParty(k);});
   $('#'+k+'-monthly').addEventListener('click',()=>showMonthly(k));
@@ -910,6 +1000,44 @@ KS.forEach(k=>{
   $('#'+k+'-expdebt').addEventListener('click',()=>{if(current[k])buildInvoice(k,current[k]).catch(()=>toast('تعذّر إنشاء الفاتورة.',true));});
 });
 suggest('#cust-q','cust');suggest('#supp-q','supp');suggest('#s-cust','cust');suggest('#p-supp','supp');
+/* ---------- entry sheets ---------- */
+function openSheet(id,focus){
+  const d=$(id);
+  d.querySelectorAll('.datewrap input').forEach(i=>{if(!i.value)i.value=today();});
+  refreshDates();openDialog(d);
+  if(focus)setTimeout(()=>{const f=$(focus);if(f&&!f.value)f.focus();},80);
+}
+document.querySelectorAll('dialog.sheet [data-close]').forEach(b=>b.addEventListener('click',()=>closeDialog(b.closest('dialog'))));
+let payK='cust';
+function setPayKind(k){
+  payK=k;
+  document.querySelectorAll('#sh-pay .seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));
+  $('#y-party-l').textContent=KINDS[k].nameLabel;
+}
+function openPay(k,name){
+  setPayKind(k);$('#y-party').value=name||'';
+  ['#y-amt','#y-desc'].forEach(x=>{$(x).value='';});$('#y-date').value=today();
+  openSheet('#sh-pay',name?'#y-amt':'#y-party');
+}
+document.querySelectorAll('#sh-pay .seg button').forEach(b=>b.addEventListener('click',()=>{if(payK!==b.dataset.k){setPayKind(b.dataset.k);$('#y-party').value='';}}));
+suggest('#y-party',()=>payK);
+$('#q-sale').addEventListener('click',()=>openSheet('#sh-sale','#s-cust'));
+$('#q-purchase').addEventListener('click',()=>openSheet('#sh-purchase','#p-supp'));
+$('#q-pay').addEventListener('click',()=>openPay('cust',''));
+$('#add-sale').addEventListener('click',()=>openSheet('#sh-sale','#s-cust'));
+$('#add-purchase').addEventListener('click',()=>openSheet('#sh-purchase','#p-supp'));
+onSubmit('#f-pay',async e=>{
+  e.preventDefault();if(!guard())return;
+  const k=payK,K=KINDS[k],name=norm($('#y-party').value);
+  const date=$('#y-date').value,desc=norm($('#y-desc').value),amount=parseAmount($('#y-amt').value);
+  if(!name)return bad('#y-party',K.needName);
+  if(!partyList(k).some(c=>c.name===name))return bad('#y-party','لا يوجد '+K.one+' بهذا الاسم. اختره من القائمة، أو أضفه أولًا.');
+  if(!(amount>0))return bad('#y-amt','اكتب مبلغ الدفعة رقمًا أكبر من صفر.');
+  if(!date)return bad('#y-date','اختر تاريخ الدفعة.');
+  const rec={date:date,desc:desc||'دفعة',amount:amount};rec[K.key]=name;
+  try{await addDoc(K.pays,rec);closeDialog($('#sh-pay'));toast('سُجِّلت الدفعة في حساب '+name);}
+  catch(err){saveFailed(err);}
+});
 suggest('#ed-party',()=>edItem&&edItem.mode==='doc'?edItem.k:null);
 $('#sales-q').addEventListener('input',renderSales);
 $('#purch-q').addEventListener('input',renderPurchases);
@@ -934,6 +1062,7 @@ document.addEventListener('click',async e=>{
     const rec=k?state[col].find(x=>x.id===b.dataset.id):null,lp=rec?linkedPay(k,rec):null;
     await delDoc(col,b.dataset.id);
     if(lp)await delDoc(KINDS[k].pays,lp.id);
+    if(b.id==='ed-del'){edItem=null;closeDialog($('#ed'));}
     toast(lp?'تم حذف العملية ودفعتها':'تم الحذف');
   }
   catch(err){b.disabled=false;saveFailed(err);}
@@ -961,6 +1090,7 @@ function openEdit(col,id){
   $('#ed-date').value=r.date||today();$('#ed-party').value=r[K.key]||'';
   $('#ed-desc').value=isDoc?(r.desc||''):((at||r.desc==='دفعة')?'':(r.desc||''));
   $('#ed-amt').value=String(r.amount);$('#ed-paid').value=lp?String(lp.amount):'';
+  const dl=$('#ed-del');dl.hidden=false;dl.disabled=false;dl.dataset.del=col;dl.dataset.id=id;delete dl.dataset.armed;dl.textContent='حذف';dl.classList.remove('armed');
   refreshDates();openDialog($('#ed'));
 }
 function openEditParty(k){
@@ -970,6 +1100,7 @@ function openEditParty(k){
   edShow('#ed-date-w',false);edShow('#ed-party-w',true);edShow('#ed-desc-w',false);edShow('#ed-amt-w',false);edShow('#ed-paid-w',false);edShow('#ed-phone-w',true);
   $('#ed-party-l').textContent=K.nameLabel;$('#ed-party').removeAttribute('list');
   $('#ed-party').value=c.name;$('#ed-phone').value=c.phone||'';
+  $('#ed-del').hidden=true;
   openDialog($('#ed'));
 }
 $('#ed-cancel').addEventListener('click',()=>{edItem=null;closeDialog($('#ed'));});
@@ -1182,24 +1313,20 @@ function parseCommand(text){
   }
   return{error:'لم أفهم الأمر. ابدأ بكلمة مثل: اشتريت، بعت، دفع، أو كشف حساب.'};
 }
-function reveal(sel){const el=$(sel);setTimeout(()=>{el.scrollIntoView({block:'center',behavior:'smooth'});},60);}
 function runCommand(text){
   const r=parseCommand(text);
   if(r.error){toast(r.error,true);return false;}
   if(r.type==='statement'){buildStatement(r.kind,r.name).catch(()=>toast('تعذّر إنشاء الصورة.',true));return true;}
   if(r.type==='purchase'){
-    location.hash='purchases';showTab();
     $('#p-date').value=r.date;$('#p-supp').value=r.party;$('#p-desc').value=r.desc;$('#p-amt').value=String(r.amount);$('#p-paid').value=r.paid?String(r.paid):'';
-    reveal('#f-purchase');toast('راجع البيانات ثم اضغط «إضافة الشراء».');
+    openSheet('#sh-purchase');toast('راجع البيانات ثم اضغط «إضافة الشراء».');
   }else if(r.type==='sale'){
-    location.hash='sales';showTab();
     $('#s-date').value=r.date;$('#s-cust').value=r.party;$('#s-desc').value=r.desc;$('#s-amt').value=String(r.amount);$('#s-paid').value=r.paid?String(r.paid):'';
-    reveal('#f-sale');toast('راجع البيانات ثم اضغط «إضافة البيع».');
+    openSheet('#sh-sale');toast('راجع البيانات ثم اضغط «إضافة البيع».');
   }else{
-    const k=r.kind;
-    openParty(k,r.name);
-    $('#'+k+'-ydate').value=r.date;$('#'+k+'-ydesc').value=r.desc;$('#'+k+'-yamt').value=String(r.amount);
-    reveal('#'+k+'-fpay');toast('راجع البيانات ثم اضغط «إضافة الدفعة».');
+    openPay(r.kind,r.name);
+    $('#y-date').value=r.date;$('#y-desc').value=r.desc;$('#y-amt').value=String(r.amount);
+    toast('راجع البيانات ثم اضغط «إضافة الدفعة».');
   }
   refreshDates();
   return true;
