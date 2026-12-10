@@ -1,4 +1,4 @@
-const CACHE = 'daftar-v58';
+const CACHE = 'daftar-v59';
 const FILES = ['./', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png', 'icons/icon-maskable-512.png'];
 self.addEventListener('install', e => {
