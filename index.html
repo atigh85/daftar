@@ -2,6 +2,17 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>
+/* if the app fails to start or something breaks, say so with a reload button instead of leaving a blank screen */
+window.addEventListener('error',function(e){
+  if(e.filename&&e.filename.indexOf(location.origin)!==0)return;
+  var b=document.getElementById('fatal');if(!b){b=document.createElement('div');b.id='fatal';
+  b.style.cssText='position:fixed;inset-inline:12px;top:12px;z-index:2147483647;background:#b42318;color:#fff;padding:12px 14px;border-radius:14px;font:15px/1.6 system-ui,sans-serif;direction:rtl;box-shadow:0 8px 24px rgba(0,0,0,.3)';
+  b.innerHTML='حدث خطأ في التطبيق. بياناتك محفوظة. <button type="button" onclick="location.reload()" style="margin-inline-start:8px;border:0;border-radius:10px;padding:6px 12px;font:inherit;font-weight:700">إعادة الفتح</button><div style="font-size:12px;opacity:.85;direction:ltr;text-align:left;margin-top:4px" id="fatal-d"></div>';
+  (document.body||document.documentElement).appendChild(b);}
+  var d=document.getElementById('fatal-d');if(d)d.textContent=String(e.message||'')+' @'+(e.lineno||0);
+});
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>دفتر التجارة</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -22,7 +33,7 @@
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 14:18";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 14:33";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -918,7 +929,8 @@ let popping=false,selfBack=0;
 // take back the window's history step right away (the 'close' event can arrive late), unless the back button closed it
 function dropHist(d){
   if(!d._hist)return;d._hist=false;
-  if(!popping){selfBack++;try{history.back();}catch(e){selfBack--;}}
+  // step back only when the current history entry is this window's own one, so we can never leave the app
+  if(!popping&&history.state&&history.state.dlg===d.id){selfBack++;try{history.back();}catch(e){selfBack--;}}
 }
 document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('cancel',()=>dropHist(d));d.addEventListener('close',()=>dropHist(d));});
 window.addEventListener('popstate',()=>{
