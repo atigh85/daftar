@@ -35,7 +35,7 @@ window.addEventListener('error',function(e){
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 22:05";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 22:15";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -1492,14 +1492,16 @@ $('#f-cmd').addEventListener('submit',e=>{e.preventDefault();const el=$('#cmd');
   const PH=box.placeholder;
   // where the browser's own dictation is missing or refused (often an iPhone home-screen app),
   // the keyboard's microphone still works: open the keyboard and say so
-  const kbTip=()=>{box.focus();toast('الإملاء من هنا غير متاح على هذا الهاتف. اضغط ميكروفون لوحة المفاتيح وتكلّم، ثم «تنفيذ».',true);};
+  // a pointer, not an error: shown in the normal (dark) style. Straight after a tap the keyboard
+  // is already open, so point at its microphone; after a silent try say what happened first
+  const kbTip=after=>{box.focus();toast(after===true?'لم يصل صوت من زر التطبيق. اضغط في الخانة ثم ميكروفون لوحة المفاتيح وتكلّم.':'تكلّم بميكروفون لوحة المفاتيح (أسفلها)، ثم «تنفيذ».');};
   if(!SR){b.addEventListener('click',kbTip);return;}
   const FIRST=6000,SILENCE=2500,MAX=15000; // wait for the first word, pause allowed mid-sentence, longest sentence
   // iPhone: continuous listening is broken in Safari, and in a home-screen app the recogniser
-  // often starts and then hears nothing. After two such silent tries in this version of the
-  // app, the button goes straight to the keyboard's microphone, which works there.
+  // often starts and then hears nothing. After two such silent tries on this phone the button
+  // goes straight to the keyboard's microphone, which works there (remembered on the phone).
   const IOS=!/Android/i.test(navigator.userAgent)&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
-  const FK='daftar-mic-fails-'+BUILD;
+  const FK='daftar-mic-fails';
   const fails=()=>{try{return +localStorage.getItem(FK)||0;}catch(e){return 0;}};
   const setFails=n=>{try{n?localStorage.setItem(FK,String(n)):localStorage.removeItem(FK);}catch(e){}};
   let active=null;
@@ -1521,15 +1523,15 @@ $('#f-cmd').addEventListener('submit',e=>{e.preventDefault();const el=$('#cmd');
       reset();
       const txt=pick();
       // started but no words came back: on an iPhone that is the recogniser, not the user
-      if(!txt){const n=fails()+1;setFails(n);if(IOS||n>=2)kbTip();else toast('لم أسمع شيئًا. اضغط الميكروفون وتكلّم بعده مباشرة.',true);return;}
+      if(!txt){const n=fails()+1;setFails(n);if(IOS||n>=2)kbTip(true);else toast('لم أسمع شيئًا. اضغط الميكروفون وتكلّم بعده مباشرة.',true);return;}
       setFails(0);
       box.value=txt;if(runCommand(txt))box.value='';
     };
     const fail=e=>{
       if(done)return;done=true;active=null;clearTimeout(timer);clearTimeout(maxT);reset();
-      if(e==='no-speech'){const n=fails()+1;setFails(n);if(IOS||n>=2)kbTip();else toast('لم أسمع شيئًا. اضغط الميكروفون وتكلّم بعده مباشرة.',true);}
+      if(e==='no-speech'){const n=fails()+1;setFails(n);if(IOS||n>=2)kbTip(true);else toast('لم أسمع شيئًا. اضغط الميكروفون وتكلّم بعده مباشرة.',true);}
       else if(e==='aborted')return;
-      else kbTip();
+      else kbTip(true);
     };
     try{
       r=new SR();r.lang='ar-SA';r.interimResults=true;r.continuous=!IOS;r.maxAlternatives=5;
@@ -1542,7 +1544,7 @@ $('#f-cmd').addEventListener('submit',e=>{e.preventDefault();const el=$('#cmd');
       r.onerror=ev=>{if(!res.length)fail(ev&&ev.error);};
       r.onend=finish;
       active=finish;r.start();
-    }catch(err){active=null;reset();kbTip();}
+    }catch(err){active=null;reset();kbTip(true);}
   });
 })();
 
