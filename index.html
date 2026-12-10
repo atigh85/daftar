@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 11:43";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 11:50";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -1036,7 +1036,7 @@ const nrm=s=>String(s).normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640\u06
 const NUM={};
 (function(){
   const add=(w,t,v)=>w.split(' ').forEach(x=>{NUM[x]={t:t,v:v};});
-  add('واحد واحده','u',1);add('اثنين اثنان اثنتين ثنتين اثنا','u',2);add('ثلاث ثلاثه','u',3);add('اربع اربعه','u',4);add('خمس خمسه','u',5);
+  add('واحد واحده احد احدي','u',1);add('اثنين اثنان اثنتين ثنتين اثنا','u',2);add('ثلاث ثلاثه','u',3);add('اربع اربعه','u',4);add('خمس خمسه','u',5);
   add('ست سته','u',6);add('سبع سبعه','u',7);add('ثمان ثماني ثمانيه','u',8);add('تسع تسعه','u',9);add('عشر عشره','u',10);
   add('عشرين عشرون','u',20);add('ثلاثين ثلاثون','u',30);add('اربعين اربعون','u',40);add('خمسين خمسون','u',50);
   add('ستين ستون','u',60);add('سبعين سبعون','u',70);add('ثمانين ثمانون','u',80);add('تسعين تسعون','u',90);
@@ -1498,7 +1498,7 @@ async function buildInvoice(k,name){
     let y=TY;
     x.fillStyle=ACC_SOFT;x.fillRect(MID,y,2*CW,HH);
     x.fillStyle=GOOD_SOFT;x.fillRect(M,y,2*CW,HH);
-    ['تاريخ الشراء','المشتريات','تاريخ الدفع','المدفوعات'].forEach((t,i)=>ar(t,col(i).r-22,y+42,font(600,23),i<2?ACC:GOOD));
+    (k==='cust'?['تاريخ البيع','المبيعات']:['تاريخ الشراء','المشتريات']).concat(['تاريخ الدفع','المدفوعات']).forEach((t,i)=>ar(t,col(i).r-22,y+42,font(600,23),i<2?ACC:GOOD));
     y+=HH;
     if(!part.length){ar('لا توجد حركات',col(0).r-22,y+38,font(400,23),MUTED);line(M,y+RH,R,y+RH,LINE,1);y+=RH;}
     part.forEach(i=>{
