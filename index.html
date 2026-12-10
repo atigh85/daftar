@@ -35,7 +35,7 @@ window.addEventListener('error',function(e){
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 21:45";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 21:55";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -169,6 +169,7 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 .cmd form input{border:0!important;min-height:44px;padding-inline:12px!important}
 .cmd .mic{flex:none;width:44px;height:44px;border:0;border-radius:13px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;padding:0}
 .cmd .mic svg{width:21px;height:21px}
+input.guess{border-color:var(--warn)!important;background:var(--warn-soft)!important}
 .cmd .mic.armed{width:auto;padding:0 12px;font-size:14px;font-weight:700;background:var(--bad-soft);color:var(--bad)}
 .cmd details.ex{margin:2px 8px 2px}
 details.ex{margin-top:6px}
@@ -1355,7 +1356,36 @@ function findParty(k,T,from,to){
       if((f===p[0]||f==='ل'+p[0]||f==='لل'+p[0].replace(/^ال/,''))&&p.slice(1).every((x,j)=>T[i+1+j].n===x))return{name:name,s:i,e:i+p.length,known:true};
     }
   }
-  return null;
+  return findPartyNear(names,T,from,to);
+}
+/* a name heard slightly wrong (dictation: سليم for سالم, محمد سلم…): take the registered
+   name it is clearly closest to. It is marked in the form so the user checks it. */
+function lev(a,b){
+  const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+  let prev=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur;}
+  return prev[n];
+}
+const nameSim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length);
+function findPartyNear(names,T,from,to){
+  let best=null,second=0;
+  for(const name of names){
+    const nn=nrm(name),L=nn.split(' ').length;
+    if(nn.replace(/ /g,'').length<4)continue;
+    for(const W of [L,L+1,L-1]){
+      if(W<1)continue;
+      for(let i=from;i+W<=to;i++){
+        const w=T.slice(i,i+W).map(t=>t.n);
+        if(w.some(x=>!x||/\d/.test(x)||NUM[x]))continue;
+        w[0]=w[0].replace(/^لل/,'ال').replace(/^ل(?=..)/,'');
+        // «عبد الله» and «عبدالله» are the same name: compare without the spaces too
+        const sc=Math.max(nameSim(w.join(' '),nn),nameSim(w.join(''),nn.replace(/ /g,'')));
+        if(!best||sc>best.sc){if(best&&best.name!==name)second=Math.max(second,best.sc);best={name:name,s:i,e:i+W,sc:sc};}
+        else if(name!==best.name)second=Math.max(second,sc);
+      }
+    }
+  }
+  return best&&best.sc>=0.75&&best.sc-second>=0.05?{name:best.name,s:best.s,e:best.e,known:true,near:true}:null;
 }
 function resolveKnown(k,cand){
   const c=nrm(cand),all=partyList(k).map(x=>x.name);
@@ -1427,20 +1457,28 @@ function parseCommand(text){
   }
   return{error:'لم أفهم الأمر. ابدأ بكلمة مثل: اشتريت، بعت، دفع، أو كشف حساب.'};
 }
+function markGuess(sel,name,text){
+  const el=$(sel);if(!el)return false;
+  const heard=new Set();nrm(text).split(/\s+/).forEach(w=>{heard.add(w);heard.add(w.replace(/^(و|ب)/,''));heard.add(w.replace(/^لل/,'ال'));heard.add(w.replace(/^ل/,''));heard.add(w.replace(/^و?ل/,''));});
+  const g=!!name&&!nrm(name).split(' ').every(x=>heard.has(x));
+  el.classList.toggle('guess',g);
+  if(g)el.addEventListener('input',()=>el.classList.remove('guess'),{once:true});
+  return g;
+}
 function runCommand(text){
   const r=parseCommand(text);
   if(r.error){toast(r.error,true);return false;}
   if(r.type==='statement'){buildStatement(r.kind,r.name).catch(()=>toast('تعذّر إنشاء الصورة.',true));return true;}
   if(r.type==='purchase'){
     $('#p-date').value=r.date;$('#p-supp').value=r.party;$('#p-desc').value=r.desc;$('#p-amt').value=String(r.amount);$('#p-paid').value=r.paid?String(r.paid):'';
-    openSheet('#sh-purchase');toast('راجع البيانات ثم اضغط «إضافة الشراء».');
+    openSheet('#sh-purchase');toast(markGuess('#p-supp',r.party,text)?'تأكد من اسم المورّد «'+r.party+'» ثم اضغط «إضافة الشراء».':'راجع البيانات ثم اضغط «إضافة الشراء».');
   }else if(r.type==='sale'){
     $('#s-date').value=r.date;$('#s-cust').value=r.party;$('#s-desc').value=r.desc;$('#s-amt').value=String(r.amount);$('#s-paid').value=r.paid?String(r.paid):'';
-    openSheet('#sh-sale');toast('راجع البيانات ثم اضغط «إضافة البيع».');
+    openSheet('#sh-sale');toast(markGuess('#s-cust',r.party,text)?'تأكد من اسم الزبون «'+r.party+'» ثم اضغط «إضافة البيع».':'راجع البيانات ثم اضغط «إضافة البيع».');
   }else{
     openPay(r.kind,r.name);
     $('#y-date').value=r.date;$('#y-desc').value=r.desc;$('#y-amt').value=String(r.amount);
-    toast('راجع البيانات ثم اضغط «إضافة الدفعة».');
+    toast(markGuess('#y-party',r.name,text)?'تأكد من الاسم «'+r.name+'» ثم اضغط «إضافة الدفعة».':'راجع البيانات ثم اضغط «إضافة الدفعة».');
   }
   refreshDates();
   return true;
@@ -1448,32 +1486,52 @@ function runCommand(text){
 $('#f-cmd').addEventListener('submit',e=>{e.preventDefault();const el=$('#cmd');if(runCommand(el.value)){el.value='';el.blur();}else el.focus();});
 (function(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$('#cmd-mic'),box=$('#cmd');
-  if(!SR||!LOCAL)return;
+  if(!LOCAL)return;
   const MIC='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
   b.innerHTML=MIC;b.hidden=false;
+  const PH=box.placeholder;
+  // where the browser's own dictation is missing or refused (often an iPhone home-screen app),
+  // the keyboard's microphone still works: open the keyboard and say so
+  const kbTip=()=>{box.focus();toast('الإملاء من هنا غير متاح على هذا الهاتف. اضغط ميكروفون لوحة المفاتيح وتكلّم، ثم «تنفيذ».',true);};
+  if(!SR){b.addEventListener('click',kbTip);return;}
+  const FIRST=6000,SILENCE=2500,MAX=15000; // wait for the first word, pause allowed mid-sentence, longest sentence
   let active=null;
   b.addEventListener('click',()=>{
     if(active){active();return;}
-    let r,txt='',timer=null,done=false;
+    let r,res=[],timer=null,maxT=null,done=false;
+    const reset=()=>{b.innerHTML=MIC;b.classList.remove('armed');b.setAttribute('aria-label','إملاء');box.placeholder=PH;};
+    // the recogniser offers several readings of what was said: use the first one the app understands
+    const pick=()=>{
+      if(!res.length)return'';
+      const n=Math.max(...res.map(x=>x.length)),cands=[];
+      for(let i=0;i<n;i++)cands.push(res.map(x=>x[Math.min(i,x.length-1)]||'').join(' ').replace(/\s+/g,' ').trim());
+      return cands.find(c=>c&&!parseCommand(c).error)||cands[0];
+    };
     const finish=()=>{
-      if(done)return;done=true;active=null;clearTimeout(timer);
+      if(done)return;done=true;active=null;clearTimeout(timer);clearTimeout(maxT);
       try{r.stop();}catch(e){}
-      b.innerHTML=MIC;b.classList.remove('armed');
-      txt=txt.trim();if(!txt)return;
+      reset();
+      const txt=pick();if(!txt)return;
       box.value=txt;if(runCommand(txt))box.value='';
     };
+    const fail=e=>{
+      if(done)return;done=true;active=null;clearTimeout(timer);clearTimeout(maxT);reset();
+      if(e==='no-speech')toast('لم أسمع شيئًا. اضغط الميكروفون وتكلّم بعده مباشرة.',true);
+      else if(e==='aborted')return;
+      else kbTip();
+    };
     try{
-      r=new SR();r.lang='ar';r.interimResults=true;r.continuous=false;
-      r.onstart=()=>{b.textContent='يستمع…';b.classList.add('armed');timer=setTimeout(finish,7000);};
+      r=new SR();r.lang='ar-SA';r.interimResults=true;r.continuous=true;r.maxAlternatives=5;
+      r.onstart=()=>{b.textContent='إيقاف';b.classList.add('armed');b.setAttribute('aria-label','إيقاف الإملاء');box.value='';box.placeholder='تكلّم الآن…';timer=setTimeout(finish,FIRST);maxT=setTimeout(finish,MAX);};
       r.onresult=ev=>{
-        txt=Array.from(ev.results).map(x=>x[0].transcript).join(' ');box.value=txt;
-        clearTimeout(timer);
-        if(ev.results[ev.results.length-1].isFinal)finish();else timer=setTimeout(finish,1400);
+        res=Array.from(ev.results).map(x=>Array.from(x).map(a=>a.transcript.trim()));
+        box.value=res.map(x=>x[0]).join(' ').replace(/\s+/g,' ').trim();
+        clearTimeout(timer);timer=setTimeout(finish,SILENCE);
       };
-      r.onerror=ev=>{if(!done&&!txt){done=true;active=null;clearTimeout(timer);b.innerHTML=MIC;b.classList.remove('armed');toast(ev&&ev.error==='no-speech'?'لم أسمع شيئًا.':'تعذّر الإملاء هنا. استعمل ميكروفون لوحة المفاتيح.',true);}};
+      r.onerror=ev=>{if(!res.length)fail(ev&&ev.error);};
       r.onend=finish;
       active=finish;r.start();
-    }catch(err){active=null;toast('تعذّر الإملاء هنا. استعمل ميكروفون لوحة المفاتيح.',true);}
+    }catch(err){active=null;reset();kbTip();}
   });
 })();
 
