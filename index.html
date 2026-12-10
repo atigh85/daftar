@@ -33,9 +33,9 @@ window.addEventListener('error',function(e){
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 14:33";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-10 14:47";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* Layout idea: a merchant's ledger. Summary strip on top, three working tabs below,
    each tab is "entry form above, register below". Debit/credit columns and the
@@ -696,9 +696,12 @@ async function checkUpdate(){
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const v=(await r.text()).trim();
     if(!v||v===BUILD)return;
-    try{if(sessionStorage.getItem('upd')===v)return;sessionStorage.setItem('upd',v);}catch(e){}
-    if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}
-    await Promise.all(['./','index.html','sw.js'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{})));
+    try{if(sessionStorage.getItem('upd')===v)return;}catch(e){}
+    // fetch the new page first (the service worker keeps a copy); the old copy stays until the new one is here
+    const page=await fetch('index.html?u='+Date.now(),{cache:'reload'}).then(x=>x.ok?x.text():'').catch(()=>'');
+    if(page.indexOf(v)<0)return;
+    try{sessionStorage.setItem('upd',v);}catch(e){}
+    await fetch('./',{cache:'reload'}).catch(()=>{});
     if(navigator.serviceWorker){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{});}
     location.reload();
   }catch(e){}
