@@ -35,7 +35,7 @@ window.addEventListener('error',function(e){
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-11 13:20";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-12 01:45";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -406,18 +406,18 @@ section#v-home{gap:10px}
 .brand span{font-size:12px;line-height:1.3}
 .gear{width:40px;height:40px;border-radius:12px}
 .gear svg{width:20px;height:20px}
-.hero{position:relative;padding:14px 16px 12px;border-radius:22px}
-.hero .per{position:absolute;top:12px;inset-inline-end:12px;margin:0}
+#summary .hero{position:relative;padding:14px 16px 12px;border-radius:22px}
+#summary .hero .per{position:absolute;top:12px;inset-inline-end:12px;margin:0}
 .per button{padding:4px 12px;min-height:30px;font-size:12.5px}
-.hero .lbl{margin-top:6px;padding-inline-end:120px}
-.hero .val{font-size:34px;line-height:1.2;margin-top:2px}
-.hero .mrow{display:flex;align-items:center;gap:10px;margin-top:8px}
-.hero .mrow .meter{flex:1;margin:0;height:7px}
-.hero .mrow .barlbl{white-space:nowrap}
-.hero .two{grid-template-columns:1fr 1px 1fr;gap:0;margin-top:10px;background:var(--hero-soft);border-radius:14px;padding:8px 0}
-.hero .two>div,.hero .two>button{background:none;border-radius:0;padding:2px 14px}
-.hero .two>i{background:rgba(255,255,255,.25);width:1px}
-.hero .two>button::after{inset-inline-end:8px}
+#summary .hero>.lbl{margin-top:6px;padding-inline-end:120px}
+#summary .hero .val{font-size:34px;line-height:1.2;margin-top:2px}
+#summary .hero .mrow{display:flex;align-items:center;gap:10px;margin-top:8px}
+#summary .hero .mrow .meter{flex:1;margin:0;height:7px}
+#summary .hero .mrow .barlbl{white-space:nowrap}
+#summary .hero .two{grid-template-columns:1fr 1px 1fr;gap:0;margin-top:10px;background:var(--hero-soft);border-radius:14px;padding:8px 0}
+#summary .hero .two>div,#summary .hero .two>button{background:none;border-radius:0;padding:2px 14px}
+#summary .hero .two>i{background:rgba(255,255,255,.25);width:1px}
+#summary .hero .two>button::after{inset-inline-end:8px}
 .qtiles{gap:8px}
 .qt{padding:9px 12px;border-radius:16px;gap:0}
 .qt small{font-size:12px}
@@ -459,10 +459,10 @@ section#v-home{gap:10px}
 .recent .a.s{color:var(--good)}
 @media (max-height:700px){
   .wrap:has(#v-home.on),section#v-home{gap:8px}
-  .hero{padding-top:12px}
-  .hero .val{font-size:30px}
-  .hero .mrow{margin-top:6px}
-  .hero .two{margin-top:8px;padding:6px 0}
+  #summary .hero{padding-top:12px}
+  #summary .hero .val{font-size:30px}
+  #summary .hero .mrow{margin-top:6px}
+  #summary .hero .two{margin-top:8px;padding:6px 0}
   .qt b{font-size:18px}
   .qt span{display:none}
   .qt .tb{margin-bottom:1px}
