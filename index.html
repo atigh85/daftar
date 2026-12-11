@@ -35,7 +35,7 @@ window.addEventListener('error',function(e){
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-11 11:10";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-11 11:55";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -429,7 +429,7 @@ section#v-home{gap:10px}
 .card.cmd{padding:6px;border-radius:18px;position:relative}
 .cmd form .btn.go{width:44px;padding:0;display:grid;place-items:center;border-radius:13px}
 .cmd form .btn.go svg{width:20px;height:20px}
-.cmd form input{font-size:15px}
+.cmd form input{font-size:16px} /* under 16 the iPhone zooms the page in when the box is tapped */
 .cmdex{position:absolute;inset-inline:6px;top:calc(100% + 4px);z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(20,40,110,.18);padding:4px}
 .cmdex>div{font-size:12px;color:var(--muted);font-weight:700;padding:6px 12px 2px}
 .cmdex button{display:block;width:100%;text-align:start;border:0;background:none;color:var(--ink);padding:9px 12px;border-radius:8px;font:inherit;font-size:14px}
@@ -474,7 +474,7 @@ section#v-home{gap:10px}
 .rmwho b{font:600 20px var(--font-num)}
 .rmwho b small{font-size:13px;font-weight:500}
 .rml{font-size:12.5px;color:var(--muted);font-weight:700;margin:12px 2px 6px;display:block}
-#rm-msg{width:100%;min-height:96px;resize:vertical;font:inherit;font-size:15px;line-height:1.7;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg);color:var(--ink)}
+#rm-msg{width:100%;min-height:96px;resize:vertical;font:inherit;font-size:16px;line-height:1.7;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg);color:var(--ink)}
 .rmimg{border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative;height:190px;background:#fff}
 .rmimg img{width:100%;display:block}
 .rmimg span{position:absolute;bottom:8px;inset-inline-start:8px;background:rgba(20,33,61,.8);color:#fff;font-size:12px;padding:3px 10px;border-radius:99px}
@@ -1001,7 +1001,9 @@ function renderSummary(){
   // paid for purchases: payments to suppliers, plus purchases recorded without a supplier (paid in cash)
   const paid=sumC(state.spays)+sumC(state.purchases.filter(r=>!r.supplier));
   const pct=(tot,left)=>tot>0?Math.max(0,Math.min(100,Math.round((tot-left)*100/tot))):0;
-  const ps=pct(s,due),pp=pct(p,owe);
+  // collected: in «الكل» what customers no longer owe; in the month what came in against the month's sales
+  const paidP=M_?sumC(state.spays.filter(inM))+sumC(purch.filter(r=>!r.supplier)):paid;
+  const ps=M_?(s>0?Math.max(0,Math.min(100,Math.round(got*100/s))):0):pct(s,due),pp=pct(p,owe),ppP=M_?(p>0?Math.max(0,Math.min(100,Math.round(paidP*100/p))):0):pp;
   /* profit: sales − cost of the goods sold (at their average cost) − expenses (purchases without a
      product). Goods still on the shelf are not a cost yet: they sit in the stock value. */
   const st=stockInfo();
@@ -1011,16 +1013,18 @@ function renderSummary(){
   plData={title:M_?'ربح '+mName:'الربح · الكل',s:s,cogs:cogs,exp:exp,net:net,noCost:noCost};
   const seg='<div class="per" role="group" aria-label="الفترة"><button type="button" data-per="all" aria-pressed="'+(!M_)+'">الكل</button><button type="button" data-per="month" aria-pressed="'+M_+'">'+mName+'</button></div>';
   // the blue card: sales, how much of it is collected, profit (opens its breakdown) and received
-  $('#summary').innerHTML='<div class="hero">'+seg+'<div class="lbl">'+(M_?'مبيعات '+mName:'المبيعات')+'</div><div class="val">'+money(s)+'</div>'+
-    (M_?'':'<div class="mrow"><div class="meter" role="img" aria-label="قُبض '+ps+'%"><i style="width:'+ps+'%"></i></div><div class="barlbl">قُبض <bdi dir="ltr">'+ps+'%</bdi></div></div>')+
-    '<div class="two"><button type="button" id="open-pl" aria-label="تفصيل الربح"><div class="lbl">'+(M_?'ربح الشهر':'الربح')+'</div><div class="v">'+money(net)+'</div></button><i aria-hidden="true"></i>'+
-    '<div><div class="lbl">'+(M_?'المقبوض هذا الشهر':'المقبوض')+'</div><div class="v">'+money(got)+'</div></div></div></div>';
+  $('#summary').innerHTML='<div class="hero">'+seg+'<div class="lbl">المبيعات</div><div class="val">'+money(s)+'</div>'+
+    // the same card in الكل and in the month: same words, same bar, same height; the pressed button says which
+    '<div class="mrow"><div class="meter" role="img" aria-label="قُبض '+ps+'%"><i style="width:'+ps+'%"></i></div><div class="barlbl">قُبض <bdi dir="ltr">'+ps+'%</bdi></div></div>'+
+    '<div class="two"><button type="button" id="open-pl" aria-label="تفصيل الربح"><div class="lbl">الربح</div><div class="v">'+money(net)+'</div></button><i aria-hidden="true"></i>'+
+    '<div><div class="lbl">المقبوض</div><div class="v">'+money(got)+'</div></div></div></div>';
   // «نظرة سريعة»: purchases (follows الكل / month), stock, and both sides of the accounts (as of now)
   const val=st.list.reduce((t,x)=>t+x.value,0),need=st.list.filter(x=>x.low);
   const nc=partyList('cust').filter(c=>c.bal>0).length,ns=partyList('supp').filter(c=>c.bal>0).length;
   const tile=(go,label,v,sub,cls,extra)=>'<button class="qt" type="button" data-go="'+go+'"><small>'+label+'<i>‹</i></small><b'+(cls?' class="'+cls+'"':'')+'>'+amt(v)+'</b>'+(extra||'')+'<span>'+sub+'</span></button>';
   $('#psum').innerHTML='<div class="qtiles" role="group" aria-label="نظرة سريعة">'+
-    tile('purchases',M_?'مشتريات '+mName:'المشتريات',p,M_?'هذا الشهر':'دُفع '+amt(paid),'',M_?'':'<div class="tb"><i style="width:'+pp+'%"></i></div>')+
+    // the same tile in الكل and in the month: in the month, what was paid against the month's purchases
+    tile('purchases','المشتريات',p,'دُفع '+amt(paidP),'','<div class="tb"><i style="width:'+ppP+'%"></i></div>')+
     tile('products','قيمة المخزون',val,st.list.length?arN(st.list.length,['منتج واحد','منتجان','منتجات','منتجًا']):'لا منتجات بعد')+
     tile('customers','لك عند الزبناء',due,nc?arN(nc,['زبون واحد','زبونان','زبناء','زبونًا'])+(nc===1?' عليه باقٍ':nc===2?' عليهما باقٍ':' عليهم باقٍ'):'لا أحد عليه باقٍ',due?'credit':'')+
     tile('suppliers','عليك للموردين',owe,ns?arN(ns,['مورّد واحد','مورّدان','موردين','مورّدًا']):'لا شيء عليك',owe?'warn-t':'')+'</div>';
