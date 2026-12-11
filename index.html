@@ -35,7 +35,7 @@ window.addEventListener('error',function(e){
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-11 11:55";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-11 13:20";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -437,11 +437,11 @@ section#v-home{gap:10px}
 /* one notice at a time under the tiles: backup, then a full phone, then goods to buy */
 #notice:empty{display:none}
 .lowalert{margin-top:0;padding:9px 12px;font-size:13px;border-radius:14px}
-.bknote{display:flex;align-items:center;gap:8px;background:var(--warn-soft);color:var(--warn);border-radius:14px;padding:6px 6px 6px 12px;padding-inline:12px 6px;font-size:13px;font-weight:600}
+.bknote{display:flex;align-items:center;gap:8px;background:var(--warn-soft);color:var(--warn);border-radius:14px;padding:4px;padding-inline:12px 4px;font-size:13px;font-weight:600;min-height:38px}
 .bknote svg{width:20px;height:20px;flex:none}
 .bknote span{flex:1;min-width:0}
-.bknote .btn{padding:6px 12px;font-size:13px;border-radius:10px;background:var(--warn);border-color:var(--warn);box-shadow:none;color:#fff}
-.bknote .x{border:0;background:none;color:var(--warn);width:32px;height:32px;font-size:16px;padding:0;flex:none}
+.bknote .btn{padding:3px 12px;font-size:13px;line-height:1.5;border-radius:10px;background:var(--warn);border-color:var(--warn);box-shadow:none;color:#fff}
+.bknote .x{border:0;background:none;color:var(--warn);width:30px;height:30px;font-size:16px;padding:0;flex:none}
 /* last operations: shown only when the screen has room left, as many rows as fit */
 .recent{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:6px 12px 2px}
 .recent .rh{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);font-weight:700;padding:2px}
@@ -816,7 +816,6 @@ function persist(){
     if(!ok){try{localStorage.removeItem(SNAP);}catch(e){}freed=true;ok=put();}
   }
   if(ok){
-    try{localStorage.setItem('daftar-dirty','1');}catch(e){}
     if(freed&&!lowSpace)setTimeout(()=>toast('مساحة الحفظ على الهاتف شبه ممتلئة، فحُذفت نسخ يومية قديمة. نزّل نسخة احتياطية من الإعدادات.',true),3400);
     if(freed)lowSpace=true;
     if(lowSpace)setSync('المساحة شبه ممتلئة: نزّل نسخة احتياطية',true);
@@ -832,18 +831,27 @@ function loadData(v){
   const st=v.settings||{};state.settings={biz:String(st.biz||''),cur:String(st.cur||'أوقية'),reminded:st.reminded&&typeof st.reminded==='object'?st.reminded:{}};
   COLS.forEach(c=>state[c].forEach(x=>{const n=parseInt(String(x.id||'').slice(1),10);if(n>seq)seq=n;}));
 }
+/* the backup notice counts only real records. The number is new sales, purchases and payments (a
+   payment made with its sale counts with the sale); a product or person added, or an edit or a
+   delete, still asks for a backup. Settings, a WhatsApp reminder mark or a restore do not. */
+function unsaved(isNew){
+  try{
+    localStorage.setItem('daftar-dirty','1');
+    if(isNew)localStorage.setItem('daftar-new',String((parseInt(localStorage.getItem('daftar-new'),10)||0)+1));
+  }catch(e){}
+}
 async function addDoc(col,data){
   if(!data.createdAt)data.createdAt=Date.now();
   if(db){await db.collection(col).add(data);}
-  else{state[col]=state[col].concat([Object.assign({id:'m'+(++seq)},data)]);persist();renderAll();}
+  else{state[col]=state[col].concat([Object.assign({id:'m'+(++seq)},data)]);unsaved(['sales','purchases','payments','spays'].indexOf(col)>=0&&!data.atSale);persist();renderAll();}
 }
 async function delDoc(col,id){
   if(db){await db.doc(col+'/'+id).delete();}
-  else{state[col]=state[col].filter(x=>x.id!==id);persist();renderAll();}
+  else{state[col]=state[col].filter(x=>x.id!==id);unsaved(false);persist();renderAll();}
 }
 async function updDoc(col,id,patch){
   if(db){await db.doc(col+'/'+id).update(patch);}
-  else{state[col]=state[col].map(x=>x.id===id?Object.assign({},x,patch):x);persist();renderAll();}
+  else{state[col]=state[col].map(x=>x.id===id?Object.assign({},x,patch):x);unsaved(false);persist();renderAll();}
 }
 async function ensureParty(k,name){
   const col=KINDS[k].people;
@@ -991,6 +999,26 @@ const editBtn=(col,id)=>'<button class="del" type="button" data-edit="'+col+'" d
 const partyLink=(k,name)=>'<button class="link" type="button" data-party="'+k+'" data-name="'+esc(name)+'">'+esc(name)+'</button>';
 const pos=(t,c)=>t+(c.bal>0?c.bal:0);
 let period='all',plData=null;
+/* the home numbers count up from zero and the bars fill, only when the app opens and on «الكل / الشهر»,
+   never after a save; a phone set to reduce motion shows them still */
+let animNext=true;
+setTimeout(()=>{animNext=false;},2000); // opened on another page: no count-up later, after a save
+function animateHome(){
+  try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}
+  const els=[...document.querySelectorAll('#summary .hero .num, #psum .qt > b > bdi')];
+  const items=els.map(el=>{const t=el.textContent,v=parseFloat(t.replace(/,/g,''));return isFinite(v)&&v!==0?{el:el,t:t,v:v,d:/\.\d/.test(t)?2:0}:null;}).filter(Boolean);
+  const bars=[...document.querySelectorAll('#summary .meter i, #psum .tb i')].map(b=>{const w=b.style.width;b.style.transition='none';b.style.width='0%';return [b,w];});
+  const T=650,t0=performance.now();
+  const f=x=>x.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});
+  items.forEach(it=>{it.el.textContent='0';});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>bars.forEach(([b,w])=>{b.style.transition='width .65s cubic-bezier(.2,.7,.2,1)';b.style.width=w;})));
+  const step=now=>{
+    const k=Math.min(1,(now-t0)/T),e=1-Math.pow(1-k,3);
+    items.forEach(it=>{if(!it.el.isConnected)return;it.el.textContent=k<1?f(it.v*e):it.t;});
+    if(k<1)requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 function renderSummary(){
   const mon=today().slice(0,7),inM=r=>String(r.date||'').slice(0,7)===mon,mName=MONTHS[+mon.slice(5)-1];
   const M_=period==='month',inP=r=>!M_||inM(r);
@@ -1031,6 +1059,7 @@ function renderSummary(){
   $('#lowslot').innerHTML=(need.length?'<button class="lowalert" type="button" data-go="products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span style="flex:1">تحتاج شراء: '+need.slice(0,3).map(x=>esc(x.name)+' (<bdi dir="ltr">'+fq(x.qty)+'</bdi>)').join('، ')+(need.length>3?' و'+(need.length-3)+' غيرها':'')+'</span><span aria-hidden="true">‹</span></button>':'');
   const bn=$('#biz-name');bn.textContent=state.settings.biz||'';bn.hidden=!state.settings.biz;
   renderRecent();
+  if(animNext&&ready&&$('#v-home').classList.contains('on')){animNext=false;animateHome();}
 }
 /* «آخر العمليات»: the latest sales, purchases and payments, only in the room the screen has left
    under the home page (none on a small phone, up to three on a tall one), so it never adds a scroll */
@@ -1075,7 +1104,7 @@ function openPL(){
     (d.noCost?'<p class="phint warn" style="margin:10px 0 0">'+d.noCost+' '+(d.noCost>2&&d.noCost<11?'مبيعات':'بيع')+' لمنتجات بلا تكلفة مسجّلة (لا شراء ولا جرد)، فالربح أعلى من الحقيقي.</p>':'');
   openDialog($('#sh-pl'));
 }
-$('#summary').addEventListener('click',e=>{if(e.target.closest('#open-pl')){openPL();return;}const b=e.target.closest('[data-per]');if(!b)return;period=b.dataset.per;renderSummary();});
+$('#summary').addEventListener('click',e=>{if(e.target.closest('#open-pl')){openPL();return;}const b=e.target.closest('[data-per]');if(!b)return;period=b.dataset.per;animNext=true;renderSummary();});
 /* day headings for the lists: اليوم / أمس / 9 ديسمبر (the year only when it is not this year) */
 function dayLabel(d){
   const t=today(),y=new Date();y.setDate(y.getDate()-1);
@@ -1242,7 +1271,7 @@ function showTab(){
   let t=(location.hash||'').replace('#','');if(TABS.indexOf(t)<0)t='home';
   TABS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===t);});
   $('header.top').hidden=t!=='home';
-  if(t==='home')requestAnimationFrame(fitRecent);
+  if(t==='home')requestAnimationFrame(()=>{fitRecent();if(animNext&&ready){animNext=false;animateHome();}});
   if(t==='customers'||t==='suppliers'){const a=$('.bnav a[data-tab="accounts"]');a.setAttribute('href','#'+t);try{localStorage.setItem('daftar-acct',t);}catch(e){}}
   document.querySelectorAll('.bnav a').forEach(a=>{if(a.dataset.tab===navTab(t))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
 }
@@ -2119,7 +2148,8 @@ function bannerCheck(){
   try{show=localStorage.getItem('daftar-dirty')==='1'&&localStorage.getItem('daftar-exported')!==today()&&!sessionStorage.getItem('bk-later');}catch(e){}
   // a full phone asks for a backup even after «لاحقًا»
   if(lowSpace)show=true;
-  $('#bk-text').textContent=lowSpace?'المساحة شبه ممتلئة: احفظ نسخة احتياطية':'لم تُحفظ نسخة خارجية من بياناتك اليوم';
+  let nw=0;try{nw=parseInt(localStorage.getItem('daftar-new'),10)||0;}catch(e){}
+  $('#bk-text').textContent=lowSpace?'المساحة شبه ممتلئة: احفظ نسخة احتياطية':nw?arN(nw,['عملية جديدة','عمليتان جديدتان','عمليات جديدة','عملية جديدة'])+' بلا نسخة خارجية':'تعديلات بلا نسخة خارجية';
   $('#bk-later').hidden=lowSpace;
   // the iPhone icon guide already starts with a backup: one message at a time
   $('#bk-banner').hidden=!show||!$('#icon-banner').hidden;
@@ -2132,7 +2162,7 @@ function exportBackup(forIcon){
   // a copy made to move into the re-added app: restoring it there marks the new icon as done
   if(forIcon===true)o.iconVer=ICON_VER;
   saveFile('نسخة احتياطية - دفتر التجارة.json',new Blob([JSON.stringify(o)]));
-  try{localStorage.setItem('daftar-exported',today());localStorage.setItem('daftar-dirty','0');}catch(e){}
+  try{localStorage.setItem('daftar-exported',today());localStorage.setItem('daftar-dirty','0');localStorage.setItem('daftar-new','0');}catch(e){}
   if(lowSpace){lowSpace=false;setSync('محفوظ على هذا الجهاز');}
   bannerCheck();
 }
@@ -2173,7 +2203,7 @@ const onMark=()=>{
 $('#mark').addEventListener('click',onMark);
 $('#mark').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onMark();}});
 $('#bk-later').addEventListener('click',()=>{try{sessionStorage.setItem('bk-later','1');}catch(e){}bannerCheck();});
-function restored(msg){current.cust=null;current.supp=null;persist();renderAll();closeDialog(dlg);iconBannerCheck();toast(msg);}
+function restored(msg){current.cust=null;current.supp=null;persist();try{localStorage.setItem('daftar-dirty','0');localStorage.setItem('daftar-new','0');}catch(e){}bannerCheck();renderAll();closeDialog(dlg);iconBannerCheck();toast(msg);}
 /* restoring: straight away into an empty app (nothing to lose, e.g. right after re-adding it),
    otherwise through a clear confirmation window with two big buttons and no time limit */
 let pendingRestore=null;
