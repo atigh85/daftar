@@ -35,7 +35,7 @@ window.addEventListener('error',function(e){
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-12 02:40";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-12 02:45";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -644,7 +644,7 @@ section#v-home{gap:10px}
 <dialog id="sh-remind" class="sheet">
   <div class="entry" style="display:block">
     <h2 id="rm-title">تذكير</h2>
-    <div class="rmwho"><span>الباقي عليه</span><b id="rm-amt"></b></div>
+    <div class="rmwho"><span>الباقي عليه/ها</span><b id="rm-amt"></b></div>
     <label class="rml" for="rm-msg">الرسالة</label>
     <textarea id="rm-msg" dir="rtl"></textarea>
     <span class="rml">يُرفق معها</span>
@@ -793,20 +793,20 @@ const IMG_LABEL=LOCAL?'إرسال الكشف صورة (واتساب)':'تصدي�
 const KINDS={
   cust:{people:'customers',docs:'sales',pays:'payments',key:'customer',tab:'customers',one:'الزبون',
     addTitle:'إضافة زبون جديد',nameLabel:'اسم الزبون',saveBtn:'حفظ الزبون',regTitle:'سجل الزبناء',searchPh:'اكتب اسم الزبون',backAll:'كل الزبناء',
-    payTitle:'تسجيل دفعة من الزبون',docCol:'ثمن البيع',docWord:'بيع',atWord:'عند البيع',advLabel:'زائد للزبون',pillDue:'عليه باقٍ',pillAdv:'له زائد',
-    fig1:'إجمالي المستحقات',fig2:'إجمالي المدفوعات',dueWord:'الباقي عليه',
+    payTitle:'تسجيل دفعة من الزبون',docCol:'ثمن البيع',docWord:'بيع',atWord:'عند البيع',advLabel:'زائد للزبون',pillDue:'عليه/ها باقٍ',pillAdv:'له/ها زائد',
+    fig1:'إجمالي المستحقات',fig2:'إجمالي المدفوعات',dueWord:'الباقي عليه/ها',
     emptyReg:'لا يوجد زبناء بعد. يُضاف الزبون تلقائيًا عند تسجيل أول بيع له.',noMatch:'لا يوجد زبون بهذا الاسم.',dup:'هذا الزبون مسجَّل من قبل.',added:'أُضيف الزبون ',
     needName:'اكتب اسم الزبون.',pickFull:'اكتب اسم الزبون كاملًا أو اختره من القائمة.',pickFirst:'اكتب اسم الزبون في خانة البحث أولًا، ثم اضغط الزر.',
     monthlyTitle:'دفعات الزبناء حسب الشهر',monthlyEmpty:'لا توجد دفعات من الزبناء بعد.',
     stTitle:'كشف حساب',remLabel:'الباقي عليكم',stBoxes:['إجمالي المستحقات (الدين)','إجمالي المدفوعات'],invTitle:'فاتورة الدين',stFile:'كشف حساب',invFile:'فاتورة'},
   supp:{people:'suppliers',docs:'purchases',pays:'spays',key:'supplier',tab:'suppliers',one:'المورّد',
     addTitle:'إضافة مورّد جديد',nameLabel:'اسم المورّد',saveBtn:'حفظ المورّد',regTitle:'سجل الموردين',searchPh:'اكتب اسم المورّد',backAll:'كل الموردين',
-    payTitle:'تسجيل دفعة للمورّد',docCol:'ثمن الشراء',docWord:'شراء',atWord:'عند الشراء',advLabel:'زائد لنا',pillDue:'له باقٍ',pillAdv:'لنا زائد',
-    fig1:'إجمالي مستحقاته',fig2:'إجمالي ما دفعناه',dueWord:'الباقي له',
+    payTitle:'تسجيل دفعة للمورّد',docCol:'ثمن الشراء',docWord:'شراء',atWord:'عند الشراء',advLabel:'زائد لنا',pillDue:'له/ها باقٍ',pillAdv:'لنا زائد',
+    fig1:'إجمالي مستحقاته/ها',fig2:'إجمالي ما دفعناه',dueWord:'الباقي له/ها',
     emptyReg:'لا يوجد موردون بعد. يُضاف المورّد تلقائيًا عند تسجيل أول شراء باسمه.',noMatch:'لا يوجد مورّد بهذا الاسم.',dup:'هذا المورّد مسجَّل من قبل.',added:'أُضيف المورّد ',
     needName:'اكتب اسم المورّد.',pickFull:'اكتب اسم المورّد كاملًا أو اختره من القائمة.',pickFirst:'اكتب اسم المورّد في خانة البحث أولًا، ثم اضغط الزر.',
     monthlyTitle:'دفعاتنا للموردين حسب الشهر',monthlyEmpty:'لا توجد دفعات للموردين بعد.',
-    stTitle:'كشف حساب مورّد',remLabel:'الباقي له',stBoxes:['إجمالي مستحقات المورّد','إجمالي المدفوعات'],invTitle:'مستحقات المورّد',stFile:'كشف مورّد',invFile:'مستحقات مورّد'}
+    stTitle:'كشف حساب مورّد',remLabel:'الباقي له/ها',stBoxes:['إجمالي مستحقات المورّد','إجمالي المدفوعات'],invTitle:'مستحقات المورّد',stFile:'كشف مورّد',invFile:'مستحقات مورّد'}
 };
 const KS=['supp','cust'];
 
