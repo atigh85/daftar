@@ -35,7 +35,7 @@ window.addEventListener('error',function(e){
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-12 02:30";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-12 02:40";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -965,7 +965,10 @@ function partyList(k){
   if(plCache[k])return plCache[k];
   const K=KINDS[k],m=new Map();
   const get=n=>{let c=m.get(n);if(!c){c={name:n,phone:'',debit:0,credit:0};m.set(n,c);}return c;};
-  state[K.people].forEach(c=>{if(c.name){const x=get(c.name);x.phone=c.phone||'';x.id=c.id;}});
+  // «دين سابق»: what was owed before the app, entered once with the starting data (there is no
+  // field for it); kept on the person, it counts in what is owed, never in sales, purchases,
+  // profit or money received
+  state[K.people].forEach(c=>{if(c.name){const x=get(c.name);x.phone=c.phone||'';x.id=c.id;x.open=cents(c.open||0);x.openDate=c.openDate||'';x.debit+=x.open;}});
   state[K.docs].forEach(r=>{if(r[K.key])get(r[K.key]).debit+=cents(r.amount);});
   state[K.pays].forEach(r=>{if(r[K.key])get(r[K.key]).credit+=cents(r.amount);});
   const out=Array.from(m.values());
@@ -979,7 +982,9 @@ function ledger(k,name){
   const rows=state[K.docs].filter(s=>s[K.key]===name).map(s=>({date:s.date,desc:docDesc(s,K.docWord),debit:cents(s.amount),credit:0,t:s.createdAt||0,col:K.docs,id:s.id,
       prod:s.product||'',qty:Number(s.qty)||0,unit:s.product&&Number(s.qty)?Math.round(cents(s.amount)/Number(s.qty)):0,note:s.desc||''}))
     .concat(state[K.pays].filter(p=>p[K.key]===name).map(p=>({date:p.date,desc:p.desc||'دفعة',debit:0,credit:cents(p.amount),t:p.createdAt||0,col:K.pays,id:p.id,pay:true,at:!!p.atSale})));
-  rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.t-b.t);
+  const pr=state[K.people].find(c=>c.name===name);
+  if(pr&&Number(pr.open)>0)rows.push({date:pr.openDate||'',desc:'دين سابق',debit:cents(pr.open),credit:0,t:-1,col:K.people,id:pr.id,open:true,prod:'',qty:0,unit:0,note:'دين سابق'});
+  rows.sort((a,b)=>(b.open?1:0)-(a.open?1:0)||(a.date<b.date?-1:a.date>b.date?1:a.t-b.t));
   let bal=0,n=0;
   rows.forEach(r=>{
     bal+=r.debit-r.credit;r.bal=bal;
@@ -1889,7 +1894,11 @@ document.addEventListener('click',async e=>{
   const mk=e.target.closest('[data-mknew]');
   if(mk){openMake(null,mk.dataset.mknew);return;}
   const ed=e.target.closest('[data-edit]');
-  if(ed){if(ed.dataset.edit==='makes')openMake(ed.dataset.id);else openEdit(ed.dataset.edit,ed.dataset.id);return;}
+  if(ed){
+    if(ed.dataset.edit==='makes')openMake(ed.dataset.id);
+    else if(ed.dataset.edit==='customers'||ed.dataset.edit==='suppliers')toast('الدين السابق سُجّل مرة واحدة عند بداية الدفتر، ويُنقص بالدفعات.');
+    else openEdit(ed.dataset.edit,ed.dataset.id);
+    return;}
   const ep=e.target.closest('[data-editparty]');
   if(ep){openEditParty(ep.dataset.editparty);return;}
   const b=e.target.closest('[data-del]');
@@ -1971,6 +1980,7 @@ onSubmit('#f-ed',async e=>{
       const name=norm($('#ed-party').value),phone=norm($('#ed-phone').value),old=it.old.name;
       if(!name)return bad('#ed-party',K.needName);
       if(name!==old&&partyList(it.k).some(c=>c.name===name))return bad('#ed-party',K.dup);
+      // the opening debt stays with the person (only name and phone change here)
       if(it.old.id)await updDoc(K.people,it.old.id,{name:name,phone:phone});
       else await addDoc(K.people,{name:name,phone:phone});
       if(name!==old){
@@ -2691,6 +2701,7 @@ async function buildInvoice(k,name){
   const K=KINDS[k],c=partyList(k).find(x=>x.name===name);if(!c)return;
   const w=balanceWords(c.bal,k);
   const S=state[K.docs].filter(x=>x[K.key]===name).sort(byOldest),P=state[K.pays].filter(x=>x[K.key]===name).sort(byOldest);
+  if(c.open>0)S.unshift({date:c.openDate||'',desc:'دين سابق',amount:c.open/100,createdAt:-1});
   const W=1240,M=80,TW=W-2*M,R=W-M,TY=490;
   const dc=layCols([{w:230,label:'التاريخ'},{label:'المنتج / البيان'},{w:120,label:'الكمية',num:1},{w:200,label:'سعر الواحدة',num:1},{w:200,label:'المبلغ',num:1}],R,TW);
   const pc=layCols([{w:230,label:'التاريخ'},{label:'البيان'},{w:200,label:'المبلغ',num:1}],R,TW);
