@@ -35,7 +35,7 @@ window.addEventListener('error',function(e){
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-12 01:45";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-12 02:30";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -231,6 +231,7 @@ dialog.sheet form.entry h2,dialog.sheet .wide,dialog.sheet .sheet-acts{grid-colu
 .sheet-acts .btn{min-height:50px;font-size:16px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--accent-soft);border-radius:14px;padding:4px}
 .seg button{border:0;background:none;border-radius:11px;padding:9px;font-weight:700;color:var(--muted)}
+.seg button:disabled{opacity:.4}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:0 1px 4px rgba(20,40,110,.14)}
 .btn.danger{color:var(--bad);border-color:var(--bad)}
 
@@ -469,6 +470,26 @@ section#v-home{gap:10px}
   .quick button{min-height:46px}
   .brand .mark{width:34px;height:34px}.gear{width:38px;height:38px}
 }
+/* raw materials and «إنتاج» */
+.vacts{display:flex;gap:8px}
+.mkic{width:18px;height:18px;vertical-align:-4px;margin-inline-end:4px}
+.rawh{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--muted);padding:6px 4px 0;margin-bottom:-4px}
+.rawh b{font-family:var(--font-num);color:var(--ink)}
+.rawpill{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#efe7fb;color:#6b3fb5;margin-inline-start:4px;white-space:nowrap}
+@media (prefers-color-scheme:dark){.rawpill{background:#3a2a5c;color:#d8c4ff}}
+.mksrc{background:var(--bg);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center;font-size:13px;color:var(--muted);line-height:1.6}
+.mksrc b{color:var(--ink);font-family:var(--font-num);font-size:15px}
+.mkrows{display:flex;flex-direction:column;gap:8px}
+.mkrow{display:grid;grid-template-columns:1fr 78px 96px 32px;gap:6px;align-items:end}
+.mkrow .f{gap:4px}
+.mkrow .x{border:0;background:none;color:var(--muted);height:44px;font-size:16px;padding:0}
+.addrow{border:1.5px dashed var(--line);background:none;border-radius:12px;padding:10px;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}
+.alloc{width:100%;border-collapse:collapse;font-size:13.5px}
+.alloc th{font-size:12px;color:var(--muted);font-weight:600;text-align:start;padding:6px 4px;border-bottom:1px solid var(--line)}
+.alloc td{padding:8px 4px;border-bottom:1px solid var(--line);font-family:var(--font-num)}
+.alloc td:first-child{font-family:inherit;font-weight:600}
+.alloc tr.tot td{font-weight:700;border-bottom:0}
+.alloc .gp{color:var(--good)}.alloc .lp{color:var(--bad)}
 /* WhatsApp reminder with the account statement */
 .rmwho{display:flex;justify-content:space-between;align-items:center;background:var(--warn-soft);color:var(--warn);border-radius:14px;padding:10px 14px;font-weight:600}
 .rmwho b{font:600 20px var(--font-num)}
@@ -639,13 +660,32 @@ section#v-home{gap:10px}
 <dialog id="sh-prod" class="sheet">
   <form class="entry" id="f-prod" novalidate>
     <h2 id="pr-title">منتج جديد</h2>
+    <div class="seg wide" id="pr-type" role="group" aria-label="نوع المنتج"><button type="button" data-t="sale">منتج للبيع</button><button type="button" data-t="raw">مادة أولية</button></div>
+    <p class="note wide" id="pr-rawnote" style="margin:0" hidden><strong>مادة أولية:</strong> لا تُباع ولا تظهر في البيع، تُشترى ثم تُستعمل في «إنتاج» منتجات للبيع.</p>
     <label class="f wide">اسم المنتج<input type="text" id="pr-name" autocomplete="off"></label>
-    <label class="f">سعر البيع المعتاد (اختياري)<input class="amt" type="text" inputmode="decimal" id="pr-price" placeholder="0.00"></label>
+    <label class="f" id="pr-price-w">سعر البيع المعتاد (اختياري)<input class="amt" type="text" inputmode="decimal" id="pr-price" placeholder="0.00"></label>
     <label class="f">التنبيه عند بقاء (اختياري)<input class="amt" type="text" inputmode="decimal" id="pr-min" placeholder="0"></label>
     <p class="note wide" style="margin:0"><strong>الجرد الأول:</strong> الكمية الموجودة عندك الآن قبل أي شراء مسجَّل، وتكلفة الواحدة منها.</p>
     <label class="f">الكمية الموجودة<input class="amt" type="text" inputmode="decimal" id="pr-oq" placeholder="0"></label>
     <label class="f">تكلفة الواحدة<input class="amt" type="text" inputmode="decimal" id="pr-oc" placeholder="0.00"></label>
     <div class="actions sheet-acts"><button class="btn ghost small danger" type="button" id="pr-del" hidden>حذف</button><button class="btn ghost" type="button" data-close>إلغاء</button><button class="btn" type="submit" id="pr-ok">حفظ المنتج</button></div>
+  </form>
+</dialog>
+
+<dialog id="sh-make" class="sheet">
+  <form class="entry" id="f-make" novalidate>
+    <h2 id="mk-title">إنتاج</h2>
+    <p class="note wide" id="mk-none" style="margin:0" hidden>لا توجد مادة أولية مسجّلة بعد. سجّلها أولًا من «+ منتج» ← «مادة أولية»، ثم اشترها كأي شراء.</p>
+    <label class="f wide" id="mk-mat-w">من المادة الأولية<select id="mk-mat"></select></label>
+    <label class="f" id="mk-mq-w">الكمية المستعملة<input class="amt" type="text" inputmode="decimal" id="mk-mq" placeholder="0"></label>
+    <div class="mksrc" id="mk-src"></div>
+    <p class="note wide" id="mk-outl" style="margin:4px 0 -4px"><strong>ما خرج منها:</strong></p>
+    <div class="wide mkrows" id="mk-rows"></div>
+    <button type="button" class="addrow wide" id="mk-add">+ منتج آخر</button>
+    <div class="wide" id="mk-alloc"></div>
+    <p class="note wide" id="mk-how" style="margin:0"></p>
+    <label class="f wide" id="mk-date-w">التاريخ<input type="date" id="mk-date"></label>
+    <div class="actions sheet-acts"><button class="btn ghost small danger" type="button" id="mk-del" hidden>حذف</button><button class="btn ghost" type="button" data-close>إلغاء</button><button class="btn" type="submit" id="mk-ok">سجّل الإنتاج</button></div>
   </form>
 </dialog>
 
@@ -744,7 +784,7 @@ section#v-home{gap:10px}
 const LOCAL=!!window.DAFTAR_LOCAL,BUILD=window.DAFTAR_BUILD||'';
 const $=(s,r)=>(r||document).querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const COLS=['purchases','sales','payments','customers','suppliers','spays','products'];
+const COLS=['purchases','sales','payments','customers','suppliers','spays','products','makes'];
 const state={settings:{biz:'',cur:'أوقية'}};COLS.forEach(c=>{state[c]=[];});
 let db=null,downloads=null,ready=false,seq=0;
 const current={cust:null,supp:null};
@@ -843,7 +883,7 @@ function unsaved(isNew){
 async function addDoc(col,data){
   if(!data.createdAt)data.createdAt=Date.now();
   if(db){await db.collection(col).add(data);}
-  else{state[col]=state[col].concat([Object.assign({id:'m'+(++seq)},data)]);unsaved(['sales','purchases','payments','spays'].indexOf(col)>=0&&!data.atSale);persist();renderAll();}
+  else{state[col]=state[col].concat([Object.assign({id:'m'+(++seq)},data)]);unsaved(['sales','purchases','payments','spays','makes'].indexOf(col)>=0&&!data.atSale);persist();renderAll();}
 }
 async function delDoc(col,id){
   if(db){await db.doc(col+'/'+id).delete();}
@@ -959,14 +999,31 @@ function stockInfo(skipId){
   if(!skipId&&plCache.stock)return plCache.stock;
   const m=new Map(),profit={};
   const get=n=>{let x=m.get(n);if(!x){x={name:n,qty:0,avg:0,known:false,profit:0,sold:0,last:0,price:0,min:0,moves:[]};m.set(n,x);}return x;};
-  state.products.forEach(p=>{if(!p.name)return;const x=get(p.name);x.id=p.id;x.rec=p;x.price=cents(p.price);x.min=Number(p.min)||0;});
+  state.products.forEach(p=>{if(!p.name)return;const x=get(p.name);x.id=p.id;x.rec=p;x.price=cents(p.price);x.min=Number(p.min)||0;x.raw=!!p.raw;});
   const ev=[];
   state.products.forEach(p=>{if(p.name&&Number(p.openQty)>0)ev.push({k:'open',name:p.name,date:'',t:0,q:Number(p.openQty),tot:Math.round(cents(p.openCost)*Number(p.openQty))});});
   state.purchases.forEach(r=>{if(r.product&&r.id!==skipId&&Number(r.qty)>0)ev.push({k:'buy',name:r.product,date:r.date||'',t:r.createdAt||0,q:Number(r.qty),tot:cents(r.amount),r:r,col:'purchases'});});
   state.sales.forEach(r=>{if(r.product&&r.id!==skipId&&Number(r.qty)>0)ev.push({k:'sell',name:r.product,date:r.date||'',t:r.createdAt||0,q:Number(r.qty),tot:cents(r.amount),r:r,col:'sales'});});
+  // a production: the raw material goes out at its average cost, and that cost goes to what came out
+  // of it in proportion to sale value (quantity × sale price); each output then comes in like a purchase
+  state.makes.forEach(r=>{if(r.material&&r.id!==skipId&&Number(r.mqty)>0&&Array.isArray(r.outs))ev.push({k:'mk',name:r.material,date:r.date||'',t:r.createdAt||0,r:r,col:'makes'});});
   ev.sort((a,b)=>(a.k==='open')!==(b.k==='open')?(a.k==='open'?-1:1):a.date<b.date?-1:a.date>b.date?1:a.t-b.t);
   ev.forEach(e=>{
     const x=get(e.name);
+    if(e.k==='mk'){
+      const r=e.r,mq=Number(r.mqty),V=x.known?Math.round(mq*x.avg):null;
+      x.qty-=mq;
+      const outs=r.outs.filter(o=>o&&o.product&&Number(o.qty)>0);
+      x.moves.push({k:'use',date:e.date,q:mq,tot:V||0,bal:x.qty,r:r,col:'makes',outs:outs.map(o=>o.product)});
+      const sh=makeShares(outs,V);
+      outs.forEach((o,i)=>{
+        const y=get(o.product),q=Number(o.qty),tot=sh[i];
+        if(tot!==null){const u=tot/q;y.avg=y.qty>0&&y.known?(y.qty*y.avg+tot)/(y.qty+q):u;y.known=true;y.last=u;}
+        y.qty+=q;
+        y.moves.push({k:'make',date:e.date,q:q,tot:tot||0,bal:y.qty,r:r,col:'makes',from:r.material});
+      });
+      return;
+    }
     if(e.k==='sell'){
       const pr=x.known?Math.round(e.tot-e.q*x.avg):null;
       if(e.r)profit[e.r.id]=pr;if(pr!==null)x.profit+=pr;
@@ -983,7 +1040,16 @@ function stockInfo(skipId){
   if(!skipId)plCache.stock=out;
   return out;
 }
-const prodNames=()=>stockInfo().list.map(x=>x.name);
+const prodNames=forSale=>stockInfo().list.filter(x=>!forSale||!x.raw).map(x=>x.name);
+// a production's cost split over its outputs by sale value (quantity × sale price, both kept with the
+// production); with no prices, by quantity. In whole ouguiya, the last output takes the rounding rest.
+function makeShares(outs,V){
+  if(V===null)return outs.map(()=>null);
+  let w=outs.map(o=>Number(o.qty)*cents(o.price||0));
+  if(!w.some(v=>v>0))w=outs.map(o=>Number(o.qty));
+  const W=w.reduce((a,b)=>a+b,0);let left=V;
+  return outs.map((o,i)=>{if(i===outs.length-1)return left;const v=W>0?Math.round(V*w[i]/W/100)*100:0;left-=v;return v;});
+}
 function balanceWords(bal,k){
   const K=KINDS[k||'cust'];
   if(bal>0)return{label:'الباقي',pill:'<span class="pill due">'+K.pillDue+'</span>'};
@@ -1223,9 +1289,10 @@ function renderDetail(k,c){
 }
 /* ---------- products ---------- */
 let curProd=null;
+const MK_IC='<svg class="mkic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A1.6 1.6 0 0 0 5.9 21h12.2a1.6 1.6 0 0 0 1.4-2.5L14 9V3"/><path d="M7 15h10"/></svg>';
 $('#v-products').innerHTML=
   '<div id="prod-index" style="display:flex;flex-direction:column;gap:14px">'+
-    '<div class="vhead"><h2>المنتجات</h2><button class="btn" type="button" id="add-prod">+ منتج</button></div>'+
+    '<div class="vhead"><h2>المنتجات</h2><div class="vacts"><button class="btn ghost" type="button" id="add-prod">+ منتج</button><button class="btn" type="button" id="add-make">'+MK_IC+'إنتاج</button></div></div>'+
     '<input type="search" id="prod-q" placeholder="بحث باسم المنتج" aria-label="بحث في المنتجات">'+
     '<div id="prod-list"></div></div>'+
   '<div id="prod-detail" style="display:none;flex-direction:column;gap:12px"></div>';
@@ -1239,24 +1306,31 @@ function renderProducts(){
   const rows=st.list.filter(p=>!q||nrm(p.name).includes(nq));
   if(!rows.length){$('#prod-list').innerHTML='<p class="empty">'+(q?'لا يوجد منتج بهذا الاسم.':'لا توجد منتجات بعد. اضغط «+ منتج»، أو اكتب اسم المنتج عند تسجيل شراء أو بيع فيُضاف وحده.')+'</p>';return;}
   const val=st.list.reduce((t,p)=>t+p.value,0);
-  $('#prod-list').innerHTML='<div class="vtotal"><span>'+arN(st.list.length,['منتج واحد','منتجان','منتجات','منتجًا'])+'</span><span>قيمة المخزون: <b>'+amt(val)+'</b> '+esc(cur())+'</span></div>'+
-    '<div class="list">'+rows.map(p=>'<button class="it" type="button" data-prod="'+esc(p.name)+'"><span class="m"><span class="n">'+esc(p.name)+lowPill(p)+'</span>'+
+  const item=p=>'<button class="it" type="button" data-prod="'+esc(p.name)+'"><span class="m"><span class="n">'+esc(p.name)+(p.raw?' <span class="rawpill">مادة أولية</span>':'')+lowPill(p)+'</span>'+
       '<span class="d">الموجود '+amt(Math.round(p.qty*100))+(p.known?' · التكلفة '+amt(Math.round(p.avg))+' للواحدة':' · بلا تكلفة بعد')+'</span></span>'+
-      '<span class="a">'+amt(p.value)+'<small>إجمالي التكلفة</small></span></button>').join('')+'</div>';
+      '<span class="a">'+amt(p.value)+'<small>إجمالي التكلفة</small></span></button>';
+  // raw materials first, apart: they are bought and used in «إنتاج», never sold
+  const raw=rows.filter(p=>p.raw),sell=rows.filter(p=>!p.raw);
+  $('#prod-list').innerHTML='<div class="vtotal"><span>'+arN(st.list.length,['منتج واحد','منتجان','منتجات','منتجًا'])+'</span><span>قيمة المخزون: <b>'+amt(val)+'</b> '+esc(cur())+'</span></div>'+
+    (raw.length?'<div class="rawh"><span>مواد أولية</span><span>قيمتها: <b>'+amt(raw.reduce((t,p)=>t+p.value,0))+'</b></span></div><div class="list">'+raw.map(item).join('')+'</div>'+
+      (sell.length?'<div class="rawh"><span>منتجات للبيع</span></div>':''):'')+
+    (sell.length?'<div class="list">'+sell.map(item).join('')+'</div>':'');
 }
 function renderProdDetail(x){
   const mv=x.moves.slice().reverse();
   const line=m=>{
-    const who=m.k==='open'?'الجرد الأول':m.k==='buy'?(m.r.supplier?'شراء من '+esc(m.r.supplier):'شراء نقدًا'):(m.r.customer?'بيع لـ'+esc(m.r.customer):'بيع نقدًا');
-    const sign=m.k==='sell'?'<span class="mv-out"><bdi dir="ltr">−'+fq(m.q)+'</bdi></span>':'<span class="mv-in"><bdi dir="ltr">+'+fq(m.q)+'</bdi></span>';
+    const who=m.k==='open'?'الجرد الأول':m.k==='buy'?(m.r.supplier?'شراء من '+esc(m.r.supplier):'شراء نقدًا'):m.k==='make'?'إنتاج من '+esc(m.from):m.k==='use'?'استُعمل في إنتاج '+esc(m.outs.join(' و')):(m.r.customer?'بيع لـ'+esc(m.r.customer):'بيع نقدًا');
+    const sign=m.k==='sell'||m.k==='use'?'<span class="mv-out"><bdi dir="ltr">−'+fq(m.q)+'</bdi></span>':'<span class="mv-in"><bdi dir="ltr">+'+fq(m.q)+'</bdi></span>';
     const d=sign+' · '+amt(Math.round(m.tot/m.q))+' للواحدة'+(m.profit!=null?' · '+(m.profit<0?'خسارة ':'ربح ')+amt(Math.abs(m.profit)):'')+(m.date?' · '+dayLabel(m.date):'');
     return '<button class="it" type="button"'+(m.r?' data-edit="'+m.col+'" data-id="'+esc(m.r.id)+'"':' data-editprod="'+esc(x.name)+'"')+'><span class="m"><span class="n">'+who+'</span><span class="d">'+d+'</span></span><span class="a">'+amt(Math.round(m.bal*100))+'<small>الرصيد</small></span></button>';
   };
   $('#prod-detail').innerHTML='<button class="link" type="button" id="prod-back" style="align-self:flex-start">→ كل المنتجات</button>'+
     '<div class="hero"><div class="lbl">'+esc(x.name)+lowPill(x)+'</div><div class="val">'+amt(Math.round(x.qty*100))+' <small>موجود</small></div>'+
       '<div class="two"><div><div class="lbl">متوسط تكلفة الواحدة</div><div class="v">'+(x.known?amt(Math.round(x.avg)):'—')+'</div></div><div><div class="lbl">إجمالي التكلفة</div><div class="v">'+amt(x.value)+'</div></div></div></div>'+
-    '<div class="pstats"><div><small>سعر البيع المعتاد</small><b>'+(x.price?amt(x.price):'—')+'</b></div><div><small>ربح مبيعاته</small><b class="'+(x.profit<0?'due':'credit')+'">'+amt(x.profit)+'</b></div></div>'+
-    '<div class="pacts"><button class="btn" type="button" data-pnew="sale">+ بيع</button><button class="btn ghost" type="button" data-pnew="buy">+ شراء</button><button class="btn ghost" type="button" data-editprod="'+esc(x.name)+'">تعديل</button></div>'+
+    (x.raw?'':'<div class="pstats"><div><small>سعر البيع المعتاد</small><b>'+(x.price?amt(x.price):'—')+'</b></div><div><small>ربح مبيعاته</small><b class="'+(x.profit<0?'due':'credit')+'">'+amt(x.profit)+'</b></div></div>')+
+    // a raw material is bought and used; a produced product shows «إنتاج» where a bought one shows «+ شراء»
+    (x.raw?'<div class="pacts"><button class="btn" type="button" data-pnew="buy">+ شراء</button><button class="btn ghost" type="button" data-mknew="'+esc(x.name)+'">إنتاج</button>':
+    '<div class="pacts"><button class="btn" type="button" data-pnew="sale">+ بيع</button>'+(madeOf(x.name)?'<button class="btn ghost" type="button" data-mknew="'+esc(x.name)+'">+ إنتاج</button>':'<button class="btn ghost" type="button" data-pnew="buy">+ شراء</button>'))+'<button class="btn ghost" type="button" data-editprod="'+esc(x.name)+'">تعديل</button></div>'+
     '<div class="day" style="margin-top:4px"><span>حركة المنتج</span><span>الأحدث أولًا · اضغط للتعديل</span></div>'+
     (mv.length?'<div class="list">'+mv.map(line).join('')+'</div>':'<p class="empty">لا توجد حركة على هذا المنتج بعد.</p>');
 }
@@ -1337,7 +1411,7 @@ $('#v-suppliers').innerHTML=partyView('supp');
 $('#v-customers').innerHTML=partyView('cust');
 $('#pv-ok').textContent=LOCAL?'إرسال':'تنزيل';
 
-['#s-date','#p-date','#y-date','#ed-date'].forEach(sel=>{
+['#s-date','#p-date','#y-date','#ed-date','#mk-date'].forEach(sel=>{
   const inp=$(sel),w=document.createElement('span'),lab=document.createElement('span');
   inp.value=today();
   w.className='datewrap';lab.className='datetxt';
@@ -1349,7 +1423,7 @@ $('#pv-ok').textContent=LOCAL?'إرسال':'تنزيل';
 });
 function matchNames(k,text){
   const q=nrm(norm(text));if(!q)return[];
-  const names=k==='prod'?prodNames():partyList(k).map(c=>c.name);
+  const names=k==='prod'||k==='sprod'?prodNames(k==='sprod'):partyList(k).map(c=>c.name);
   return names.filter(n=>nrm(n).startsWith(q)).concat(names.filter(n=>!nrm(n).startsWith(q)&&(' '+nrm(n)).includes(' '+q)));
 }
 function suggest(sel,kind){
@@ -1364,9 +1438,10 @@ function suggest(sel,kind){
     // products: the whole list on a tap into the empty field, then narrowed from the first letter,
     // each with what is on the shelf
     const empty=!norm(inp.value);
-    const m=k==='prod'&&empty?prodNames().slice(0,8):k?matchNames(k,inp.value).slice(0,k==='prod'?8:5):[];
+    const isP=k==='prod'||k==='sprod';
+    const m=isP&&empty?prodNames(k==='sprod').slice(0,8):k?matchNames(k,inp.value).slice(0,isP?8:5):[];
     if(!m.length||(m.length===1&&m[0]===norm(inp.value))){box.hidden=true;return;}
-    const st=k==='prod'?stockInfo().map:null;
+    const st=isP?stockInfo().map:null;
     box.innerHTML=m.map(n=>'<button type="button" data-n="'+esc(n)+'">'+esc(n)+(st&&st.get(n)?' <small class="sq">· الموجود <bdi dir="ltr">'+fq(st.get(n).qty)+'</bdi></small>':'')+'</button>').join('');
     box.hidden=false;
   };
@@ -1406,6 +1481,7 @@ function readQU(pre){
   if(!(unit>0))return{err:pre==='p'?'اكتب تكلفة الوحدة.':'اكتب سعر الوحدة.',sel:'#'+pre+'-unit'};
   return{qty:qty,unit:unit,total:Math.round(qty*unit*100)/100};
 }
+const isRaw=name=>{const p=state.products.find(x=>x.name===name);return !!(p&&p.raw);};
 async function ensureProduct(name,price){
   if(state.products.some(p=>p.name===name))return;
   await addDoc('products',{name:name,price:price||0,min:0,openQty:0,openCost:0});
@@ -1448,7 +1524,7 @@ function prodForm(pre,kindFn,skipFn,amtWord){
   };
   P.addEventListener('input',()=>{delete form.dataset.stock;sync(true);});
   [Q,U].forEach(i=>i.addEventListener('input',()=>{delete form.dataset.stock;sync(false);}));
-  suggest('#'+pre+'-prod','prod');
+  suggest('#'+pre+'-prod',()=>kindFn()==='sale'?'sprod':'prod');
   formSync[pre]=sync;
 }
 let pMode='supp';
@@ -1477,6 +1553,7 @@ onSubmit('#f-sale',async e=>{
   const paidRaw=$('#s-paid').value.trim(),paid=paidRaw?parseAmount(paidRaw):0;
   let amount=parseAmount($('#s-amt').value),qty=0,unit=0;
   if(!date)return bad('#s-date','اختر تاريخ البيع.');
+  if(prod&&isRaw(prod))return bad('#s-prod','«'+prod+'» مادة أولية ولا تُباع. تُستعمل في «إنتاج».');
   if(prod){const r=readQU('s');if(r.err)return bad(r.sel,r.err);qty=r.qty;unit=r.unit;amount=r.total;}
   else{
     if(!desc)return bad('#s-desc','اكتب البيان، أو اختر منتجًا.');
@@ -1528,8 +1605,16 @@ onSubmit('#f-purchase',async e=>{
 });
 
 /* ---------- product sheet: add, edit (name, price, alert level, opening count), delete ---------- */
-let prEdit=null;
-function openProdSheet(name){
+let prEdit=null,prRaw=false;
+function setPrType(raw){
+  prRaw=raw;
+  document.querySelectorAll('#pr-type button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.t==='raw')===raw)));
+  $('#pr-rawnote').hidden=!raw;$('#pr-price-w').hidden=raw;
+}
+document.querySelectorAll('#pr-type button').forEach(b=>b.addEventListener('click',()=>{if(!b.disabled)setPrType(b.dataset.t==='raw');}));
+const usedInMakes=n=>state.makes.some(m=>m.material===n||(Array.isArray(m.outs)&&m.outs.some(o=>o&&o.product===n)));
+const madeOf=n=>state.makes.some(m=>Array.isArray(m.outs)&&m.outs.some(o=>o&&o.product===n));
+function openProdSheet(name,raw){
   const x=name?stockInfo().map.get(name):null;
   prEdit=x?{name:x.name,id:x.id,rec:x.rec||null}:null;
   const r=prEdit&&prEdit.rec||{};
@@ -1539,8 +1624,12 @@ function openProdSheet(name){
   $('#pr-min').value=r.min?String(r.min):'';
   $('#pr-oq').value=r.openQty?String(r.openQty):'';
   $('#pr-oc').value=r.openCost?String(r.openCost):'';
-  // a product can go only while nothing was bought or sold under its name
-  const used=prEdit&&(state.sales.some(s=>s.product===prEdit.name)||state.purchases.some(s=>s.product===prEdit.name));
+  // a product can go only while nothing was bought, sold or produced under its name
+  const used=prEdit&&(state.sales.some(s=>s.product===prEdit.name)||state.purchases.some(s=>s.product===prEdit.name)||usedInMakes(prEdit.name));
+  // its kind (for sale / raw material) is fixed once it was sold or used in a production
+  setPrType(prEdit?!!r.raw:!!raw);
+  const lock=!!prEdit&&(state.sales.some(s=>s.product===prEdit.name)||usedInMakes(prEdit.name));
+  document.querySelectorAll('#pr-type button').forEach(b=>{b.disabled=lock&&b.getAttribute('aria-pressed')!=='true';});
   const d=$('#pr-del');d.hidden=!prEdit||!!used||!prEdit.id;delete d.dataset.armed;d.textContent='حذف';d.classList.remove('armed');
   openDialog($('#sh-prod'));
   if(!prEdit)setTimeout(()=>$('#pr-name').focus(),80);
@@ -1568,14 +1657,141 @@ onSubmit('#f-prod',async e=>{
   if(!(min>=0))return bad('#pr-min','رقم التنبيه غير صحيح.');
   if(!(oq>=0))return bad('#pr-oq','الكمية غير صحيحة.');
   if(oq>0&&!(oc>0))return bad('#pr-oc','اكتب تكلفة الواحدة للكمية الموجودة.');
-  const data={name:name,price:price,min:min,openQty:oq,openCost:oq>0?oc:0};
+  const data={name:name,price:prRaw?0:price,min:min,openQty:oq,openCost:oq>0?oc:0,raw:prRaw};
   try{
     if(prEdit&&prEdit.id)await updDoc('products',prEdit.id,data);else await addDoc('products',data);
     if(old&&name!==old){
       for(const col of ['sales','purchases']){const ids=state[col].filter(r=>r.product===old).map(r=>r.id);for(const id of ids)await updDoc(col,id,{product:name});}
+      for(const m of state.makes.slice()){
+        if(m.material!==old&&!(Array.isArray(m.outs)&&m.outs.some(o=>o&&o.product===old)))continue;
+        await updDoc('makes',m.id,{material:m.material===old?name:m.material,outs:m.outs.map(o=>o&&o.product===old?Object.assign({},o,{product:name}):o)});
+      }
       if(curProd===old)curProd=name;
     }
     prEdit=null;closeDialog($('#sh-prod'));renderAll();toast(old?'حُفظ المنتج':'أُضيف المنتج '+name);
+  }catch(err){saveFailed(err);}
+});
+
+/* ---------- «إنتاج»: a raw material turned into products for sale ----------
+   Only what came out is typed (product, quantity, its sale price); the material's cost is split
+   over the outputs by sale value when the stock is replayed (makeShares), so a later change to an
+   earlier purchase still reaches the products. */
+let mkEdit=null,mkN=0;
+function mkRow(prod,qty,price){
+  const i=mkN++,d=document.createElement('div');d.className='mkrow';
+  d.innerHTML='<label class="f">المنتج<input type="text" id="mk-p'+i+'" autocomplete="off"></label>'+
+    '<label class="f">الكمية<input class="amt" type="text" inputmode="decimal" id="mk-q'+i+'" placeholder="0"></label>'+
+    '<label class="f">سعر البيع<input class="amt" type="text" inputmode="decimal" id="mk-u'+i+'" placeholder="0"></label>'+
+    '<button type="button" class="x" aria-label="إزالة هذا المنتج">✕</button>';
+  $('#mk-rows').appendChild(d);
+  const P=$('#mk-p'+i),Q=$('#mk-q'+i),U=$('#mk-u'+i);
+  P.value=prod||'';Q.value=qty?String(qty):'';U.value=price?String(price):'';if(price)U.dataset.auto='1';
+  suggest('#mk-p'+i,'sprod');
+  // the product's usual sale price fills in, unless typed over
+  P.addEventListener('input',()=>{const r=state.products.find(x=>x.name===norm(P.value));if(r&&r.price&&(!U.value||U.dataset.auto)){U.value=String(r.price);U.dataset.auto='1';}mkSync();});
+  U.addEventListener('input',()=>{delete U.dataset.auto;mkSync();});
+  Q.addEventListener('input',mkSync);
+  d.querySelector('.x').addEventListener('click',()=>{if($('#mk-rows').children.length>1){d.remove();mkSync();}else{P.value='';Q.value='';U.value='';mkSync();}});
+}
+function mkRead(){
+  const rows=[...document.querySelectorAll('#mk-rows .mkrow')].map(d=>{const [P,Q,U]=d.querySelectorAll('input');
+    const qv=Q.value.trim(),uv=U.value.trim();return{P:P,Q:Q,U:U,product:norm(P.value),qty:qv?parseAmount(qv):0,price:uv?parseAmount(uv):0,empty:!norm(P.value)&&!qv&&!uv};});
+  const mqv=$('#mk-mq').value.trim();
+  return{material:$('#mk-mat').value,mq:mqv?parseAmount(mqv):0,rows:rows.filter(r=>!r.empty)};
+}
+function mkSync(){
+  const v=mkRead(),x=v.material?stockInfo(mkEdit&&mkEdit.id).map.get(v.material):null;
+  const V=x&&x.known&&v.mq>0?Math.round(v.mq*x.avg):null;
+  $('#mk-src').innerHTML=x?'<span>الموجود <b>'+fq(x.qty)+'</b>'+(x.known?' · تكلفة الواحدة <b>'+fmt(Math.round(x.avg/100)*100)+'</b>':' · بلا تكلفة مسجّلة')+'</span>'+
+    (V!==null?'<span>تكلفة المستعمل <b>'+fmt(Math.round(V/100)*100)+'</b></span>':''):'';
+  const outs=v.rows.filter(r=>r.product&&r.qty>0);
+  if(!outs.length||!(v.mq>0)){$('#mk-alloc').innerHTML='';$('#mk-how').textContent='';return;}
+  if(V===null){$('#mk-alloc').innerHTML='';$('#mk-how').textContent='هذه المادة بلا تكلفة مسجّلة، فلن تُعرف تكلفة ما يخرج منها. سجّل شراءها أولًا.';return;}
+  const sh=makeShares(outs.map(o=>({qty:o.qty,price:o.price})),V),priced=outs.some(o=>o.price>0);
+  $('#mk-alloc').innerHTML='<table class="alloc"><tr><th>المنتج</th><th>نصيبه من التكلفة</th><th>للواحدة</th><th>ربح الواحدة</th></tr>'+
+    outs.map((o,i)=>{const u=sh[i]/o.qty,pf=o.price>0?cents(o.price)-u:null;
+      const w=c=>fmt(Math.round(c/100)*100); // whole ouguiya in this table
+      return '<tr><td>'+esc(o.product)+'</td><td>'+w(sh[i])+'</td><td>'+w(u)+'</td><td class="'+(pf===null?'':pf<0?'lp':'gp')+'">'+(pf===null?'—':w(pf))+'</td></tr>';}).join('')+
+    '<tr class="tot"><td>المجموع</td><td>'+fmt(Math.round(V/100)*100)+'</td><td></td><td></td></tr></table>';
+  $('#mk-how').textContent=outs.length<2?'':priced?'تُقسم التكلفة حسب قيمة البيع: '+outs.map(o=>o.product+' '+fq(o.qty)+' × '+fmt(cents(o.price))+' = '+fmt(Math.round(o.qty*cents(o.price)))).join('، ')+'.':'بلا أسعار بيع: تُقسم التكلفة بالتساوي على عدد القطع.';
+}
+function mkMatOptions(sel){
+  const mats=stockInfo(mkEdit&&mkEdit.id).list.filter(x=>x.raw);
+  $('#mk-mat').innerHTML=mats.map(x=>'<option value="'+esc(x.name)+'">'+esc(x.name)+' · الموجود '+fq(x.qty)+'</option>').join('');
+  if(sel&&mats.some(x=>x.name===sel))$('#mk-mat').value=sel;
+  return mats.length;
+}
+function openMake(id,from){
+  const rec=id?state.makes.find(m=>m.id===id):null;
+  mkEdit=rec?{id:rec.id,rec:rec}:null;
+  // a new production starts from the last one of the same material or product: same outputs, quantities empty
+  let tpl=rec;
+  if(!rec){
+    const ms=state.makes.slice().sort((a,b)=>(a.date||'')<(b.date||'')?1:(a.date||'')>(b.date||'')?-1:(b.createdAt||0)-(a.createdAt||0));
+    tpl=from?ms.find(m=>m.material===from||(m.outs||[]).some(o=>o&&o.product===from)):ms[0];
+  }
+  const mat=rec?rec.material:tpl?tpl.material:(from&&isRaw(from)?from:'');
+  const n=mkMatOptions(mat);
+  ['#mk-mat-w','#mk-mq-w','#mk-src','#mk-outl','#mk-rows','#mk-add','#mk-alloc','#mk-how','#mk-date-w'].forEach(q=>{$(q).hidden=!n;});
+  $('#mk-none').hidden=!!n;$('#mk-ok').disabled=!n;
+  $('#mk-title').innerHTML=MK_IC+(rec?'تعديل الإنتاج':'إنتاج');
+  $('#mk-rows').innerHTML='';
+  const price=o=>{const p=state.products.find(x=>x.name===o.product);return p&&p.price?p.price:o.price;};
+  if(rec)rec.outs.forEach(o=>mkRow(o.product,o.qty,o.price));
+  else if(tpl)tpl.outs.forEach(o=>mkRow(o.product,0,price(o)));
+  if(!$('#mk-rows').children.length)mkRow('',0,0);
+  const x=n?stockInfo(mkEdit&&mkEdit.id).map.get($('#mk-mat').value):null;
+  $('#mk-mq').value=rec?String(rec.mqty):x&&x.qty>0?String(x.qty):'';
+  $('#mk-date').value=rec?rec.date:today();refreshDates();
+  const d=$('#mk-del');d.hidden=!rec;delete d.dataset.armed;d.textContent='حذف';d.classList.remove('armed');
+  delete $('#f-make').dataset.over;
+  mkSync();
+  openDialog($('#sh-make'));
+}
+$('#mk-mat').addEventListener('change',()=>{const x=stockInfo(mkEdit&&mkEdit.id).map.get($('#mk-mat').value);$('#mk-mq').value=x&&x.qty>0?String(x.qty):'';mkSync();});
+$('#mk-mq').addEventListener('input',()=>{delete $('#f-make').dataset.over;mkSync();});
+$('#mk-add').addEventListener('click',()=>{mkRow('',0,0);const r=$('#mk-rows').lastElementChild;r.querySelector('input').focus();});
+$('#add-make').addEventListener('click',()=>openMake(null,null));
+onSubmit('#f-make',async e=>{
+  e.preventDefault();if(!guard())return;
+  const f=e.currentTarget,v=mkRead(),date=$('#mk-date').value;
+  if(!v.material)return bad('#mk-mat','اختر المادة الأولية.');
+  if(!(v.mq>0))return bad('#mk-mq','اكتب الكمية المستعملة رقمًا أكبر من صفر.');
+  if(!v.rows.length)return bad('#mk-rows input','اكتب ما خرج من المادة: المنتج وكميته.');
+  const seen=new Set();
+  for(const r of v.rows){
+    if(!r.product)return bad('#'+r.P.id,'اكتب اسم المنتج.');
+    if(!(r.qty>0))return bad('#'+r.Q.id,'اكتب الكمية رقمًا أكبر من صفر.');
+    if(!(r.price>=0))return bad('#'+r.U.id,'سعر البيع غير صحيح.');
+    if(r.product===v.material||isRaw(r.product))return bad('#'+r.P.id,'«'+r.product+'» مادة أولية، والناتج يكون منتجًا للبيع.');
+    if(seen.has(r.product))return bad('#'+r.P.id,'هذا المنتج مكتوب مرتين.');
+    seen.add(r.product);
+  }
+  if(v.rows.length>1){const r=v.rows.find(r=>!(r.price>0));if(r)return bad('#'+r.U.id,'اكتب سعر البيع لكل منتج، فبه تُقسم التكلفة.');}
+  if(!date)return bad('#mk-date','اختر التاريخ.');
+  const x=stockInfo(mkEdit&&mkEdit.id).map.get(v.material);
+  if(x&&v.mq>x.qty+1e-9){const key=v.material+'/'+v.mq;if(f.dataset.over!==key){f.dataset.over=key;return bad('#mk-mq','الكمية المستعملة ('+fq(v.mq)+') أكبر من الموجود ('+fq(x.qty)+'). إن كان صحيحًا اضغط الزر مرة أخرى.');}}
+  const outs=v.rows.map(r=>({product:r.product,qty:r.qty,price:r.price}));
+  try{
+    for(const o of outs){
+      const p=state.products.find(q=>q.name===o.product);
+      if(!p)await addDoc('products',{name:o.product,price:o.price||0,min:0,openQty:0,openCost:0,raw:false});
+      else if(!p.price&&o.price>0)await updDoc('products',p.id,{price:o.price});
+    }
+    const data={date:date,material:v.material,mqty:v.mq,outs:outs};
+    if(mkEdit)await updDoc('makes',mkEdit.id,data);else await addDoc('makes',data);
+    const was=!!mkEdit;mkEdit=null;closeDialog($('#sh-make'));renderAll();
+    toast((was?'حُفظ الإنتاج: ':'سُجّل الإنتاج: ')+outs.map(o=>o.product+' '+fq(o.qty)).join('، '));
+  }catch(err){saveFailed(err);}
+});
+$('#mk-del').addEventListener('click',async()=>{
+  const b=$('#mk-del');
+  if(!b.dataset.armed){b.dataset.armed='1';b.textContent='تأكيد الحذف';b.classList.add('armed');return;}
+  const it=mkEdit;if(!it)return;
+  const rec=Object.assign({},it.rec);delete rec.id;
+  try{
+    await delDoc('makes',it.id);mkEdit=null;closeDialog($('#sh-make'));renderAll();
+    undoToast('حُذف الإنتاج',async()=>{await addDoc('makes',rec);toast('تمت الاستعادة');});
   }catch(err){saveFailed(err);}
 });
 
@@ -1670,8 +1886,10 @@ document.addEventListener('click',async e=>{
   const pn=e.target.closest('[data-pnew]');
   if(pn){newDocFor(pn.dataset.pnew,curProd);return;}
   if(e.target.closest('#prod-back')){curProd=null;renderProducts();window.scrollTo(0,0);return;}
+  const mk=e.target.closest('[data-mknew]');
+  if(mk){openMake(null,mk.dataset.mknew);return;}
   const ed=e.target.closest('[data-edit]');
-  if(ed){openEdit(ed.dataset.edit,ed.dataset.id);return;}
+  if(ed){if(ed.dataset.edit==='makes')openMake(ed.dataset.id);else openEdit(ed.dataset.edit,ed.dataset.id);return;}
   const ep=e.target.closest('[data-editparty]');
   if(ep){openEditParty(ep.dataset.editparty);return;}
   const b=e.target.closest('[data-del]');
@@ -1769,6 +1987,7 @@ onSubmit('#f-ed',async e=>{
       const date=$('#ed-date').value,desc=norm($('#ed-desc').value);
       let amount=parseAmount($('#ed-amt').value),qty=0;
       const prod=it.mode==='doc'?norm($('#ed-prod').value):'';
+      if(prod&&it.k==='cust'&&isRaw(prod))return bad('#ed-prod','«'+prod+'» مادة أولية ولا تُباع.');
       if(prod){const q=readQU('ed');if(q.err)return bad(q.sel,q.err);qty=q.qty;amount=q.total;}
       if(!date)return bad('#ed-date','اختر التاريخ.');
       if(!(amount>0))return bad('#ed-amt','اكتب المبلغ رقمًا أكبر من صفر.');
@@ -1982,7 +2201,7 @@ function parseCommand(text){
     }
     // a registered product named in the sentence, with its quantity just before it (or after it)
     let product='',qty=0,unit=0;
-    const pn=prodNames();
+    const pn=prodNames(!buy);
     if(pn.length){
       const pf=findIn(pn,T,v+1,end);
       if(pf&&!Array.from({length:pf.e-pf.s},(_,j)=>pf.s+j).some(i=>skip.has(i))){
