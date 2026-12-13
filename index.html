@@ -35,7 +35,8 @@ window.addEventListener('error',function(e){
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-13 09:57";</script>
+<script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-13 10:47";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -525,9 +526,38 @@ section#v-home{gap:10px}
 #rm-direct{width:100%;min-height:44px;margin-top:8px;background:var(--accent-soft);border-color:transparent}
 .rmnote{font-size:12.5px;color:var(--muted);line-height:1.6;margin:6px 2px 0}
 .lastrm{font-size:12.5px;color:var(--muted)}
+
+/* «كبير»: the pages and the bottom bar a little larger (numbers, names, buttons), same layout; the entry windows keep their size so they always fit the screen */
+html.big .wrap,html.big .bnav{zoom:1.12}
+/* the opening screen: the logo on blue until the app is ready (hides by itself after 3 s whatever happens) */
+#splash{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(160deg,#3470ff 0%,#2457d6 55%,#1a3fae 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;animation:splashout .3s ease 3s forwards}
+#splash img{width:112px;height:112px;border-radius:28px;box-shadow:0 18px 40px rgba(5,20,80,.35)}
+#splash b{font:700 30px var(--font-display);color:#fff}
+#splash.out{opacity:0;transition:opacity .3s ease}
+@keyframes splashout{to{opacity:0;visibility:hidden}}
+/* a faint coin in the corner of the home blue card */
+#summary .hero{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.11'%3E%3Ccircle cx='110' cy='110' r='100' stroke-width='10'/%3E%3Ccircle cx='110' cy='110' r='80' stroke-width='4' stroke-dasharray='2 9'/%3E%3Cpath d='M100 62C130 86 146 109 146 130C146 146 136 154 118 154L72 154' stroke-width='22' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E") no-repeat left -60px bottom -70px/230px 230px,var(--hero)}
+/* the first letter of each customer and supplier, one steady colour per name */
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:17px;line-height:1}
+.it.withav{justify-content:flex-start}
+.it.withav>.m{flex:1}
+/* the day heading stays on top while its sales or purchases scroll under it */
+#sales-list .day,#purch-list .day{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 -16px;padding:10px 22px;box-shadow:0 6px 10px -8px rgba(20,40,110,.25)}
+/* saved: a green tick for a moment */
+#okmark{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;pointer-events:none;background:rgba(10,20,50,.12);animation:okin .18s ease}
+#okmark>div{background:var(--surface);color:var(--ink);border-radius:26px;padding:24px 32px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 20px 50px rgba(20,40,110,.28);max-width:80vw;text-align:center}
+#okmark b{font-size:18px}
+#okmark span{color:var(--muted);font-size:14px}
+#okmark .ck{stroke-dasharray:40;stroke-dashoffset:40;animation:okdraw .35s .08s ease forwards}
+#okmark.out{opacity:0;transition:opacity .3s ease}
+@keyframes okin{from{opacity:0}}
+@keyframes okdraw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){#okmark,#okmark .ck{animation:none;stroke-dashoffset:0}}
+.fsseg{margin-top:2px}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><img src="icons/logo.svg" alt=""><b>دفتر التجارة</b></div>
 <div class="wrap">
   <header class="top">
     <div class="brand">
@@ -779,6 +809,7 @@ section#v-home{gap:10px}
     <h2>الإعدادات</h2>
     <label class="f">اسم المنشأة (يظهر في أعلى كشف الحساب)<input type="text" id="set-biz"></label>
     <label class="f">العملة<input type="text" id="set-cur" maxlength="12"></label>
+    <div class="f">حجم الخط<div class="seg fsseg" role="group" aria-label="حجم الخط"><button type="button" data-fs="">عادي</button><button type="button" data-fs="big">كبير</button></div></div>
     <div id="bk-block" hidden style="border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px">
       <span class="note" id="app-version"></span>
       <strong style="font-size:14px">النسخ الاحتياطي</strong>
@@ -1416,7 +1447,7 @@ function renderParty(k){
   if(!rows.length){$('#'+k+'-list').innerHTML='<p class="empty">'+(q?K.noMatch:K.emptyReg)+'</p>';return;}
   $('#'+k+'-list').innerHTML='<div class="list">'+rows.map(x=>{
     const w=balanceWords(x.bal,k),cls=x.bal>0?'due':x.bal<0?'adv':'credit';
-    return '<button class="it" type="button" data-party="'+k+'" data-name="'+esc(x.name)+'"><span class="m"><span class="n">'+esc(x.name)+' '+w.pill+'</span>'+
+    return '<button class="it withav" type="button" data-party="'+k+'" data-name="'+esc(x.name)+'">'+avatar(x.name)+'<span class="m"><span class="n">'+esc(x.name)+' '+w.pill+'</span>'+
       '<span class="d">'+K.fig1.replace('إجمالي ','')+' '+amt(x.debit)+' · '+K.fig2.replace('إجمالي ','')+' '+amt(x.credit)+'</span></span>'+
       '<span class="a"><span class="'+cls+'">'+amt(Math.abs(x.bal))+'</span><small>'+w.label+'</small></span></button>';
   }).join('')+'</div>';
@@ -1505,6 +1536,20 @@ function renderProdDetail(x){
     (mv.length?'<div class="list">'+mv.map(line).join('')+'</div>':'<p class="empty">لا توجد حركة على هذا المنتج بعد.</p>');
 }
 function openProd(name){curProd=name;clearSearch();if(location.hash!=='#products')location.hash='products';else showTab();window.scrollTo(0,0);}
+/* the green tick after a save: what was saved and, for money, who and how much */
+function done(title,sub){
+  const host=[...document.querySelectorAll('dialog[open]')].pop()||document.body;
+  const old=$('#okmark');if(old)old.remove();
+  const o=document.createElement('div');o.id='okmark';o.setAttribute('role','status');
+  o.innerHTML='<div><svg viewBox="0 0 52 52" width="80" height="80" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="var(--good-soft)" stroke="var(--good)" stroke-width="3"/><path class="ck" d="M15 27l7 7 15-16" fill="none" stroke="var(--good)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b></b>'+(sub?'<span></span>':'')+'</div>';
+  o.querySelector('b').textContent=title;if(sub)o.querySelector('span').textContent=sub;
+  host.appendChild(o);
+  try{if(navigator.vibrate)navigator.vibrate(25);}catch(e){}
+  setTimeout(()=>o.classList.add('out'),1100);setTimeout(()=>o.remove(),1450);
+}
+// the circle's colour comes from the name, so a person keeps the same colour everywhere
+const AV_COL=['#2457d6','#047857','#b45309','#7c3aed','#c42b43','#0e7490','#a16207','#be185d'];
+const avatar=n=>{const t=String(n||'').trim(),h=[...t].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);return '<span class="av" aria-hidden="true" style="background:'+AV_COL[h%AV_COL.length]+'">'+esc((t.replace(/^ال(?=..)/,'')[0])||'؟')+'</span>';};
 function renderAll(){plCache={};renderSummary();renderSales();renderPurchases();renderProducts();KS.forEach(renderParty);}
 
 /* ---------- tabs ---------- */
@@ -1743,7 +1788,7 @@ onSubmit('#f-sale',async e=>{
     await addDoc('sales',rec);
     if(paid>0)await addDoc('payments',{date:date,customer:customer,desc:'دفعة عند البيع: '+docDesc(rec),atSale:true,amount:paid,createdAt:t+1});
     ['#s-prod','#s-qty','#s-unit','#s-cust','#s-desc','#s-amt','#s-paid'].forEach(s=>{$(s).value='';});formSync.s();
-    closeDialog($('#sh-sale'));toast(customer?'أُضيف البيع إلى حساب '+customer:'أُضيف البيع النقدي');
+    closeDialog($('#sh-sale'));done('حُفظ البيع',(customer||'بيع نقدًا')+' · '+fmt(cents(amount)));
   }catch(err){saveFailed(err);}
 });
 
@@ -1770,7 +1815,7 @@ onSubmit('#f-purchase',async e=>{
     await addDoc('purchases',rec);
     if(paid>0)await addDoc('spays',{date:date,supplier:supplier,desc:'دفعة عند الشراء: '+docDesc(rec),atSale:true,amount:paid,createdAt:t+1});
     ['#p-prod','#p-qty','#p-unit','#p-supp','#p-desc','#p-amt','#p-paid'].forEach(s=>{$(s).value='';});formSync.p();
-    closeDialog($('#sh-purchase'));toast(supplier?'أُضيف الشراء إلى حساب '+supplier:'أُضيف الشراء النقدي');
+    closeDialog($('#sh-purchase'));done('حُفظ الشراء',(supplier||'شراء نقدًا')+' · '+fmt(cents(amount)));
   }catch(err){saveFailed(err);}
 });
 
@@ -1840,7 +1885,7 @@ onSubmit('#f-prod',async e=>{
       }
       if(curProd===old)curProd=name;
     }
-    prEdit=null;closeDialog($('#sh-prod'));renderAll();toast(old?'حُفظ المنتج':'أُضيف المنتج '+name);
+    prEdit=null;closeDialog($('#sh-prod'));renderAll();done(old?'حُفظ المنتج':'أُضيف المنتج',name);
   }catch(err){saveFailed(err);}
 });
 
@@ -1882,7 +1927,7 @@ onSubmit('#f-exp',async e=>{
   if(!date)return bad('#ex-date','اختر التاريخ.');
   const data={date:date,kind:chipsVal('#ex-kind')||'أخرى',desc:norm($('#ex-desc').value),amount:a};
   try{if(exEdit)await updDoc('expenses',exEdit.id,data);else await addDoc('expenses',data);
-    closeDialog($('#sh-exp'));renderAll();toast(exEdit?'حُفظ المصروف':'سُجّل المصروف: '+data.kind+' '+fmt(cents(a)));exEdit=null;}catch(err){saveFailed(err);}
+    closeDialog($('#sh-exp'));renderAll();done(exEdit?'حُفظ المصروف':'سُجّل المصروف',data.kind+' · '+fmt(cents(a)));exEdit=null;}catch(err){saveFailed(err);}
 });
 armDel('#ex-del',async()=>{const r=exEdit;exEdit=null;await delWithUndo('expenses',r,'#sh-exp','حُذف المصروف');});
 
@@ -1917,7 +1962,7 @@ onSubmit('#f-adj',async e=>{
   if(!date)return bad('#aj-date','اختر التاريخ.');
   const data={date:date,product:ajProd,qty:d,reason:chipsVal('#aj-why')};
   try{if(ajEdit)await updDoc('adjusts',ajEdit.id,data);else await addDoc('adjusts',data);
-    closeDialog($('#sh-adj'));renderAll();toast('سُجّلت التسوية: '+ajProd+' '+(d<0?'ناقص ':'زائد ')+fq(Math.abs(d)));ajEdit=null;}catch(err){saveFailed(err);}
+    closeDialog($('#sh-adj'));renderAll();done('سُجّلت التسوية',ajProd+' · '+(d<0?'ناقص ':'زائد ')+fq(Math.abs(d)));ajEdit=null;}catch(err){saveFailed(err);}
 });
 armDel('#aj-del',async()=>{const r=ajEdit;ajEdit=null;await delWithUndo('adjusts',r,'#sh-adj','حُذفت التسوية');});
 
@@ -1970,7 +2015,7 @@ onSubmit('#f-ret',async e=>{
   delete f.dataset.over;
   const data={date:date,customer:rtCust,product:prod,qty:q,amount:Math.round(q*u*100)/100,refund:$('#rt-cash').checked};
   try{if(rtEdit)await updDoc('returns',rtEdit.id,data);else await addDoc('returns',data);
-    closeDialog($('#sh-ret'));renderAll();toast('سُجّل المرتجع: '+prod+' '+fq(q));rtEdit=null;}catch(err){saveFailed(err);}
+    closeDialog($('#sh-ret'));renderAll();done('سُجّل المرتجع',prod+' · '+fq(q));rtEdit=null;}catch(err){saveFailed(err);}
 });
 armDel('#rt-del',async()=>{const r=rtEdit;rtEdit=null;await delWithUndo('returns',r,'#sh-ret','حُذف المرتجع');});
 
@@ -2002,7 +2047,7 @@ onSubmit('#f-disc',async e=>{
   if(cents(a)>bal&&f.dataset.over!==String(a)){f.dataset.over=String(a);return bad('#dc-amt','الخصم أكبر من الباقي عليه/ها ('+fmt(bal)+'). إن كان صحيحًا اضغط الزر مرة أخرى.');}
   const data={date:date,customer:dcCust,amount:a,reason:norm($('#dc-why').value)};
   try{if(dcEdit)await updDoc('discounts',dcEdit.id,data);else await addDoc('discounts',data);
-    closeDialog($('#sh-disc'));renderAll();toast('سُجّل الخصم: '+fmt(cents(a)));dcEdit=null;}catch(err){saveFailed(err);}
+    closeDialog($('#sh-disc'));renderAll();done('سُجّل الخصم',dcCust+' · '+fmt(cents(a)));dcEdit=null;}catch(err){saveFailed(err);}
 });
 armDel('#dc-del',async()=>{const r=dcEdit;dcEdit=null;await delWithUndo('discounts',r,'#sh-disc','حُذف الخصم');});
 
@@ -2115,7 +2160,7 @@ onSubmit('#f-make',async e=>{
     const data={date:date,material:v.material,mqty:v.mq,outs:outs};
     if(mkEdit)await updDoc('makes',mkEdit.id,data);else await addDoc('makes',data);
     const was=!!mkEdit;mkEdit=null;closeDialog($('#sh-make'));renderAll();
-    toast((was?'حُفظ الإنتاج: ':'سُجّل الإنتاج: ')+outs.map(o=>o.product+' '+fq(o.qty)).join('، '));
+    done(was?'حُفظ الإنتاج':'سُجّل الإنتاج',outs.map(o=>o.product+' '+fq(o.qty)).join('، '));
   }catch(err){saveFailed(err);}
 });
 $('#mk-del').addEventListener('click',async()=>{
@@ -2211,7 +2256,7 @@ onSubmit('#f-pay',async e=>{
   if(!(amount>0))return bad('#y-amt','اكتب مبلغ الدفعة رقمًا أكبر من صفر.');
   if(!date)return bad('#y-date','اختر تاريخ الدفعة.');
   const rec={date:date,desc:desc||'دفعة',amount:amount};rec[K.key]=name;
-  try{await addDoc(K.pays,rec);closeDialog($('#sh-pay'));toast('سُجِّلت الدفعة في حساب '+name);}
+  try{await addDoc(K.pays,rec);closeDialog($('#sh-pay'));done('سُجِّلت الدفعة',name+' · '+fmt(cents(amount)));}
   catch(err){saveFailed(err);}
 });
 suggest('#ed-party',()=>edItem&&edItem.mode==='doc'?edItem.k:null);
@@ -2367,7 +2412,7 @@ onSubmit('#f-ed',async e=>{
         else if(paid>0){const q={date:date,amount:paid,desc:payDesc,atSale:true,createdAt:(it.rec.createdAt||Date.now())+1};q[K.key]=party;await addDoc(K.pays,q);}
       }
     }
-    edItem=null;closeDialog($('#ed'));toast('حُفظ التعديل');
+    edItem=null;closeDialog($('#ed'));done('حُفظ التعديل');
   }catch(err){saveFailed(err);}
 });
 
@@ -2739,6 +2784,12 @@ $('#f-cmd').addEventListener('submit',e=>{e.preventDefault();const el=$('#cmd');
 const dlg=$('#settings');
 $('#open-settings').addEventListener('click',()=>{$('#set-biz').value=state.settings.biz;$('#set-cur').value=state.settings.cur;if(LOCAL)renderSnaps();openDialog(dlg);});
 $('#set-cancel').addEventListener('click',()=>closeDialog(dlg));
+const fsSync=()=>{const big=document.documentElement.classList.contains('big');document.querySelectorAll('[data-fs]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.fs==='big')===big)));};
+document.querySelectorAll('[data-fs]').forEach(b=>b.addEventListener('click',()=>{
+  const big=b.dataset.fs==='big';document.documentElement.classList.toggle('big',big);
+  try{big?localStorage.setItem('daftar-fs','big'):localStorage.removeItem('daftar-fs');}catch(e){}
+  fsSync();fitRecent();}));
+fsSync();
 onSubmit('#f-settings',async e=>{
   e.preventDefault();if(!guard())return;
   const v={biz:norm($('#set-biz').value),cur:norm($('#set-cur').value)||'أوقية',reminded:state.settings.reminded||{}};
@@ -3233,6 +3284,7 @@ async function buildInvoice(k,name){
 }
 
 showTab();renderAll();init();
+(()=>{const sp=$('#splash');if(!sp)return;setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),350);},Math.max(0,650-performance.now()));})();
 })();
 </script>
 </body>
