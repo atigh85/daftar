@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-13 14:33";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-14 00:12";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -530,6 +530,26 @@ section#v-home{gap:10px}
 
 /* «كبير»: the pages and the bottom bar a little larger (numbers, names, buttons), same layout; the entry windows keep their size so they always fit the screen */
 html.big .wrap,html.big .bnav{zoom:1.12}
+html.tight .wrap:has(#v-home.on),html.tight section#v-home{gap:8px}
+html.tight #summary .hero{padding-top:12px}
+html.tight #summary .hero .val{font-size:30px}
+html.tight #summary .hero .mrow{margin-top:6px}
+html.tight #summary .hero .two{margin-top:8px;padding:6px 0}
+html.tight .qt b{font-size:18px}
+html.tight .qt span{display:none}
+html.tight .qt .tb{margin-bottom:1px}
+html.tight .quick button{min-height:46px}
+html.big.tight2 .wrap:has(#v-home.on){zoom:var(--hz,1.04)}
+.bknote span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.big .bknote{font-size:12px}html.big .bknote .btn{font-size:12px}
+.cmdnote{grid-column:1/-1;margin:-6px 0 0;font-size:13.5px;color:var(--muted);font-weight:600}
+.cmdnote.warn{color:var(--warn)}
+#cust-index .bar,#supp-index .bar{flex-wrap:wrap}
+#cust-index .bar .actions,#supp-index .bar .actions{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+#cust-index .bar .actions input,#supp-index .bar .actions input{flex:1 1 100%;width:100%;min-width:0}
+#cust-index .bar .actions .sugwrap,#supp-index .bar .actions .sugwrap{flex:1 1 100%;max-width:none}
+#cust-index .bar .actions input,#supp-index .bar .actions input{max-width:none}
+#cust-index .bar .actions .btn,#supp-index .bar .actions .btn{flex:1 1 auto;margin:0}
 /* the opening screen: the logo on blue until the app is ready (hides by itself after 3 s whatever happens) */
 #splash{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(160deg,#3470ff 0%,#2457d6 55%,#1a3fae 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding-bottom:16vh;box-sizing:border-box;animation:splashout .45s ease 4s forwards}
 #splash img{width:112px;height:112px;border-radius:28px;box-shadow:0 18px 40px rgba(5,20,80,.35)}
@@ -1345,6 +1365,10 @@ function fitRecent(){
   el.hidden=true;
   if(!$('#v-home').classList.contains('on'))return;
   const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return; // the keyboard shrinks the screen
+  // the whole home screen in one view, also with «حجم الخط: كبير»: first a tighter layout, then a slightly smaller zoom
+  const H=document.documentElement,over=()=>H.scrollHeight>window.innerHeight+1;
+  H.classList.remove('tight','tight2');
+  if(over()){H.classList.add('tight');if(over()&&H.classList.contains('big')){H.classList.add('tight2');for(const z of [1.08,1.04,1]){H.style.setProperty('--hz',z);if(!over())break;}}}
   const rs=[...el.querySelectorAll('.rr')];if(!rs.length)return;
   const room=()=>document.documentElement.scrollHeight<=window.innerHeight+1;
   if(!room())return;
@@ -1389,7 +1413,7 @@ function dayList(rows,row){
   rows.forEach(r=>{if(r.date!==day){flush();day=r.date;buf='';tot=0;}buf+=row(r);tot+=cents(r.amount);});
   flush();return out;
 }
-const vtotal=(rows,word)=>'<div class="vtotal"><span>'+rows.length+' '+word+'</span><span>الإجمالي: <b>'+amt(sumC(rows))+'</b> '+esc(cur())+'</span></div>';
+const vtotal=(rows,forms)=>'<div class="vtotal"><span>'+arN(rows.length,forms)+'</span><span>الإجمالي: <b>'+amt(sumC(rows))+'</b> '+esc(cur())+'</span></div>';
 function docRow(col,k,r){
   const K=KINDS[k],party=r[K.key],lp=linkedPay(k,r),a=cents(r.amount),pd=lp?cents(lp.amount):0;
   const paid=!party?'<small class="credit">نقدًا</small>':pd?'<small class="credit">'+(pd>=a?'دُفع كاملًا':'دُفع '+amt(pd))+'</small>':'';
@@ -1407,7 +1431,7 @@ function renderSales(){
   const nq=nrm(q),rows=state.sales.filter(r=>!q||nrm(r.customer||'').includes(nq)||nrm(r.desc||'').includes(nq)||nrm(r.product||'').includes(nq)).sort(byNewest);
   if(!rows.length){$('#sales-list').innerHTML='<p class="empty">'+(q?'لا توجد نتائج مطابقة.':'لا توجد مبيعات بعد. اضغط «+ بيع جديد» لتسجيل أول عملية.')+'</p>';return;}
   const rt=q?0:sumC(state.returns);
-  $('#sales-list').innerHTML=vtotal(rows,rows.length>10?'عملية بيع':'عمليات بيع')+
+  $('#sales-list').innerHTML=vtotal(rows,['عملية بيع واحدة','عمليتا بيع','عمليات بيع','عملية بيع'])+
     (rt?'<div class="vtotal vsub"><span>المرتجعات <bdi dir="ltr">−'+fmt(rt)+'</bdi></span><span>بعد المرتجعات: <b>'+amt(sumC(rows)-rt)+'</b> '+esc(cur())+'</span></div>':'')+
     dayList(rows,r=>docRow('sales','cust',r));
 }
@@ -1773,7 +1797,19 @@ function prodForm(pre,kindFn,skipFn,amtWord){
       if(ok){const pf=Math.round(cents(tot)-x.avg*q);PF.classList.toggle('loss',pf<0);PF.innerHTML=(pf<0?'خسارة هذا البيع تقريبًا: ':'ربح هذا البيع تقريبًا: ')+amt(Math.abs(pf))+' '+esc(cur());}
     }
   };
-  P.addEventListener('input',()=>{delete form.dataset.stock;sync(true);});
+  // a form filled as one amount («قيمة الشراء 50000») that gets a product: the amount stays the total
+  let hadP=!!norm(P.value);
+  P.addEventListener('input',()=>{
+    delete form.dataset.stock;
+    const has=!!norm(P.value);
+    if(has&&!hadP&&!Q.value.trim()&&!U.value.trim()){
+      const a=parseAmount(A.value);
+      if(a>0){const m=/^\s*([0-9]+(?:[.,][0-9]+)?)\s/.exec(nrm($('#'+pre+'-desc').value)),q=m?Number(m[1].replace(',','.')):1;
+        Q.value=q>0?String(q):'1';U.value=String(Math.round(a/(q>0?q:1)*100)/100);if(Math.round(Number(Q.value)*Number(U.value)*100)/100!==a)fixTotal(pre,a);}
+    }
+    hadP=has;sync(true);
+  });
+  P.addEventListener('focus',()=>{hadP=!!norm(P.value);});
   [Q,U].forEach(i=>i.addEventListener('input',()=>{delete form.dataset.stock;sync(false);}));
   suggest('#'+pre+'-prod',()=>kindFn()==='sale'?'sprod':'prod');
   formSync[pre]=sync;
@@ -2254,6 +2290,7 @@ $('#s-last').addEventListener('click',()=>{$('#s-unit').value=$('#s-last').datas
 function openSheet(id,focus,fresh){
   if(id==='#sh-sale'&&typeof lastSync==='function')setTimeout(lastSync,0);
   const d=$(id);
+  d.querySelectorAll('.cmdnote').forEach(p=>{p.hidden=true;});
   if(fresh)d.querySelectorAll('.datewrap input').forEach(i=>{i.value=today();});
   d.querySelectorAll('.datewrap input').forEach(i=>{if(!i.value)i.value=today();});
   refreshDates();openDialog(d);
@@ -2616,8 +2653,8 @@ function parseCommand(text){
   const NOISE=['كشف','حساب','العميل','الزبون','للزبون','المورد','للمورد','ارسل','ابعث','اعطني','صوره','واتساب','الواتساب','علي','الي','ل','للعميل'];
   // either kind of account, customers first
   const anyParty=(from,to,words)=>{
-    let k='cust',c=findParty('cust',T,from,to);
-    if(!c){c=findParty('supp',T,from,to);if(c)k='supp';}
+    let k='cust',c=findParty('cust',T,from,to);if(c&&c.near)c=null;
+    if(!c){c=findParty('supp',T,from,to);if(c&&c.near)c=null;if(c)k='supp';}
     if(!c&&words){c=resolveKnown('cust',words);if(!c.known){const c2=resolveKnown('supp',words);if(c2.known){c=c2;k='supp';}}}
     return c&&c.known?{k:k,name:c.name}:null;
   };
@@ -2637,7 +2674,8 @@ function parseCommand(text){
     if(!amt||!(amt.v>0))return{error:buy?'لم أجد قيمة الشراء. مثال: اشتريت أرز بخمسين ألف.':'لم أجد قيمة البيع. مثال: بعت لمحمد سكر بعشرة آلاف.'};
     const paid=pay>=0?runs.find(r=>r.s>pay):null;
     const skip=new Set();span(amt,skip);
-    let c=findParty(k,T,v+1,end);
+    // a close name («محمود» when محمد is registered) stays as heard: the form offers «هل تقصد: محمد؟»
+    let c=findParty(k,T,v+1,end);if(c&&c.near)c=null;
     if(c){span(c,skip);if(c.s>0&&PREP.has(T[c.s-1].n))skip.add(c.s-1);}
     else{
       let s=-1,e=-1,raw='';
@@ -2668,6 +2706,14 @@ function parseCommand(text){
         else unit=Math.round(amt.v/qty*100)/100;
       }
     }
+    // a purchase of goods not registered yet: «10 عطر روز» becomes the product عطر روز, quantity 10
+    if(buy&&!product){
+      const ri=rest(v+1,end,skip),qr=ri.length>1?runs.find(r=>r!==amt&&r.s===ri[0]&&!r.b&&r.v>0):null;
+      const words=qr?ri.filter(i=>i>=qr.e):[];
+      if(qr&&words.length&&words.length<=4&&words.every((i,j)=>i===qr.e+j&&!numTok(T[i].n))){
+        product=text_(words);qty=qr.v;unit=Math.round(amt.v/qty*100)/100;span(qr,skip);words.forEach(i=>skip.add(i));
+      }
+    }
     return{type:buy?'purchase':'sale',date:date,party:c?c.name:'',desc:text_(rest(v+1,end,skip)),amount:product&&per>=0?Math.round(qty*unit*100)/100:amt.v,paid:paid&&paid.v>0?paid.v:0,product:product,qty:qty,unit:unit};
   }
   const p=T.findIndex(t=>PAYV.has(t.n));
@@ -2689,6 +2735,12 @@ function markGuess(sel,name,text){
   if(g)el.addEventListener('input',()=>el.classList.remove('guess'),{once:true});
   return g;
 }
+/* a line under the title of a sheet opened by a command: «راجع البيانات…» or «تأكد من الاسم…» */
+function cmdNote(dlg,msg,warn){
+  const d=$(dlg),h=d.querySelector('h2');let p=d.querySelector('.cmdnote');
+  if(!p){p=document.createElement('p');p.className='cmdnote';h.after(p);}
+  p.textContent=msg;p.classList.toggle('warn',!!warn);p.hidden=false;
+}
 function runCommand(text){
   const r=parseCommand(text);
   cmdSug(null);
@@ -2700,7 +2752,7 @@ function runCommand(text){
     $('#p-prod').value=r.product||'';$('#p-qty').value=r.product?String(r.qty):'';$('#p-unit').value=r.product?String(r.unit):'';
     fixTotal('p',r.product&&Math.round(r.qty*r.unit*100)/100!==r.amount?r.amount:null);
     setPMode(r.party?'supp':'cash');formSync.p(false);
-    openSheet('#sh-purchase');toast(markGuess('#p-supp',r.party,text)?'تأكد من اسم المورّد «'+r.party+'» ثم اضغط «إضافة الشراء».':'راجع البيانات ثم اضغط «إضافة الشراء».');
+    openSheet('#sh-purchase');{const g=markGuess('#p-supp',r.party,text);cmdNote('#sh-purchase',g?'تأكد من اسم المورّد «'+r.party+'» ثم اضغط «إضافة الشراء».':'راجع البيانات ثم اضغط «إضافة الشراء».',g);}
     nearSync('p');
   }else if(r.type==='sale'){
     $('#s-date').value=r.date;$('#s-cust').value=r.party;$('#s-desc').value=r.desc;$('#s-amt').value=String(r.amount);$('#s-paid').value=r.paid?String(r.paid):'';
@@ -2708,11 +2760,11 @@ function runCommand(text){
     fixTotal('s',r.product&&Math.round(r.qty*r.unit*100)/100!==r.amount?r.amount:null);
     delete $('#f-sale').dataset.stock;formSync.s(false);
     nearSync('s');
-    openSheet('#sh-sale');toast(markGuess('#s-cust',r.party,text)?'تأكد من اسم الزبون «'+r.party+'» ثم اضغط «إضافة البيع».':'راجع البيانات ثم اضغط «إضافة البيع».');
+    openSheet('#sh-sale');{const g=markGuess('#s-cust',r.party,text);cmdNote('#sh-sale',g?'تأكد من اسم الزبون «'+r.party+'» ثم اضغط «إضافة البيع».':'راجع البيانات ثم اضغط «إضافة البيع».',g);}
   }else{
     openPay(r.kind,r.name);
     $('#y-date').value=r.date;$('#y-desc').value=r.desc;$('#y-amt').value=String(r.amount);
-    toast(markGuess('#y-party',r.name,text)?'تأكد من الاسم «'+r.name+'» ثم اضغط «إضافة الدفعة».':'راجع البيانات ثم اضغط «إضافة الدفعة».');
+    {const g=markGuess('#y-party',r.name,text);cmdNote('#sh-pay',g?'تأكد من الاسم «'+r.name+'» ثم اضغط «إضافة الدفعة».':'راجع البيانات ثم اضغط «إضافة الدفعة».',g);}
   }
   refreshDates();
   return true;
@@ -2889,6 +2941,9 @@ function monthlyCheck(){
   if(later===today())return;
   const last=lastOutside();
   if(last&&daysSince(last)<30)return;
+  // a new user is not stopped by a window: the backup line under the tiles is enough for the first week
+  let first='';COLS.forEach(c=>state[c].forEach(r=>{if(r.date&&(!first||r.date<first))first=r.date;}));
+  if(!last&&(!first||daysSince(first)<7))return;
   $('#mb-when').innerHTML=last?'آخر نسخة خرجت من الهاتف: <b>'+agoLabel(last)+'</b>.':'لم تخرج أي نسخة من بياناتك من هذا الهاتف بعد.';
   openDialog($('#mb'));
 }
