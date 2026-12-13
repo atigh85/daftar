@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-13 14:13";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-13 14:33";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -2936,7 +2936,7 @@ function restored(msg){current.cust=null;current.supp=null;persist();try{localSt
 let pendingRestore=null;
 const countLine=v=>{
   const n=c=>Array.isArray(v[c])?v[c].length:0;
-  return n('sales')+' بيع، '+n('purchases')+' شراء، '+(n('payments')+n('spays'))+' دفعة، '+(n('customers')+n('suppliers'))+' زبون ومورّد'+(n('products')?'، '+n('products')+' منتج':'');
+  return arN(n('sales'),['عملية بيع واحدة','عمليتا بيع','عمليات بيع','عملية بيع'])+'، '+arN(n('purchases'),['عملية شراء واحدة','عمليتا شراء','عمليات شراء','عملية شراء'])+'، '+arN(n('payments')+n('spays'),['دفعة واحدة','دفعتان','دفعات','دفعة'])+'، '+arN(n('customers')+n('suppliers'),['حساب واحد','حسابان','حسابات','حسابًا'])+(n('products')?'، '+arN(n('products'),['منتج واحد','منتجان','منتجات','منتجًا']):'');
 };
 let restoreSaved='';
 function applyRestore(v,msg){
