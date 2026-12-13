@@ -35,7 +35,7 @@ window.addEventListener('error',function(e){
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-13 09:30";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-13 09:57";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -314,8 +314,11 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--surface)
 dialog::backdrop{background:rgba(10,20,50,.5)}
 dialog form{display:flex;flex-direction:column;gap:12px}
 dialog h2{margin:0;font-size:18px}
-#rs{display:none;flex-direction:column;gap:10px}
-#rs[open]{display:flex}
+#rs,#mb{display:none;flex-direction:column;gap:10px}
+#rs[open],#mb[open]{display:flex}
+#mb .mbic{width:46px;height:46px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+#mb .mbic svg{width:24px;height:24px}
+.cmdsug b{font-weight:700}
 .rs-actions{margin-top:6px}
 .rs-actions .btn{flex:1;min-height:48px}
 #toast{position:fixed;inset-inline:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:40;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(10,20,50,.3);text-align:center;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -572,6 +575,7 @@ section#v-home{gap:10px}
       <button class="btn go" type="submit" aria-label="تنفيذ" title="تنفيذ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
     </form>
     <div class="cmdex" id="cmd-ex" hidden><div>أمثلة (اضغط لتجربتها)</div></div>
+    <div class="cmdex cmdsug" id="cmd-sug" hidden></div>
   </div>
 
   <div id="psum"></div>
@@ -623,6 +627,7 @@ section#v-home{gap:10px}
     <label class="f pq">الكمية<input class="amt" type="text" inputmode="decimal" id="s-qty" placeholder="1"></label>
     <label class="f pq">سعر بيع الوحدة<input class="amt" type="text" inputmode="decimal" id="s-unit" placeholder="0.00"></label>
     <label class="f wide">اسم الزبون (فارغ = بيع نقدًا)<input type="text" id="s-cust" list="cust-names" autocomplete="off" placeholder="اكتب أو اختر"></label>
+    <button type="button" class="lastp wide" id="s-near" hidden></button>
     <label class="f wide"><span id="s-desc-l">البيان</span><input type="text" id="s-desc" placeholder="وصف البضاعة أو الخدمة"></label>
     <label class="f"><span id="s-amt-l">قيمة البيع</span><input class="amt" type="text" inputmode="decimal" id="s-amt" placeholder="0.00"></label>
     <label class="f" id="s-paid-w">المدفوع الآن (اختياري)<input class="amt" type="text" inputmode="decimal" id="s-paid" placeholder="0.00"></label>
@@ -641,6 +646,7 @@ section#v-home{gap:10px}
     <label class="f pq">تكلفة الوحدة<input class="amt" type="text" inputmode="decimal" id="p-unit" placeholder="0.00"></label>
     <div class="seg wide" id="p-mode" role="group" aria-label="طريقة الشراء"><button type="button" data-m="supp">من مورّد</button><button type="button" data-m="cash">نقدًا</button></div>
     <label class="f wide" id="p-supp-w">اسم المورّد<input type="text" id="p-supp" list="supp-names" autocomplete="off" placeholder="اكتب أو اختر"></label>
+    <button type="button" class="lastp wide" id="p-near" hidden></button>
     <label class="f wide"><span id="p-desc-l">البيان</span><input type="text" id="p-desc" placeholder="وصف المشتريات"></label>
     <label class="f"><span id="p-amt-l">قيمة الشراء</span><input class="amt" type="text" inputmode="decimal" id="p-amt" placeholder="0.00"></label>
     <label class="f" id="p-paid-w">المدفوع الآن (اختياري)<input class="amt" type="text" inputmode="decimal" id="p-paid" placeholder="0.00"></label>
@@ -801,6 +807,17 @@ section#v-home{gap:10px}
   <div class="actions rs-actions">
     <button class="btn" type="button" id="rs-ok">استرجع البيانات</button>
     <button class="btn ghost" type="button" id="rs-cancel">إلغاء</button>
+  </div>
+</dialog>
+
+<dialog id="mb">
+  <div class="mbic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div>
+  <h2>نسخة الشهر</h2>
+  <p style="margin:0" id="mb-when"></p>
+  <p class="note" style="margin:0">أرسلها لنفسك على واتساب أو احفظها في Google Drive. إن ضاع الهاتف أو تعطّل، تسترجع منها كل بياناتك.</p>
+  <div class="actions rs-actions">
+    <button class="btn" type="button" id="mb-ok">أرسل النسخة</button>
+    <button class="btn ghost" type="button" id="mb-later">لاحقًا</button>
   </div>
 </dialog>
 
@@ -1006,10 +1023,11 @@ function initLocal(){
   $('#app-version').innerHTML='الإصدار <bdi dir="ltr">'+esc(BUILD)+'</bdi>';
   dailySnapshot();bannerCheck();iconBannerCheck();
   renderAll();
+  setTimeout(monthlyCheck,1500);
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
   checkUpdate();
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate();});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();setTimeout(monthlyCheck,1500);}});
 }
 async function checkUpdate(){
   try{
@@ -1683,7 +1701,7 @@ let pMode='supp';
 function setPMode(m){
   pMode=m;
   document.querySelectorAll('#p-mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
-  $('#p-supp-w').hidden=m==='cash';$('#p-paid-w').hidden=m==='cash';$('#p-note').hidden=m!=='cash';
+  $('#p-supp-w').hidden=m==='cash';if(m==='cash')$('#p-near').hidden=true;$('#p-paid-w').hidden=m==='cash';$('#p-note').hidden=m!=='cash';
 }
 document.querySelectorAll('#p-mode button').forEach(b=>b.addEventListener('click',()=>setPMode(b.dataset.m)));
 // a new sale or purchase, optionally for one product (from its page)
@@ -1693,7 +1711,7 @@ function newDocFor(kind,prod){
   $(kind==='sale'?'#s-cust':'#p-supp').value='';
   if(kind==='buy')setPMode('supp');
   $('#'+pre+'-prod').value=prod||'';
-  formSync[pre](true);
+  formSync[pre](true);$('#'+pre+'-near').hidden=true;
   openSheet(kind==='sale'?'#sh-sale':'#sh-purchase',prod?'#'+pre+'-qty':'#'+pre+'-prod',1);
 }
 prodForm('s',()=>'sale',null,()=>'قيمة البيع');
@@ -2478,6 +2496,18 @@ function findPartyNear(names,T,from,to){
   }
   return best&&best.sc>=0.75&&best.sc-second>=0.05?{name:best.name,s:best.s,e:best.e,known:true,near:true}:null;
 }
+/* registered names close to a name that was not found («سليم» → سالم): up to three, closest first,
+   for «هل تقصد». The words typed are compared with the whole name and with its first words. */
+function nearNames(ks,text){
+  const q=nrm(norm(text));if(q.replace(/ /g,'').length<2)return[];
+  const qw=q.split(' ').length,out=[];
+  ks.forEach(k=>partyList(k).forEach(c=>{
+    const nn=nrm(c.name);if(nn===q)return;
+    const sc=Math.max(...[nn,nn.split(' ').slice(0,qw).join(' ')].map(x=>Math.max(nameSim(q,x),nameSim(q.replace(/ /g,''),x.replace(/ /g,'')))));
+    if(sc>=0.5&&!out.some(o=>o.name===c.name))out.push({k:k,name:c.name,sc:sc});
+  }));
+  return out.sort((a,b)=>b.sc-a.sc).slice(0,3);
+}
 function resolveKnown(k,cand){
   const c=nrm(cand),all=partyList(k).map(x=>x.name);
   const exact=all.find(x=>nrm(x)===c);if(exact)return{name:exact,known:true};
@@ -2495,6 +2525,12 @@ function parseCommand(text){
   const span=(r,set)=>{if(r)for(let i=r.s;i<r.e;i++)set.add(i);};
   const isSale=t=>t.n.startsWith('بعت')||t.n.startsWith('وبعت')||['بيع','مبيعات','بعنا','بايع'].includes(t.n);
   const isBuy=t=>t.n.includes('اشتري')||t.n.startsWith('شريت')||['شراء','مشتريات','شرينا'].includes(t.n);
+  // the sentence again with the name words replaced by a registered name
+  const offer=(idx,err)=>{
+    const heard=text_(idx);
+    const sug=idx.length?nearNames(['cust','supp'],heard).map(c=>({name:c.name,text:T.map((t,i)=>i===idx[0]?c.name:idx.indexOf(i)>=0?null:t.raw).filter(x=>x!==null).join(' ')})):[];
+    return sug.length?{error:err,heard:heard,suggest:sug}:{error:err};
+  };
   const NOISE=['كشف','حساب','العميل','الزبون','للزبون','المورد','للمورد','ارسل','ابعث','اعطني','صوره','واتساب','الواتساب','علي','الي','ل','للعميل'];
   // either kind of account, customers first
   const anyParty=(from,to,words)=>{
@@ -2504,9 +2540,9 @@ function parseCommand(text){
     return c&&c.known?{k:k,name:c.name}:null;
   };
   if(T.some(t=>t.n==='كشف')){
-    const w=T.filter(t=>!NOISE.includes(t.n)).map(t=>t.raw).join(' ');
+    const wi=T.map((t,i)=>i).filter(i=>!NOISE.includes(T[i].n)),w=wi.map(i=>T[i].raw).join(' ');
     const c=anyParty(0,T.length,w);
-    if(!c)return{error:'لم أجد زبونًا أو مورّدًا بهذا الاسم. اكتب: كشف حساب ثم الاسم كما هو مسجَّل.'};
+    if(!c)return offer(wi,'لم أجد زبونًا أو مورّدًا بهذا الاسم. اكتب: كشف حساب ثم الاسم كما هو مسجَّل.');
     return{type:'statement',kind:c.k,name:c.name};
   }
   const v=T.findIndex(t=>isSale(t)||isBuy(t));
@@ -2532,7 +2568,7 @@ function parseCommand(text){
       if(s>=0){
         while(e+1<end&&KIN.has(T[e].n)&&!skip.has(e+1)){raw+=' '+T[e].raw+' '+T[e+1].raw;e+=2;}
         const kn=resolveKnown(k,raw),tmp=new Set(skip);for(let i=s;i<e;i++)tmp.add(i);
-        if(kn.known||rest(v+1,end,tmp).length){c={name:kn.name};for(let i=s;i<e;i++)skip.add(i);}
+        if(kn.known||rest(v+1,end,tmp).length||nearNames([k],raw).length){c={name:kn.name};for(let i=s;i<e;i++)skip.add(i);}
       }
     }
     // a registered product named in the sentence, with its quantity just before it (or after it)
@@ -2558,7 +2594,7 @@ function parseCommand(text){
     if(!amt||!(amt.v>0))return{error:'لم أجد مبلغ الدفعة. مثال: محمد دفع خمسة آلاف.'};
     const idx=[];for(let i=0;i<amt.s;i++){if(i!==p&&!PREP.has(T[i].n)&&!MARK.has(T[i].n)&&!DAYW.has(T[i].n))idx.push(i);}
     const c=anyParty(0,T.length,text_(idx));
-    if(!c)return{error:'لم أجد زبونًا أو مورّدًا بهذا الاسم. الدفعة تُسجَّل لاسم مسجَّل من قبل.'};
+    if(!c)return offer(idx,'لم أجد زبونًا أو مورّدًا بهذا الاسم. الدفعة تُسجَّل لاسم مسجَّل من قبل.');
     return{type:'payment',kind:c.k,name:c.name,date:date,desc:text_(rest(amt.e,T.length,new Set())),amount:amt.v};
   }
   return{error:'لم أفهم الأمر. ابدأ بكلمة مثل: اشتريت، بعت، دفع، أو كشف حساب.'};
@@ -2573,6 +2609,8 @@ function markGuess(sel,name,text){
 }
 function runCommand(text){
   const r=parseCommand(text);
+  cmdSug(null);
+  if(r.error&&r.suggest){cmdSug(r);return false;}
   if(r.error){toast(r.error,true);return false;}
   if(r.type==='statement'){buildStatement(r.kind,r.name).catch(()=>toast('تعذّر إنشاء الصورة.',true));return true;}
   if(r.type==='purchase'){
@@ -2580,10 +2618,12 @@ function runCommand(text){
     $('#p-prod').value=r.product||'';$('#p-qty').value=r.product?String(r.qty):'';$('#p-unit').value=r.product?String(r.unit):'';
     setPMode(r.party?'supp':'cash');formSync.p(false);
     openSheet('#sh-purchase');toast(markGuess('#p-supp',r.party,text)?'تأكد من اسم المورّد «'+r.party+'» ثم اضغط «إضافة الشراء».':'راجع البيانات ثم اضغط «إضافة الشراء».');
+    nearSync('p');
   }else if(r.type==='sale'){
     $('#s-date').value=r.date;$('#s-cust').value=r.party;$('#s-desc').value=r.desc;$('#s-amt').value=String(r.amount);$('#s-paid').value=r.paid?String(r.paid):'';
     $('#s-prod').value=r.product||'';$('#s-qty').value=r.product?String(r.qty):'';$('#s-unit').value=r.product?String(r.unit):'';
     delete $('#f-sale').dataset.stock;formSync.s(false);
+    nearSync('s');
     openSheet('#sh-sale');toast(markGuess('#s-cust',r.party,text)?'تأكد من اسم الزبون «'+r.party+'» ثم اضغط «إضافة البيع».':'راجع البيانات ثم اضغط «إضافة البيع».');
   }else{
     openPay(r.kind,r.name);
@@ -2593,6 +2633,29 @@ function runCommand(text){
   refreshDates();
   return true;
 }
+// «لم أجد سليم. هل تقصد: سالم؟» under the command box; a tap runs the sentence with that name
+function cmdSug(r){
+  const b=$('#cmd-sug');
+  if(!r){b.hidden=true;b.innerHTML='';return;}
+  b.innerHTML='<div>لم أجد «'+esc(r.heard)+'». هل تقصد:</div>'+r.suggest.map(x=>'<button type="button" data-t="'+esc(x.text)+'"><b>'+esc(x.name)+'</b></button>').join('');
+  b.hidden=false;
+}
+$('#cmd-sug').addEventListener('mousedown',e=>e.preventDefault());
+$('#cmd-sug').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;const t=x.dataset.t,el=$('#cmd');el.value=t;cmdSug(null);if(runCommand(t)){el.value='';el.blur();}});
+$('#cmd').addEventListener('input',()=>cmdSug(null));
+document.addEventListener('click',e=>{if(!e.target.closest('#cmd-sug')&&!e.target.closest('#f-cmd'))cmdSug(null);});
+/* a new name in a sale or purchase that is close to a registered one: «اسم جديد. هل تقصد: سالم؟» */
+function nearSync(pre){
+  const inp=$(pre==='s'?'#s-cust':'#p-supp'),b=$('#'+pre+'-near'),k=pre==='s'?'cust':'supp',v=norm(inp.value);
+  const m=v&&!(pre==='p'&&pMode==='cash')&&!partyList(k).some(c=>c.name===v)?nearNames([k],v)[0]:null;
+  b.hidden=!m;if(!m)return;
+  b.dataset.n=m.name;b.innerHTML='<span>اسم جديد. هل تقصد: <b>'+esc(m.name)+'</b>؟ ‹ استعمله</span>';
+}
+['s','p'].forEach(pre=>{
+  const inp=$(pre==='s'?'#s-cust':'#p-supp'),b=$('#'+pre+'-near');
+  inp.addEventListener('change',()=>nearSync(pre));inp.addEventListener('input',()=>{if(!b.hidden)nearSync(pre);});
+  b.addEventListener('click',()=>{inp.value=b.dataset.n;inp.classList.remove('guess');b.hidden=true;inp.dispatchEvent(new Event('input',{bubbles:true}));});
+});
 $('#f-cmd').addEventListener('submit',e=>{e.preventDefault();const el=$('#cmd');if(runCommand(el.value)){el.value='';el.blur();}else el.focus();});
 // examples: a tap into the empty command box lists them; a tap on one puts it in the box to edit
 (()=>{
@@ -2712,16 +2775,35 @@ function bannerCheck(){
   $('#lowslot').hidden=!$('#bk-banner').hidden;
   fitRecent();
 }
-function exportBackup(forIcon){
+async function exportBackup(forIcon){
   const o={app:'daftar',version:2,saved:today(),settings:state.settings};COLS.forEach(c=>{o[c]=state[c];});
   // a copy made to move into the re-added app: restoring it there marks the new icon as done
   if(forIcon===true)o.iconVer=ICON_VER;
-  saveFile('نسخة احتياطية - دفتر التجارة.json',new Blob([JSON.stringify(o)]));
-  try{localStorage.setItem('daftar-exported',today());localStorage.setItem('daftar-dirty','0');localStorage.setItem('daftar-new','0');}catch(e){}
+  // a share closed without sending is not a backup: nothing is marked
+  if(await saveFile('نسخة احتياطية - دفتر التجارة.json',new Blob([JSON.stringify(o)]))===false)return false;
+  try{localStorage.setItem('daftar-exported',today());localStorage.setItem(OUTK,today());localStorage.setItem('daftar-dirty','0');localStorage.setItem('daftar-new','0');}catch(e){}
   if(lowSpace){lowSpace=false;setSync('محفوظ على هذا الجهاز');}
   bannerCheck();
 }
 $('#bk-save').addEventListener('click',()=>exportBackup());
+/* once a month, a copy of everything goes off the phone (WhatsApp to oneself, Google Drive…):
+   a window on opening the app when the last outside copy is 30 days old or more, or there was
+   none. «لاحقًا» asks again the next day. Restoring a backup file counts as a copy kept outside. */
+const OUTK='daftar-outside',MBK='daftar-mb-later';
+function lastOutside(){let a='',b='';try{a=localStorage.getItem(OUTK)||'';b=localStorage.getItem('daftar-exported')||'';}catch(e){}return a>b?a:b;}
+const daysSince=d=>Math.round((new Date(today()+'T00:00:00')-new Date(d+'T00:00:00'))/864e5);
+function monthlyCheck(){
+  if(!LOCAL||!hasData()||document.querySelector('dialog[open]'))return;
+  if(!$('#icon-banner').hidden)return; // the iPhone icon guide already starts with a backup
+  let later='';try{later=localStorage.getItem(MBK)||'';}catch(e){}
+  if(later===today())return;
+  const last=lastOutside();
+  if(last&&daysSince(last)<30)return;
+  $('#mb-when').innerHTML=last?'آخر نسخة خرجت من الهاتف: <b>'+agoLabel(last)+'</b>.':'لم تخرج أي نسخة من بياناتك من هذا الهاتف بعد.';
+  openDialog($('#mb'));
+}
+$('#mb-ok').addEventListener('click',()=>{closeDialog($('#mb'));exportBackup().then(ok=>{if(ok===false){try{localStorage.setItem(MBK,today());}catch(e){}}});});
+$('#mb-later').addEventListener('click',()=>{try{localStorage.setItem(MBK,today());}catch(e){}closeDialog($('#mb'));});
 $('#bk-now').addEventListener('click',()=>exportBackup());
 
 /* ---------- new home-screen icon (iPhone) ----------
@@ -2766,7 +2848,9 @@ const countLine=v=>{
   const n=c=>Array.isArray(v[c])?v[c].length:0;
   return n('sales')+' بيع، '+n('purchases')+' شراء، '+(n('payments')+n('spays'))+' دفعة، '+(n('customers')+n('suppliers'))+' زبون ومورّد'+(n('products')?'، '+n('products')+' منتج':'');
 };
+let restoreSaved='';
 function applyRestore(v,msg){
+  if(restoreSaved){try{localStorage.setItem(OUTK,restoreSaved);}catch(e){}restoreSaved='';}
   // restoring is the last step of the iPhone icon guide: once data comes back into a
   // home-screen app, the guide has done its job, whichever backup was used
   if(v.iconVer===ICON_VER||(isIOS()&&isHomeApp()))markIconSeen();
@@ -2789,11 +2873,13 @@ $('#bk-file').addEventListener('change',async e=>{
   let v=null;
   try{v=JSON.parse(await f.text());if(!v||v.app!=='daftar'||!Array.isArray(v.sales))throw new Error('x');}
   catch(err){toast('هذا الملف ليس نسخة احتياطية صالحة من دفتر التجارة.',true);return;}
+  restoreSaved=/^\d{4}-\d{2}-\d{2}$/.test(String(v.saved||''))?v.saved:today();
   askRestore(v,'الملف «'+f.name+'»'+(v.saved?' المحفوظ في '+arDate(v.saved):''),'استُرجعت البيانات من النسخة: '+countLine(v));
 });
 $('#snap-load').addEventListener('click',()=>{
   const day=$('#snap-sel').value,sn=getSnaps().find(x=>x.day===day);
   if(!sn)return;
+  restoreSaved='';
   let v=null;try{v=JSON.parse(sn.data);}catch(e){toast('تعذّر استرجاع هذه النسخة.',true);return;}
   askRestore(v,'النسخة اليومية لبداية يوم '+arDate(day),'استُرجعت بيانات بداية يوم '+arDate(day));
 });
@@ -2899,14 +2985,14 @@ async function saveFile(filename,data){
     const file=new File([data],filename,{type:mime});
     const touch=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
     if(touch&&navigator.canShare&&navigator.canShare({files:[file]})){
-      try{await navigator.share({files:[file],title:filename});return;}
-      catch(e){if(e&&e.name==='AbortError')return;}
+      try{await navigator.share({files:[file],title:filename});return true;}
+      catch(e){if(e&&e.name==='AbortError')return false;}
     }
     const url=URL.createObjectURL(file),a=document.createElement('a');
     a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
     toast('تم تنزيل الملف');
-    return;
+    return true;
   }
   if(!downloads){toast('التصدير غير متاح في هذا العرض.',true);return;}
   try{await downloads.save({filename:filename,data:data});toast('تم تجهيز الملف');}
