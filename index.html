@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-13 13:20";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-13 13:48";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -1063,7 +1063,19 @@ function initLocal(){
 // the update file is asked for under a name that carries the version, so no server or phone cache can hand back an old copy
 function swRegister(v){return navigator.serviceWorker.register('sw.js?v='+encodeURIComponent(v),{updateViaCache:'none'}).catch(()=>null);}
 // only one reload, however many signals say the new copy is ready (several at once can leave the screen stuck)
-let swMoved=false;function swReload(){if(swMoved)return;swMoved=true;setTimeout(()=>location.reload(),300);}
+let swMoved=false;
+// never reload while something is being entered: wait until no window is open and no field holds typed text
+function busy(){if(document.querySelector('dialog[open]'))return true;const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.value);}
+function safeGo(url){if(busy()){setTimeout(()=>safeGo(url),1500);return;}if(url)location.replace(url);else location.reload();}
+function swReload(){if(swMoved)return;swMoved=true;setTimeout(()=>safeGo(),300);}
+// last resort when the normal way did not bring the new version: drop the stored copy of the app (never the data,
+// which lives elsewhere) and open the new version straight from the internet under a name no cache has seen
+async function hardUpdate(v){
+  if(swMoved)return;swMoved=true;
+  try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));}catch(e){}
+  try{const ks=await caches.keys();await Promise.all(ks.filter(k=>/^daftar-/.test(k)).map(k=>caches.delete(k)));}catch(e){}
+  safeGo('index.html?v='+encodeURIComponent(v));
+}
 let updAt=0;
 async function checkUpdate(){
   // at most one check every 30 seconds, and never blocked for good: a failed try is simply retried later
@@ -1076,10 +1088,13 @@ async function checkUpdate(){
     if(reg){
       // when the new copy is installed and running, reopen this screen on it
       reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='activated')swReload();});},{once:true});
-      await swRegister(v);return;
+      await swRegister(v);
+      // if the new copy has not taken over within 20 seconds, take the direct way
+      setTimeout(()=>{if(!swMoved)hardUpdate(v);},20000);
+      return;
     }
     const page=await fetch('index.html?u='+Date.now(),{cache:'reload'}).then(x=>x.ok?x.text():'').catch(()=>'');
-    if(page.indexOf(v)>=0)location.reload();
+    if(page.indexOf(v)>=0)safeGo('index.html?v='+encodeURIComponent(v));
   }catch(e){}
 }
 
