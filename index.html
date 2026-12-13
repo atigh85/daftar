@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-13 10:47";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-13 12:50";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -1056,23 +1056,27 @@ function initLocal(){
   renderAll();
   setTimeout(monthlyCheck,1500);
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
-  if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+  if('serviceWorker' in navigator&&location.protocol==='https:'){const hadCtl=!!navigator.serviceWorker.controller;let moved=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl&&!moved){moved=true;location.reload();}});navigator.serviceWorker.register('sw.js').catch(()=>{});}
   checkUpdate();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();setTimeout(monthlyCheck,1500);}});
 }
+let updAt=0;
 async function checkUpdate(){
+  // at most one check every 30 seconds, and never blocked for good: a failed try is simply retried later
+  if(Date.now()-updAt<30000)return;updAt=Date.now();
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const v=(await r.text()).trim();
     if(!v||v===BUILD)return;
-    try{if(sessionStorage.getItem('upd')===v)return;}catch(e){}
-    // fetch the new page first (the service worker keeps a copy); the old copy stays until the new one is here
+    // with the service worker: it fetches the new version itself and reopens the screen when it is ready
+    const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration().catch(()=>null);
+    if(reg){
+      // when the new copy is installed and running, reopen this screen on it
+      reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='activated')location.reload();});},{once:true});
+      await reg.update().catch(()=>{});return;
+    }
     const page=await fetch('index.html?u='+Date.now(),{cache:'reload'}).then(x=>x.ok?x.text():'').catch(()=>'');
-    if(page.indexOf(v)<0)return;
-    try{sessionStorage.setItem('upd',v);}catch(e){}
-    await fetch('./',{cache:'reload'}).catch(()=>{});
-    if(navigator.serviceWorker){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{});}
-    location.reload();
+    if(page.indexOf(v)>=0)location.reload();
   }catch(e){}
 }
 
