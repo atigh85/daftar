@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-13 13:01";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-13 13:13";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -530,7 +530,7 @@ section#v-home{gap:10px}
 /* «كبير»: the pages and the bottom bar a little larger (numbers, names, buttons), same layout; the entry windows keep their size so they always fit the screen */
 html.big .wrap,html.big .bnav{zoom:1.12}
 /* the opening screen: the logo on blue until the app is ready (hides by itself after 3 s whatever happens) */
-#splash{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(160deg,#3470ff 0%,#2457d6 55%,#1a3fae 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;animation:splashout .45s ease 4s forwards}
+#splash{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(160deg,#3470ff 0%,#2457d6 55%,#1a3fae 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding-bottom:16vh;box-sizing:border-box;animation:splashout .45s ease 4s forwards}
 #splash img{width:112px;height:112px;border-radius:28px;box-shadow:0 18px 40px rgba(5,20,80,.35)}
 #splash b{font:700 30px var(--font-display);color:#fff}
 #splash.out{opacity:0;transition:opacity .45s ease}
@@ -3288,8 +3288,8 @@ async function buildInvoice(k,name){
 }
 
 showTab();renderAll();init();
-// the logo stays about a second and a half, then fades while the home numbers count up
-(()=>{const sp=$('#splash');if(!sp)return;setTimeout(()=>{sp.classList.add('out');if(ready&&$('#v-home').classList.contains('on'))animateHome();setTimeout(()=>sp.remove(),500);},Math.max(0,1500-performance.now()));})();
+// the logo stays about a second, then fades while the home numbers count up
+(()=>{const sp=$('#splash');if(!sp)return;setTimeout(()=>{sp.classList.add('out');if(ready&&$('#v-home').classList.contains('on'))animateHome();setTimeout(()=>sp.remove(),500);},Math.max(0,1000-performance.now()));})();
 })();
 </script>
 </body>
