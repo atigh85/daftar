@@ -1,6 +1,6 @@
 // BUILD must equal version.txt and window.DAFTAR_BUILD in index.html
-const BUILD = '2026-12-13 13:13';
-const CACHE = 'daftar-v77';
+const BUILD = '2026-12-13 13:20';
+const CACHE = 'daftar-v78';
 const EXTRA = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png',
   'icons/icon-maskable-512.png', 'icons/logo.svg'];
 const HTML = {'Content-Type': 'text/html; charset=utf-8'};
@@ -21,16 +21,12 @@ self.addEventListener('install', e => {
   })());
 });
 
-// activate: drop the old copies, take over, and if this is an update, reopen any open screen on the new version
+// activate: drop the old copies and take over; the open screen reloads itself (once) when it sees the new copy
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const old = (await caches.keys()).filter(k => k !== CACHE);
     await Promise.all(old.map(k => caches.delete(k)));
     await self.clients.claim();
-    if (old.length) {
-      const cs = await self.clients.matchAll({type: 'window'});
-      await Promise.all(cs.map(c => c.navigate(c.url).catch(() => {})));
-    }
   })());
 });
 
