@@ -35,7 +35,7 @@ window.addEventListener('error',function(e){
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-13 01:10";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-13 09:30";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -913,6 +913,7 @@ function setSync(text,warn){const el=$('#sync');el.textContent=text;el.classList
 function persist(){
   if(!LOCAL)return;
   const o={settings:state.settings};COLS.forEach(c=>{o[c]=state[c];});
+  dailySnapshot(); // the start of a new day, before its first change, even if the app was left open overnight
   const raw=JSON.stringify(o),put=()=>{try{localStorage.setItem(KEY,raw);return true;}catch(e){return false;}};
   let ok=put(),freed=false;
   // the phone's space is full: the data matters more than the daily copies, so drop
@@ -1217,9 +1218,13 @@ function renderSummary(){
   // paid for purchases: payments to suppliers, plus purchases recorded without a supplier (paid in cash)
   const paid=sumC(state.spays)+sumC(state.purchases.filter(r=>!r.supplier));
   const pct=(tot,left)=>tot>0?Math.max(0,Math.min(100,Math.round((tot-left)*100/tot))):0;
+  // what is still unpaid on the sales (purchases) themselves: payments go first to a «دين سابق»
+  // (as in the monthly report), so what is left of it is taken out of the person's balance
+  const docsDue=k=>{const K=KINDS[k],at={};state[K.pays].forEach(p=>{if(p.atSale&&p[K.key])at[p[K.key]]=(at[p[K.key]]||0)+cents(p.amount);});
+    return partyList(k).reduce((t,c)=>{const left=Math.max(0,c.open-(c.credit-(at[c.name]||0)));return t+Math.max(0,c.bal-left);},0);};
   // collected: in «الكل» what customers no longer owe; in the month what came in against the month's sales
   const paidP=M_?sumC(state.spays.filter(inM))+sumC(purch.filter(r=>!r.supplier)):paid;
-  const ps=M_?(s>0?Math.max(0,Math.min(100,Math.round(got*100/s))):0):pct(s,due),pp=pct(p,owe),ppP=M_?(p>0?Math.max(0,Math.min(100,Math.round(paidP*100/p))):0):pp;
+  const ps=M_?(s>0?Math.max(0,Math.min(100,Math.round(got*100/s))):0):pct(s,docsDue('cust')),pp=pct(p,docsDue('supp')),ppP=M_?(p>0?Math.max(0,Math.min(100,Math.round(paidP*100/p))):0):pp;
   /* profit: sales − returns − cost of the goods sold (at their average cost) − expenses − stock losses
      − discounts. Goods still on the shelf are not a cost yet: they sit in the stock value. */
   const st=stockInfo(),net=P_.net;
@@ -1926,7 +1931,7 @@ function openReturn(id){
   $('#rt-unit').value=r?String(Math.round(Number(r.amount)/Number(r.qty)*100)/100):lp?String(lp.unit/100):'';
   $('#rt-cash').checked=!!(r&&r.refund);
   $('#rt-date').value=r?r.date:today();refreshDates();
-  resetDel('#rt-del',!!r);rtSync();openDialog($('#sh-ret'));
+  delete $('#f-ret').dataset.over;resetDel('#rt-del',!!r);rtSync();openDialog($('#sh-ret'));
 }
 suggest('#rt-prod','sprod');
 $('#rt-prod').addEventListener('input',()=>{const lp=lastPriceFor(rtCust,norm($('#rt-prod').value),null);if(lp&&!$('#rt-unit').value)$('#rt-unit').value=String(lp.unit/100);rtSync();});
@@ -1937,9 +1942,14 @@ onSubmit('#f-ret',async e=>{
   const q=qv?parseAmount(qv):NaN,u=uv?parseAmount(uv):NaN;
   if(!prod)return bad('#rt-prod','اكتب المنتج المرتجع.');
   if(!state.products.some(x=>x.name===prod))return bad('#rt-prod','هذا المنتج غير مسجّل.');
+  if(isRaw(prod))return bad('#rt-prod','«'+prod+'» مادة أولية ولا تُباع، فلا تُرجَع.');
   if(!(q>0))return bad('#rt-qty','اكتب الكمية رقمًا أكبر من صفر.');
   if(!(u>0))return bad('#rt-unit','اكتب سعر الواحدة.');
   if(!date)return bad('#rt-date','اختر التاريخ.');
+  const f=e.currentTarget,bought=state.sales.filter(x=>x.customer===rtCust&&x.product===prod).reduce((t,x)=>t+Number(x.qty||0),0)-
+    state.returns.filter(x=>x.customer===rtCust&&x.product===prod&&(!rtEdit||x.id!==rtEdit.id)).reduce((t,x)=>t+Number(x.qty||0),0);
+  if(q>bought+1e-9&&f.dataset.over!==prod+'/'+q){f.dataset.over=prod+'/'+q;return bad('#rt-qty',(bought>0?'الكمية ('+fq(q)+') أكبر مما اشتراه/ته ولم يُرجعه/تُرجعه ('+fq(bought)+').':'لم يُسجَّل بيع «'+prod+'» لـ'+rtCust+'.')+' إن كان صحيحًا اضغط الزر مرة أخرى.');}
+  delete f.dataset.over;
   const data={date:date,customer:rtCust,product:prod,qty:q,amount:Math.round(q*u*100)/100,refund:$('#rt-cash').checked};
   try{if(rtEdit)await updDoc('returns',rtEdit.id,data);else await addDoc('returns',data);
     closeDialog($('#sh-ret'));renderAll();toast('سُجّل المرتجع: '+prod+' '+fq(q));rtEdit=null;}catch(err){saveFailed(err);}
@@ -2329,7 +2339,7 @@ onSubmit('#f-ed',async e=>{
         if(prod&&it.k==='cust'&&!stockOk($('#f-ed'),'#ed-qty',prod,qty,it.id))return;
         delete $('#f-ed').dataset.over;delete $('#f-ed').dataset.stock;
         if(party)await ensureParty(it.k,party);
-        if(prod)await ensureProduct(prod);
+        if(prod)await ensureProduct(prod,it.k==='cust'?Math.round(amount/qty*100)/100:0);
         const patch={date:date,desc:desc,amount:amount,product:prod,qty:prod?qty:0};patch[K.key]=party;
         await updDoc(it.col,it.id,patch);
         // keep the payment made with this sale or purchase in step with it
