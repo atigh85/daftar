@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-14 08:36";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-14 08:58";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -553,8 +553,12 @@ html.big .bknote{font-size:12px}html.big .bknote .btn{font-size:12px}
 /* the opening screen: the logo on blue until the app is ready (hides by itself after 3 s whatever happens) */
 #splash{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(160deg,#3470ff 0%,#2457d6 55%,#1a3fae 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding-bottom:16vh;box-sizing:border-box;animation:splashout .45s ease 4s forwards}
 #splash img{width:112px;height:112px;border-radius:28px;box-shadow:0 18px 40px rgba(5,20,80,.35)}
-#splash b{font:700 30px var(--font-display);color:#fff}
+/* a fixed height for the name: when the app's font arrives a moment later the name keeps its box, so the logo above it never moves */
+#splash b{font:700 30px/44px var(--font-display);height:44px;display:block;white-space:nowrap;color:#fff}
 #splash.out{opacity:0;transition:opacity .45s ease}
+/* the logo shows only once the screen has its final size (see the script after #splash) */
+#splash img,#splash b{opacity:0;transition:opacity .2s ease}
+#splash.ready img,#splash.ready b{opacity:1}
 @keyframes splashout{to{opacity:0;visibility:hidden}}
 /* a faint coin in the corner of the home blue card */
 #summary .hero{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.11'%3E%3Ccircle cx='110' cy='110' r='100' stroke-width='10'/%3E%3Ccircle cx='110' cy='110' r='80' stroke-width='4' stroke-dasharray='2 9'/%3E%3Cpath d='M100 62C130 86 146 109 146 130C146 146 136 154 118 154L72 154' stroke-width='22' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E") no-repeat left -60px bottom -70px/230px 230px,var(--hero)}
@@ -579,6 +583,12 @@ html.big .bknote{font-size:12px}html.big .bknote .btn{font-size:12px}
 </head>
 <body>
 <div id="splash" aria-hidden="true"><img src="icons/logo.svg" alt=""><b>دفتر التجارة</b></div>
+<script>
+/* on opening, iOS first gives the page the whole screen and a moment later starts it below the clock
+   bar; for one frame the logo is drawn 62 points lower and then jumps up. So the blue shows at once and
+   the logo appears only when the screen height has stayed the same for 6 frames (at most 0.7 s) */
+(function(){var sp=document.getElementById('splash');if(!sp)return;var h=-1,same=0,done=false,show=function(){if(!done){done=true;sp.classList.add('ready');}};
+setTimeout(show,700);(function f(){if(done)return;var ih=window.innerHeight;if(ih===h)same++;else{h=ih;same=0;}if(same>=6)show();else requestAnimationFrame(f);})();})();</script>
 <div class="wrap">
   <header class="top">
     <div class="brand">
