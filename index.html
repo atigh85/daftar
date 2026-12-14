@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-14 00:12";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-14 08:08";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -1285,21 +1285,33 @@ function periodPL(inP){
    never after a save; a phone set to reduce motion shows them still */
 let animNext=true;
 setTimeout(()=>{animNext=false;},2000); // opened on another page: no count-up later, after a save
+/* one count-up at a time: two started together (the opening screen and the first draw) made the
+   second one take the half-counted numbers of the first as the real ones and stop on them.
+   A new start first puts back the real numbers of the one running, and every count-up ends on the
+   real numbers even if the phone paused it (app sent to the background). */
+let animRun=null;
+function animStop(){const r=animRun;if(!r)return;animRun=null;r.items.forEach(it=>{if(it.el.isConnected)it.el.textContent=it.t;});r.bars.forEach(([b,w])=>{b.style.transition='none';b.style.width=w;});}
 function animateHome(){
+  animStop();
   try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}
   const els=[...document.querySelectorAll('#summary .hero .num, #psum .qt > b > bdi')];
   const items=els.map(el=>{const t=el.textContent,v=parseFloat(t.replace(/,/g,''));return isFinite(v)&&v!==0?{el:el,t:t,v:v,d:/\.\d/.test(t)?2:0}:null;}).filter(Boolean);
   const bars=[...document.querySelectorAll('#summary .meter i, #psum .tb i')].map(b=>{const w=b.style.width;b.style.transition='none';b.style.width='0%';return [b,w];});
   const T=650,t0=performance.now();
   const f=x=>x.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});
+  const run={items:items,bars:bars};animRun=run;
   items.forEach(it=>{it.el.textContent='0';});
-  requestAnimationFrame(()=>requestAnimationFrame(()=>bars.forEach(([b,w])=>{b.style.transition='width .65s cubic-bezier(.2,.7,.2,1)';b.style.width=w;})));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(animRun!==run)return;bars.forEach(([b,w])=>{b.style.transition='width .65s cubic-bezier(.2,.7,.2,1)';b.style.width=w;});}));
   const step=now=>{
+    if(animRun!==run)return;
     const k=Math.min(1,(now-t0)/T),e=1-Math.pow(1-k,3);
-    items.forEach(it=>{if(!it.el.isConnected)return;it.el.textContent=k<1?f(it.v*e):it.t;});
-    if(k<1)requestAnimationFrame(step);
+    if(k>=1){animStop();return;}
+    items.forEach(it=>{if(it.el.isConnected)it.el.textContent=f(it.v*e);});
+    requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
+  // a safety net: whatever happens to the frames, the real numbers are back shortly after
+  setTimeout(()=>{if(animRun===run)animStop();},T+400);
 }
 function renderSummary(){
   const mon=today().slice(0,7),inM=r=>String(r.date||'').slice(0,7)===mon,mName=MONTHS[+mon.slice(5)-1];
