@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<!-- blue from the very first paint, before anything else loads: no white flash before the opening screen -->
+<style>html{background:#2457d6}</style>
 <script>
 /* if the app fails to start or something breaks, say so with a reload button instead of leaving a blank screen */
 window.addEventListener('error',function(e){
@@ -23,6 +25,20 @@ window.addEventListener('error',function(e){
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="دفتر التجارة">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
+<!-- the opening screen iOS shows while the app loads: blue like the splash, not white -->
+<link rel="apple-touch-startup-image" media="screen and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/startup/startup-640x1136.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/startup/startup-750x1334.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/startup/startup-1242x2208.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/startup/startup-1125x2436.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/startup/startup-828x1792.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/startup/startup-1242x2688.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/startup/startup-1170x2532.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/startup/startup-1284x2778.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/startup/startup-1179x2556.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/startup/startup-1290x2796.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/startup/startup-1206x2622.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/startup/startup-1320x2868.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/startup/startup-1260x2736.png">
 <link rel="icon" href="icons/icon-192.png">
 <meta name="description" content="مشتريات، مبيعات، وحسابات الزبناء والموردين">
 <meta property="og:type" content="website">
@@ -36,7 +52,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-14 08:58";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-14 09:33";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -3432,7 +3448,7 @@ async function buildInvoice(k,name){
 
 showTab();renderAll();init();
 // the logo stays about a second, then fades while the home numbers count up
-(()=>{const sp=$('#splash');if(!sp)return;setTimeout(()=>{sp.classList.add('out');if(ready&&$('#v-home').classList.contains('on'))animateHome();setTimeout(()=>sp.remove(),500);},Math.max(0,1000-performance.now()));})();
+(()=>{const sp=$('#splash');if(!sp)return;setTimeout(()=>{document.documentElement.style.background='var(--bg)';sp.classList.add('out');if(ready&&$('#v-home').classList.contains('on'))animateHome();setTimeout(()=>sp.remove(),500);},Math.max(0,1000-performance.now()));})();
 })();
 </script>
 </body>
