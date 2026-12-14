@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-14 09:44";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-14 14:24";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -227,6 +227,10 @@ details.ex .note{margin:0}
 .phacts .btn{padding:10px 6px;min-height:46px}
 /* entry sheets */
 dialog.sheet{width:min(560px,calc(100vw - 24px));padding:18px}
+.shx{position:absolute;top:10px;inset-inline-end:10px;z-index:2;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--accent-soft);color:var(--muted);padding:0}
+.shx svg{width:20px;height:20px}
+.shx:active{background:var(--line)}
+dialog.sheet h2{padding-inline-end:48px}
 dialog.sheet form.entry{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
 dialog.sheet form.entry h2,dialog.sheet .wide,dialog.sheet .sheet-acts{grid-column:1/-1}
 .sheet-acts{display:grid!important;grid-template-columns:1fr 2fr;gap:10px;margin-top:4px}
@@ -235,6 +239,7 @@ dialog.sheet form.entry h2,dialog.sheet .wide,dialog.sheet .sheet-acts{grid-colu
 .seg button{border:0;background:none;border-radius:11px;padding:9px;font-weight:700;color:var(--muted)}
 .seg button:disabled{opacity:.4}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:0 1px 4px rgba(20,40,110,.14)}
+.seg.need{box-shadow:0 0 0 2px var(--bad)}
 .btn.danger{color:var(--bad);border-color:var(--bad)}
 
 section.view{display:none;flex-direction:column;gap:14px}
@@ -338,6 +343,8 @@ dialog h2{margin:0;font-size:18px}
 /* products & stock (v63) */
 .acctseg{max-width:360px}
 .sug .sq{font-size:12.5px;color:var(--muted);font-weight:500}
+.sug .sq.neg{color:var(--bad);font-weight:700}
+.negnote{margin:0;padding:10px 14px;border-radius:14px;background:var(--bad-soft);color:var(--bad);font-weight:600;font-size:14px;line-height:1.6}
 .sug{max-height:300px;overflow-y:auto}
 .acctseg button{font-size:15px}
 .phint{margin:-6px 2px 0;font-size:13px;color:var(--muted)}
@@ -544,6 +551,14 @@ html.big.tight2 .wrap:has(#v-home.on){zoom:var(--hz,1.04)}
 html.big .bknote{font-size:12px}html.big .bknote .btn{font-size:12px}
 .cmdnote{grid-column:1/-1;margin:-6px 0 0;font-size:13.5px;color:var(--muted);font-weight:600}
 .cmdnote.warn{color:var(--warn)}
+.addparty h3{grid-column:1/-1;margin:0;font-size:17px}
+.addparty .actions{grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end}
+.ptools{display:flex;flex-direction:column;gap:8px}
+.ptools .sugwrap{max-width:none}
+.ptools input{width:100%;max-width:none}
+.ptbtns{display:flex;gap:8px}
+.ptbtns .btn{flex:1 1 0;margin:0}
+#cust-index .sortseg,#supp-index .sortseg{margin:0}
 #cust-index .bar,#supp-index .bar{flex-wrap:wrap}
 #cust-index .bar .actions,#supp-index .bar .actions{display:flex;flex-wrap:wrap;gap:8px;width:100%}
 #cust-index .bar .actions input,#supp-index .bar .actions input{flex:1 1 100%;width:100%;min-width:0}
@@ -686,13 +701,15 @@ setTimeout(show,700);(function f(){if(done)return;var ih=window.innerHeight;if(i
     <p class="phint wide" id="s-hint" hidden></p>
     <button type="button" class="lastp wide" id="s-last" hidden></button>
     <label class="f pq">الكمية<input class="amt" type="text" inputmode="decimal" id="s-qty" placeholder="1"></label>
-    <label class="f pq">سعر بيع الوحدة<input class="amt" type="text" inputmode="decimal" id="s-unit" placeholder="0.00"></label>
-    <label class="f wide">اسم الزبون (فارغ = بيع نقدًا)<input type="text" id="s-cust" list="cust-names" autocomplete="off" placeholder="اكتب أو اختر"></label>
+    <label class="f pq">سعر بيع الوحدة<input class="amt" type="text" inputmode="decimal" id="s-unit" placeholder="0"></label>
+    <div class="seg wide" id="s-mode" role="group" aria-label="طريقة البيع"><button type="button" data-m="cash">نقدًا</button><button type="button" data-m="debt">بالدين</button></div>
+    <label class="f wide" id="s-cust-w">اسم الزبون<input type="text" id="s-cust" list="cust-names" autocomplete="off" placeholder="اكتب أو اختر"></label>
     <button type="button" class="lastp wide" id="s-near" hidden></button>
     <label class="f wide"><span id="s-desc-l">البيان</span><input type="text" id="s-desc" placeholder="وصف البضاعة أو الخدمة"></label>
-    <label class="f"><span id="s-amt-l">قيمة البيع</span><input class="amt" type="text" inputmode="decimal" id="s-amt" placeholder="0.00"></label>
-    <label class="f" id="s-paid-w">المدفوع الآن (اختياري)<input class="amt" type="text" inputmode="decimal" id="s-paid" placeholder="0.00"></label>
+    <label class="f"><span id="s-amt-l">قيمة البيع</span><input class="amt" type="text" inputmode="decimal" id="s-amt" placeholder="0"></label>
+    <label class="f" id="s-paid-w">المدفوع الآن (اختياري)<input class="amt" type="text" inputmode="decimal" id="s-paid" placeholder="0"></label>
     <label class="f wide">التاريخ<input type="date" id="s-date"></label>
+    <p class="note wide" id="s-note" style="margin:0" hidden>البيع نقدًا يُقبض كاملًا ولا يُضاف لحساب أي زبون.</p>
     <p class="pprofit wide" id="s-profit" hidden></p>
     <div class="actions sheet-acts"><button class="btn ghost" type="button" data-close>إلغاء</button><button class="btn" type="submit">إضافة البيع</button></div>
   </form>
@@ -704,13 +721,13 @@ setTimeout(show,700);(function f(){if(done)return;var ih=window.innerHeight;if(i
     <label class="f wide">المنتج (اختياري)<input type="text" id="p-prod" autocomplete="off" placeholder="اكتب أو اختر"></label>
     <p class="phint wide" id="p-hint" hidden></p>
     <label class="f pq">الكمية<input class="amt" type="text" inputmode="decimal" id="p-qty" placeholder="1"></label>
-    <label class="f pq">تكلفة الوحدة<input class="amt" type="text" inputmode="decimal" id="p-unit" placeholder="0.00"></label>
+    <label class="f pq">تكلفة الوحدة<input class="amt" type="text" inputmode="decimal" id="p-unit" placeholder="0"></label>
     <div class="seg wide" id="p-mode" role="group" aria-label="طريقة الشراء"><button type="button" data-m="supp">من مورّد</button><button type="button" data-m="cash">نقدًا</button></div>
     <label class="f wide" id="p-supp-w">اسم المورّد<input type="text" id="p-supp" list="supp-names" autocomplete="off" placeholder="اكتب أو اختر"></label>
     <button type="button" class="lastp wide" id="p-near" hidden></button>
     <label class="f wide"><span id="p-desc-l">البيان</span><input type="text" id="p-desc" placeholder="وصف المشتريات"></label>
-    <label class="f"><span id="p-amt-l">قيمة الشراء</span><input class="amt" type="text" inputmode="decimal" id="p-amt" placeholder="0.00"></label>
-    <label class="f" id="p-paid-w">المدفوع الآن (اختياري)<input class="amt" type="text" inputmode="decimal" id="p-paid" placeholder="0.00"></label>
+    <label class="f"><span id="p-amt-l">قيمة الشراء</span><input class="amt" type="text" inputmode="decimal" id="p-amt" placeholder="0"></label>
+    <label class="f" id="p-paid-w">المدفوع الآن (اختياري)<input class="amt" type="text" inputmode="decimal" id="p-paid" placeholder="0"></label>
     <label class="f wide">التاريخ<input type="date" id="p-date"></label>
     <p class="note wide" id="p-note" style="margin:0">الشراء نقدًا يُدفع كاملًا ولا يُضاف لحساب أي مورّد.</p>
     <div class="actions sheet-acts"><button class="btn ghost" type="button" data-close>إلغاء</button><button class="btn" type="submit">إضافة الشراء</button></div>
@@ -747,11 +764,11 @@ setTimeout(show,700);(function f(){if(done)return;var ih=window.innerHeight;if(i
     <div class="seg wide" id="pr-type" role="group" aria-label="نوع المنتج"><button type="button" data-t="sale">منتج للبيع</button><button type="button" data-t="raw">مادة أولية</button></div>
     <p class="note wide" id="pr-rawnote" style="margin:0" hidden><strong>مادة أولية:</strong> لا تُباع ولا تظهر في البيع، تُشترى ثم تُستعمل في «إنتاج» منتجات للبيع.</p>
     <label class="f wide">اسم المنتج<input type="text" id="pr-name" autocomplete="off"></label>
-    <label class="f" id="pr-price-w">سعر البيع المعتاد (اختياري)<input class="amt" type="text" inputmode="decimal" id="pr-price" placeholder="0.00"></label>
+    <label class="f" id="pr-price-w">سعر البيع المعتاد (اختياري)<input class="amt" type="text" inputmode="decimal" id="pr-price" placeholder="0"></label>
     <label class="f">التنبيه عند بقاء (اختياري)<input class="amt" type="text" inputmode="decimal" id="pr-min" placeholder="0"></label>
     <p class="note wide" style="margin:0"><strong>الجرد الأول:</strong> الكمية الموجودة عندك الآن قبل أي شراء مسجَّل، وتكلفة الواحدة منها.</p>
     <label class="f">الكمية الموجودة<input class="amt" type="text" inputmode="decimal" id="pr-oq" placeholder="0"></label>
-    <label class="f">تكلفة الواحدة<input class="amt" type="text" inputmode="decimal" id="pr-oc" placeholder="0.00"></label>
+    <label class="f">تكلفة الواحدة<input class="amt" type="text" inputmode="decimal" id="pr-oc" placeholder="0"></label>
     <div class="actions sheet-acts"><button class="btn ghost small danger" type="button" id="pr-del" hidden>حذف</button><button class="btn ghost" type="button" data-close>إلغاء</button><button class="btn" type="submit" id="pr-ok">حفظ المنتج</button></div>
   </form>
 </dialog>
@@ -828,7 +845,7 @@ setTimeout(show,700);(function f(){if(done)return;var ih=window.innerHeight;if(i
     <h2>تسجيل دفعة</h2>
     <div class="seg wide" role="group" aria-label="نوع الدفعة"><button type="button" data-k="cust">من زبون</button><button type="button" data-k="supp">لمورّد</button></div>
     <label class="f wide"><span id="y-party-l">اسم الزبون</span><input type="text" id="y-party" autocomplete="off" placeholder="اكتب أو اختر"></label>
-    <label class="f">مبلغ الدفعة<input class="amt" type="text" inputmode="decimal" id="y-amt" placeholder="0.00"></label>
+    <label class="f">مبلغ الدفعة<input class="amt" type="text" inputmode="decimal" id="y-amt" placeholder="0"></label>
     <label class="f">التاريخ<input type="date" id="y-date"></label>
     <label class="f wide">البيان (اختياري)<input type="text" id="y-desc" placeholder="نقدًا، تحويل بنكي، شيك…"></label>
     <div class="actions sheet-acts"><button class="btn ghost" type="button" data-close>إلغاء</button><button class="btn" type="submit">إضافة الدفعة</button></div>
@@ -912,7 +929,7 @@ setTimeout(show,700);(function f(){if(done)return;var ih=window.innerHeight;if(i
     <label class="f" id="ed-party-w"><span id="ed-party-l"></span><input type="text" id="ed-party" autocomplete="off"></label>
     <label class="f" id="ed-desc-w"><span id="ed-desc-l">البيان</span><input type="text" id="ed-desc"></label>
     <label class="f" id="ed-amt-w"><span id="ed-amt-l"></span><input class="amt" type="text" inputmode="decimal" id="ed-amt"></label>
-    <label class="f" id="ed-paid-w">المدفوع الآن (اختياري)<input class="amt" type="text" inputmode="decimal" id="ed-paid" placeholder="0.00"></label>
+    <label class="f" id="ed-paid-w">المدفوع الآن (اختياري)<input class="amt" type="text" inputmode="decimal" id="ed-paid" placeholder="0"></label>
     <label class="f" id="ed-phone-w">الهاتف (اختياري)<input type="text" inputmode="tel" id="ed-phone" style="direction:ltr;text-align:right"></label>
     <div class="actions" style="justify-content:flex-end">
       <button class="btn ghost small danger" type="button" id="ed-del" style="margin-inline-end:auto">حذف</button>
@@ -959,7 +976,10 @@ const KS=['supp','cust'];
 /* ---------- money & dates ---------- */
 const cents=n=>Math.round((Number(n)||0)*100);
 const sumC=a=>a.reduce((t,x)=>t+cents(x.amount),0);
-const fmt=c=>(c/100).toLocaleString('en-US',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
+// money is shown in whole ouguiya (the ledger keeps the exact cents underneath)
+const fmt=c=>(Math.round(c/100)||0).toLocaleString('en-US');
+// exact (with fractions when there are any): for amounts written into an input, which are saved as they are
+const fmtx=c=>(c/100).toLocaleString('en-US',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
 const cur=()=>state.settings.cur||'';
 function parseAmount(v){
   const s=String(v).trim()
@@ -1500,22 +1520,22 @@ function renderPurchases(){
 function partyView(k){
   const K=KINDS[k];
   return '<div id="'+k+'-index" style="display:flex;flex-direction:column;gap:14px">'+
+    '<div class="vhead"><h2>الحسابات</h2><button class="btn" type="button" id="'+k+'-add" aria-expanded="false">+ '+(k==='cust'?'زبون':'مورّد')+'</button></div>'+
     '<div class="seg acctseg" role="group" aria-label="الحسابات"><button type="button" data-go="customers" aria-pressed="'+(k==='cust')+'">الزبناء</button><button type="button" data-go="suppliers" aria-pressed="'+(k==='supp')+'">الموردون</button></div>'+
-    '<div class="card"><details><summary>'+K.addTitle+'</summary>'+
-      '<form class="entry" id="'+k+'-form" novalidate>'+
-        '<label class="f">'+K.nameLabel+'<input type="text" id="'+k+'-name"></label>'+
-        '<label class="f">الهاتف (اختياري)<input type="text" inputmode="tel" id="'+k+'-phone" style="direction:ltr;text-align:right"></label>'+
-        '<button class="btn" type="submit">'+K.saveBtn+'</button>'+
-      '</form></details></div>'+
-    '<div class="card">'+
-      '<div class="bar"><h2>'+K.regTitle+'</h2><div class="actions">'+
-        '<input type="search" id="'+k+'-q" list="'+k+'-names" autocomplete="off" placeholder="'+K.searchPh+'" aria-label="'+K.regTitle+'">'+
-        '<button class="btn small" id="'+k+'-img" type="button">'+IMG_LABEL+'</button>'+
-        '<button class="btn ghost small" id="'+k+'-monthly" type="button">الدفعات الشهرية</button>'+
-      '</div></div>'+
-      '<div class="seg sortseg" role="group" aria-label="الترتيب"><button type="button" data-sort="bal">الأكثر باقيًا</button><button type="button" data-sort="name">حسب الاسم</button></div>'+
-      '<div class="scroll" id="'+k+'-list"></div>'+
-    '</div></div>'+
+    '<form class="entry card addparty" id="'+k+'-form" novalidate hidden>'+
+      '<h3>'+K.addTitle+'</h3>'+
+      '<label class="f">'+K.nameLabel+'<input type="text" id="'+k+'-name"></label>'+
+      '<label class="f">الهاتف (اختياري)<input type="text" inputmode="tel" id="'+k+'-phone" style="direction:ltr;text-align:right"></label>'+
+      '<div class="actions"><button class="btn ghost" type="button" id="'+k+'-addx">إلغاء</button><button class="btn" type="submit">'+K.saveBtn+'</button></div>'+
+    '</form>'+
+    '<div class="ptools">'+
+      '<input type="search" id="'+k+'-q" list="'+k+'-names" autocomplete="off" placeholder="'+K.searchPh+'" aria-label="'+K.regTitle+'">'+
+      '<div class="ptbtns"><button class="btn ghost small" id="'+k+'-img" type="button">'+IMG_LABEL+'</button>'+
+      '<button class="btn ghost small" id="'+k+'-monthly" type="button">الدفعات الشهرية</button></div>'+
+    '</div>'+
+    '<div class="seg sortseg" role="group" aria-label="الترتيب"><button type="button" data-sort="bal">الأكثر باقيًا</button><button type="button" data-sort="name">حسب الاسم</button></div>'+
+    '<div id="'+k+'-list"></div>'+
+  '</div>'+
   '<div id="'+k+'-detail" style="display:none;flex-direction:column;gap:12px">'+
     '<button class="link" id="'+k+'-back" type="button" style="align-self:flex-start">→ '+K.backAll+'</button>'+
     '<div class="card ph">'+
@@ -1550,8 +1570,8 @@ function renderParty(k){
   if(!rows.length){$('#'+k+'-list').innerHTML='<p class="empty">'+(q?K.noMatch:K.emptyReg)+'</p>';return;}
   $('#'+k+'-list').innerHTML='<div class="list">'+rows.map(x=>{
     const w=balanceWords(x.bal,k),cls=x.bal>0?'due':x.bal<0?'adv':'credit';
-    return '<button class="it withav" type="button" data-party="'+k+'" data-name="'+esc(x.name)+'">'+avatar(x.name)+'<span class="m"><span class="n">'+esc(x.name)+' '+w.pill+'</span>'+
-      '<span class="d">'+K.fig1.replace('إجمالي ','')+' '+amt(x.debit)+' · '+K.fig2.replace('إجمالي ','')+' '+amt(x.paid)+(x.other?' · مرتجعات وخصومات '+amt(x.other):'')+'</span></span>'+
+    return '<button class="it withav" type="button" data-party="'+k+'" data-name="'+esc(x.name)+'">'+avatar(x.name)+'<span class="m"><span class="n">'+esc(x.name)+(x.bal>0?'':' '+w.pill)+'</span>'+
+      '<span class="d">'+(k==='cust'?'دُفع ':'دفعنا ')+amt(x.paid)+' من '+amt(x.debit)+(x.other?' · مرتجع وخصم '+amt(x.other):'')+'</span></span>'+
       '<span class="a"><span class="'+cls+'">'+amt(Math.abs(x.bal))+'</span><small>'+w.label+'</small></span></button>';
   }).join('')+'</div>';
 }
@@ -1584,7 +1604,7 @@ $('#v-products').innerHTML=
     '<div class="seg psort" role="group" aria-label="ترتيب المنتجات"><button type="button" data-psort="sold">الأكثر بيعًا</button><button type="button" data-psort="stale">الراكدة</button><button type="button" data-psort="name">حسب الاسم</button></div>'+
     '<div id="prod-list"></div></div>'+
   '<div id="prod-detail" style="display:none;flex-direction:column;gap:12px"></div>';
-const lowPill=x=>x.low==='out'?' <span class="pill out">نفد</span>':x.low==='low'?' <span class="pill due">قارب على النفاد</span>':'';
+const lowPill=x=>x.qty<0?' <span class="pill out">أقل من صفر</span>':x.low==='out'?' <span class="pill out">نفد</span>':x.low==='low'?' <span class="pill due">قارب على النفاد</span>':'';
 function renderProducts(){
   const st=stockInfo(),x=curProd?st.map.get(curProd):null;
   if(curProd&&!x)curProd=null;
@@ -1633,6 +1653,7 @@ function renderProdDetail(x){
   $('#prod-detail').innerHTML='<button class="link" type="button" id="prod-back" style="align-self:flex-start">→ كل المنتجات</button>'+
     '<div class="hero"><div class="lbl">'+esc(x.name)+lowPill(x)+'</div><div class="val">'+amt(Math.round(x.qty*100))+' <small>موجود</small></div>'+
       '<div class="two"><div><div class="lbl">متوسط تكلفة الواحدة</div><div class="v">'+(x.known?amt(Math.round(x.avg)):'—')+'</div></div><div><div class="lbl">إجمالي التكلفة</div><div class="v">'+amt(x.value)+'</div></div></div></div>'+
+    (x.qty<0?'<p class="negnote">الموجود أقل من صفر: المبيع أكثر مما سُجّل شراؤه. سجّل الشراء الناقص، أو اضغط «تسوية» لتصحيح الجرد.</p>':'')+
     (x.raw?'':'<div class="pstats"><div><small>سعر البيع المعتاد</small><b>'+(x.price?amt(x.price):'—')+'</b></div><div><small>ربح مبيعاته</small><b class="'+(x.profit<0?'due':'credit')+'">'+amt(x.profit)+'</b></div></div>')+
     // a raw material is bought and used; a produced product shows «إنتاج» where a bought one shows «+ شراء»
     (x.raw?'<div class="pacts"><button class="btn" type="button" data-pnew="buy">+ شراء</button><button class="btn ghost" type="button" data-mknew="'+esc(x.name)+'">إنتاج</button>':
@@ -1762,7 +1783,7 @@ function suggest(sel,kind){
     const m=isP&&empty?prodNames(k==='sprod').slice(0,8):k?matchNames(k,inp.value).slice(0,isP?8:5):[];
     if(!m.length||(m.length===1&&m[0]===norm(inp.value))){box.hidden=true;return;}
     const st=isP?stockInfo().map:null;
-    box.innerHTML=m.map(n=>'<button type="button" data-n="'+esc(n)+'">'+esc(n)+(st&&st.get(n)?' <small class="sq">· الموجود <bdi dir="ltr">'+fq(st.get(n).qty)+'</bdi></small>':'')+'</button>').join('');
+    box.innerHTML=m.map(n=>'<button type="button" data-n="'+esc(n)+'">'+esc(n)+(st&&st.get(n)?' <small class="sq'+(st.get(n).qty<0?' neg':'')+'">· الموجود <bdi dir="ltr">'+fq(st.get(n).qty)+'</bdi>'+(st.get(n).qty<0?' (أقل من صفر)':'')+'</small>':'')+'</button>').join('');
     box.hidden=false;
   };
   let held=false,sx=0,sy=0,last=0;
@@ -1836,7 +1857,7 @@ function prodForm(pre,kindFn,skipFn,amtWord){
     if(fill&&x&&!U.value.trim()){const v=kind==='sale'?x.price:Math.round(x.last);if(v>0)U.value=String(v/100);}
     const q=Q.value.trim()?parseAmount(Q.value):1,u=parseAmount(U.value);
     const ft=has?fixedTotal(pre):null,tot=ft!=null?ft:Math.round(q*u*100)/100;
-    if(has)A.value=q>0&&u>0?fmt(cents(tot)):'';
+    if(has)A.value=q>0&&u>0?fmtx(cents(tot)):'';
     H.hidden=!has;H.classList.remove('warn');
     if(has&&!x)H.textContent='منتج جديد، يُضاف إلى المنتجات عند الحفظ.';
     else if(x){
@@ -1873,12 +1894,22 @@ function setPMode(m){
   $('#p-supp-w').hidden=m==='cash';if(m==='cash')$('#p-near').hidden=true;$('#p-paid-w').hidden=m==='cash';$('#p-note').hidden=m!=='cash';
 }
 document.querySelectorAll('#p-mode button').forEach(b=>b.addEventListener('click',()=>setPMode(b.dataset.m)));
+// sale: «نقدًا» or «بالدين» must be clear before saving (an empty customer name no longer means cash silently)
+let sMode='';
+function setSMode(m){
+  sMode=m;$('#s-mode').classList.remove('need');
+  document.querySelectorAll('#s-mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
+  const cash=m==='cash';$('#s-cust-w').hidden=cash;$('#s-paid-w').hidden=cash;$('#s-note').hidden=!cash;
+  if(cash){$('#s-cust').value='';$('#s-paid').value='';$('#s-near').hidden=true;}
+}
+document.querySelectorAll('#s-mode button').forEach(b=>b.addEventListener('click',()=>{setSMode(b.dataset.m);if(b.dataset.m==='debt'&&!norm($('#s-cust').value))$('#s-cust').focus();}));
+$('#s-cust').addEventListener('input',()=>{if(norm($('#s-cust').value)&&sMode!=='debt')setSMode('debt');});
 // a new sale or purchase, optionally for one product (from its page)
 function newDocFor(kind,prod){
   const pre=kind==='sale'?'s':'p';
   ['prod','qty','unit','desc','amt','paid'].forEach(x=>{$('#'+pre+'-'+x).value='';});fixTotal(pre,null);
   $(kind==='sale'?'#s-cust':'#p-supp').value='';
-  if(kind==='buy')setPMode('supp');
+  if(kind==='buy')setPMode('supp');else setSMode('');
   $('#'+pre+'-prod').value=prod||'';
   formSync[pre](true);$('#'+pre+'-near').hidden=true;
   openSheet(kind==='sale'?'#sh-sale':'#sh-purchase',prod?'#'+pre+'-qty':'#'+pre+'-prod',1);
@@ -1899,6 +1930,8 @@ onSubmit('#f-sale',async e=>{
     if(!(amount>0))return bad('#s-amt','اكتب قيمة البيع رقمًا أكبر من صفر.');
   }
   if(paidRaw&&!(paid>=0))return bad('#s-paid','المبلغ المدفوع غير صحيح.');
+  if(!customer&&sMode==='debt')return bad('#s-cust','اكتب اسم الزبون للبيع بالدين.');
+  if(!customer&&sMode!=='cash'){$('#s-mode').classList.add('need');return bad('#s-mode','اختر «نقدًا»، أو «بالدين» واكتب اسم الزبون.');}
   if(paid>0&&!customer)return bad('#s-cust','البيع بدون زبون يُعتبر نقدًا مدفوعًا كاملًا. اكتب اسم الزبون إن كان سيدفع جزءًا فقط.');
   if(!overOk(f,'#s-paid',paid,amount))return;
   if(prod&&!stockOk(f,'#s-qty',prod,qty,null))return;
@@ -2306,6 +2339,8 @@ function pickParty(k){
   if(!c){bad('#'+k+'-q',q?K.pickFull:K.pickFirst);return null;}
   return c;
 }
+// «+ زبون / + مورّد» opens the small add form above the list
+function addForm(k,open){const f=$('#'+k+'-form');f.hidden=!open;$('#'+k+'-add').setAttribute('aria-expanded',String(open));if(open)$('#'+k+'-name').focus();}
 KS.forEach(k=>{
   const K=KINDS[k];
   onSubmit('#'+k+'-form',async e=>{
@@ -2313,10 +2348,12 @@ KS.forEach(k=>{
     const name=norm($('#'+k+'-name').value),phone=norm($('#'+k+'-phone').value);
     if(!name)return bad('#'+k+'-name',K.needName);
     if(partyList(k).some(c=>c.name===name))return bad('#'+k+'-name',K.dup);
-    try{await addDoc(K.people,{name:name,phone:phone});$('#'+k+'-name').value='';$('#'+k+'-phone').value='';toast(K.added+name);}
+    try{await addDoc(K.people,{name:name,phone:phone});$('#'+k+'-name').value='';$('#'+k+'-phone').value='';addForm(k,false);toast(K.added+name);}
     catch(err){saveFailed(err);}
   });
   $('#'+k+'-addpay').addEventListener('click',()=>openPay(k,current[k]));
+  $('#'+k+'-add').addEventListener('click',()=>addForm(k,$('#'+k+'-form').hidden));
+  $('#'+k+'-addx').addEventListener('click',()=>addForm(k,false));
   $('#'+k+'-q').addEventListener('input',()=>renderParty(k));
   document.querySelectorAll('#'+k+'-index [data-sort]').forEach(b=>b.addEventListener('click',()=>{try{localStorage.setItem('daftar-sort-'+k,b.dataset.sort);}catch(e){}renderParty(k);}));
   $('#'+k+'-img').addEventListener('click',()=>{const c=pickParty(k);if(!c)return;buildStatement(k,c.name).catch(()=>toast('تعذّر إنشاء الصورة.',true));$('#'+k+'-q').value='';renderParty(k);});
@@ -2348,6 +2385,8 @@ function openSheet(id,focus,fresh){
   refreshDates();openDialog(d);
   if(focus)setTimeout(()=>{const f=$(focus);if(f&&!f.value)f.focus();},80);
 }
+// a ✕ at the top of every window, so it can be closed without reaching for «إلغاء» under the keyboard
+document.querySelectorAll('dialog.sheet').forEach(d=>d.insertAdjacentHTML('afterbegin','<button type="button" class="shx" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'));
 document.querySelectorAll('dialog.sheet [data-close]').forEach(b=>b.addEventListener('click',()=>closeDialog(b.closest('dialog'))));
 let payK='cust';
 function setPayKind(k){
@@ -2810,7 +2849,7 @@ function runCommand(text){
     $('#s-date').value=r.date;$('#s-cust').value=r.party;$('#s-desc').value=r.desc;$('#s-amt').value=String(r.amount);$('#s-paid').value=r.paid?String(r.paid):'';
     $('#s-prod').value=r.product||'';$('#s-qty').value=r.product?String(r.qty):'';$('#s-unit').value=r.product?String(r.unit):'';
     fixTotal('s',r.product&&Math.round(r.qty*r.unit*100)/100!==r.amount?r.amount:null);
-    delete $('#f-sale').dataset.stock;formSync.s(false);
+    setSMode(r.party?'debt':'cash');delete $('#f-sale').dataset.stock;formSync.s(false);
     nearSync('s');
     openSheet('#sh-sale');{const g=markGuess('#s-cust',r.party,text);cmdNote('#sh-sale',g?'تأكد من اسم الزبون «'+r.party+'» ثم اضغط «إضافة البيع».':'راجع البيانات ثم اضغط «إضافة البيع».',g);}
   }else{
