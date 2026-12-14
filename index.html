@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-14 08:08";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-14 08:36";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -1008,32 +1008,62 @@ function loadData(v){
   const st=v.settings||{};state.settings={biz:String(st.biz||''),cur:String(st.cur||'أوقية'),reminded:st.reminded&&typeof st.reminded==='object'?st.reminded:{}};
   COLS.forEach(c=>state[c].forEach(x=>{const n=parseInt(String(x.id||'').slice(1),10);if(n>seq)seq=n;}));
 }
-/* the backup notice counts only real records. The number is new sales, purchases and payments (a
-   payment made with its sale counts with the sale); a product or person added, or an edit or a
-   delete, still asks for a backup. Settings, a WhatsApp reminder mark or a restore do not. */
-function unsaved(isNew){
-  try{
-    localStorage.setItem('daftar-dirty','1');
-    if(isNew)localStorage.setItem('daftar-new',String((parseInt(localStorage.getItem('daftar-new'),10)||0)+1));
-  }catch(e){}
+/* the backup notice: what is on the phone and not in the last outside copy.
+   Every record added since that copy is remembered by its id (daftar-added): 1 = a sale, purchase,
+   payment… that the notice counts, 0 = a person or product added by hand, 2 = a person or product the
+   app added by itself with an operation. A record added and then deleted before any copy is simply
+   forgotten: the copy never had it, so nothing is missing. Editing one of these new records changes
+   nothing either. Editing or deleting a record the copy already holds is a change (daftar-dirty).
+   A person or product added by itself (2) never asks for a copy alone. Settings, a WhatsApp reminder
+   mark or a restore do not count. */
+const COUNTED=['sales','purchases','payments','spays','makes','expenses','adjusts','returns','discounts'];
+function getAdded(){
+  let a=null;try{a=JSON.parse(localStorage.getItem('daftar-added')||'null');}catch(e){}
+  if(a&&typeof a==='object')return a;
+  // first open after this update: rebuild the list from the old plain count, as the most recent
+  // operations still here, created since the day of the last outside copy
+  a={};let n=0,dirty=false,since='';
+  try{n=parseInt(localStorage.getItem('daftar-new'),10)||0;dirty=localStorage.getItem('daftar-dirty')==='1';since=lastOutside();}catch(e){}
+  if(n>0){
+    const t0=since?new Date(since+'T00:00:00').getTime():0;
+    const recs=[];COUNTED.forEach(c=>(state[c]||[]).forEach(x=>{if(!x.atSale&&(x.createdAt||0)>=t0)recs.push(x);}));
+    recs.sort((x,y)=>(y.createdAt||0)-(x.createdAt||0)).slice(0,n).forEach(x=>{a[x.id]=1;});
+    // the old flag was set by those same operations: it no longer means more than they do
+    try{localStorage.setItem('daftar-dirty','0');}catch(e){}
+  }else if(!dirty){try{localStorage.setItem('daftar-dirty','0');}catch(e){}}
+  setAdded(a);return a;
 }
-async function addDoc(col,data){
+function setAdded(a){try{localStorage.setItem('daftar-added',JSON.stringify(a));}catch(e){}}
+function backupState(){
+  const a=getAdded(),ids=Object.keys(a);
+  let dirty=false;try{dirty=localStorage.getItem('daftar-dirty')==='1';}catch(e){}
+  const nw=ids.filter(id=>a[id]===1).length;
+  return{nw:nw,any:dirty||ids.some(id=>a[id]!==2)};
+}
+function clearUnsaved(){try{localStorage.setItem('daftar-dirty','0');localStorage.setItem('daftar-new','0');}catch(e){}setAdded({});}
+function noteAdd(id,col,data,auto){const a=getAdded();a[id]=auto?2:COUNTED.indexOf(col)>=0&&!data.atSale?1:0;setAdded(a);}
+function noteChange(id,gone){
+  const a=getAdded();
+  if(id in a){if(gone){delete a[id];setAdded(a);}return;}
+  try{localStorage.setItem('daftar-dirty','1');}catch(e){}
+}
+async function addDoc(col,data,auto){
   if(!data.createdAt)data.createdAt=Date.now();
   if(db){await db.collection(col).add(data);}
-  else{state[col]=state[col].concat([Object.assign({id:'m'+(++seq)},data)]);unsaved(['sales','purchases','payments','spays','makes','expenses','adjusts','returns','discounts'].indexOf(col)>=0&&!data.atSale);persist();renderAll();}
+  else{const id='m'+(++seq);state[col]=state[col].concat([Object.assign({id:id},data)]);noteAdd(id,col,data,auto);persist();renderAll();}
 }
 async function delDoc(col,id){
   if(db){await db.doc(col+'/'+id).delete();}
-  else{state[col]=state[col].filter(x=>x.id!==id);unsaved(false);persist();renderAll();}
+  else{state[col]=state[col].filter(x=>x.id!==id);noteChange(id,true);persist();renderAll();}
 }
 async function updDoc(col,id,patch){
   if(db){await db.doc(col+'/'+id).update(patch);}
-  else{state[col]=state[col].map(x=>x.id===id?Object.assign({},x,patch):x);unsaved(false);persist();renderAll();}
+  else{state[col]=state[col].map(x=>x.id===id?Object.assign({},x,patch):x);noteChange(id,false);persist();renderAll();}
 }
 async function ensureParty(k,name){
   const col=KINDS[k].people;
   if(state[col].some(c=>c.name===name))return;
-  await addDoc(col,{name:name,phone:''});
+  await addDoc(col,{name:name,phone:''},true);
 }
 
 async function init(){
@@ -1770,7 +1800,7 @@ function readQU(pre){
 const isRaw=name=>{const p=state.products.find(x=>x.name===name);return !!(p&&p.raw);};
 async function ensureProduct(name,price){
   if(state.products.some(p=>p.name===name))return;
-  await addDoc('products',{name:name,price:price||0,min:0,openQty:0,openCost:0});
+  await addDoc('products',{name:name,price:price||0,min:0,openQty:0,openCost:0},true);
 }
 // selling more than is on the shelf is allowed (stock may not be fully recorded) but asked once
 function stockOk(form,sel,prod,qty,skipId){
@@ -2238,7 +2268,7 @@ onSubmit('#f-make',async e=>{
   try{
     for(const o of outs){
       const p=state.products.find(q=>q.name===o.product);
-      if(!p)await addDoc('products',{name:o.product,price:o.price||0,min:0,openQty:0,openCost:0,raw:false});
+      if(!p)await addDoc('products',{name:o.product,price:o.price||0,min:0,openQty:0,openCost:0,raw:false},true);
       else if(!p.price&&o.price>0)await updDoc('products',p.id,{price:o.price});
     }
     const data={date:date,material:v.material,mqty:v.mq,outs:outs};
@@ -2917,10 +2947,11 @@ function renderSnaps(){
 function bannerCheck(){
   if(!LOCAL)return;
   let show=false;
-  try{show=localStorage.getItem('daftar-dirty')==='1'&&localStorage.getItem('daftar-exported')!==today()&&!sessionStorage.getItem('bk-later');}catch(e){}
+  const bs=backupState();
+  try{show=bs.any&&localStorage.getItem('daftar-exported')!==today()&&!sessionStorage.getItem('bk-later');}catch(e){}
   // a full phone asks for a backup even after «لاحقًا»
   if(lowSpace)show=true;
-  let nw=0;try{nw=parseInt(localStorage.getItem('daftar-new'),10)||0;}catch(e){}
+  const nw=bs.nw;
   $('#bk-text').textContent=lowSpace?'المساحة شبه ممتلئة: احفظ نسخة احتياطية':nw?arN(nw,['عملية جديدة','عمليتان جديدتان','عمليات جديدة','عملية جديدة'])+' بلا نسخة خارجية':'تعديلات بلا نسخة خارجية';
   $('#bk-later').hidden=lowSpace;
   // the iPhone icon guide already starts with a backup: one message at a time
@@ -2935,7 +2966,7 @@ async function exportBackup(forIcon){
   if(forIcon===true)o.iconVer=ICON_VER;
   // a share closed without sending is not a backup: nothing is marked
   if(await saveFile('نسخة احتياطية - دفتر التجارة.json',new Blob([JSON.stringify(o)]))===false)return false;
-  try{localStorage.setItem('daftar-exported',today());localStorage.setItem(OUTK,today());localStorage.setItem('daftar-dirty','0');localStorage.setItem('daftar-new','0');}catch(e){}
+  try{localStorage.setItem('daftar-exported',today());localStorage.setItem(OUTK,today());}catch(e){}clearUnsaved();
   if(lowSpace){lowSpace=false;setSync('محفوظ على هذا الجهاز');}
   bannerCheck();
 }
@@ -2997,7 +3028,7 @@ const onMark=()=>{
 $('#mark').addEventListener('click',onMark);
 $('#mark').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onMark();}});
 $('#bk-later').addEventListener('click',()=>{try{sessionStorage.setItem('bk-later','1');}catch(e){}bannerCheck();});
-function restored(msg){current.cust=null;current.supp=null;persist();try{localStorage.setItem('daftar-dirty','0');localStorage.setItem('daftar-new','0');}catch(e){}bannerCheck();renderAll();closeDialog(dlg);iconBannerCheck();toast(msg);}
+function restored(msg){current.cust=null;current.supp=null;persist();clearUnsaved();bannerCheck();renderAll();closeDialog(dlg);iconBannerCheck();toast(msg);}
 /* restoring: straight away into an empty app (nothing to lose, e.g. right after re-adding it),
    otherwise through a clear confirmation window with two big buttons and no time limit */
 let pendingRestore=null;
