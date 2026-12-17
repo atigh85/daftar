@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-17 09:20";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-17 14:21";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -560,8 +560,15 @@ html.big .bknote{font-size:12px}html.big .bknote .btn{font-size:12px}
 .ptools{display:flex;flex-direction:column;gap:8px}
 .ptools .sugwrap{max-width:none}
 .ptools input{width:100%;max-width:none}
-.ptbtns{display:flex;gap:8px}
-.ptbtns .btn{flex:1 1 0;margin:0}
+.vhbtns{position:relative;display:flex;gap:8px;align-items:center}
+.vhbtns .btn{margin:0}
+.pmenu{position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:40;min-width:220px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(20,40,110,.18);padding:4px}
+.pmenu button{border:0;background:none;color:var(--ink);font:inherit;font-weight:600;font-size:15px;text-align:start;padding:12px 14px;border-radius:10px;min-height:44px}
+.pmenu button+button{border-top:1px solid var(--line);border-radius:0 0 10px 10px}
+.pmenu button:active{background:var(--accent-soft)}
+.it .nw{white-space:nowrap}
+.pbar{display:block;height:4px;border-radius:4px;background:var(--line);margin:5px 0 3px;overflow:hidden;max-width:180px}
+.pbar i{display:block;height:100%;border-radius:4px;background:var(--good)}
 #cust-index .sortseg,#supp-index .sortseg{margin:0}
 #cust-index .bar,#supp-index .bar{flex-wrap:wrap}
 #cust-index .bar .actions,#supp-index .bar .actions{display:flex;flex-wrap:wrap;gap:8px;width:100%}
@@ -701,14 +708,14 @@ setTimeout(show,700);(function f(){if(done)return;var ih=window.innerHeight;if(i
 <dialog id="sh-sale" class="sheet">
   <form class="entry" id="f-sale" novalidate>
     <h2>بيع جديد</h2>
+    <div class="seg wide" id="s-mode" role="group" aria-label="طريقة البيع"><button type="button" data-m="cash">نقدًا</button><button type="button" data-m="debt">بالدين</button></div>
+    <label class="f wide" id="s-cust-w">اسم الزبون<input type="text" id="s-cust" list="cust-names" autocomplete="off" placeholder="اكتب أو اختر"></label>
+    <button type="button" class="lastp wide" id="s-near" hidden></button>
     <label class="f wide">المنتج (اختياري)<input type="text" id="s-prod" autocomplete="off" placeholder="اكتب أو اختر"></label>
     <p class="phint wide" id="s-hint" hidden></p>
     <button type="button" class="lastp wide" id="s-last" hidden></button>
     <label class="f pq">الكمية<input class="amt" type="text" inputmode="decimal" id="s-qty" placeholder="1"></label>
     <label class="f pq">سعر بيع الوحدة<input class="amt" type="text" inputmode="decimal" id="s-unit" placeholder="0"></label>
-    <div class="seg wide" id="s-mode" role="group" aria-label="طريقة البيع"><button type="button" data-m="cash">نقدًا</button><button type="button" data-m="debt">بالدين</button></div>
-    <label class="f wide" id="s-cust-w">اسم الزبون<input type="text" id="s-cust" list="cust-names" autocomplete="off" placeholder="اكتب أو اختر"></label>
-    <button type="button" class="lastp wide" id="s-near" hidden></button>
     <label class="f wide"><span id="s-desc-l">البيان</span><input type="text" id="s-desc" placeholder="وصف البضاعة أو الخدمة"></label>
     <label class="f"><span id="s-amt-l">قيمة البيع</span><input class="amt" type="text" inputmode="decimal" id="s-amt" placeholder="0"></label>
     <label class="f" id="s-paid-w">المدفوع الآن (اختياري)<input class="amt" type="text" inputmode="decimal" id="s-paid" placeholder="0"></label>
@@ -750,7 +757,6 @@ setTimeout(show,700);(function f(){if(done)return;var ih=window.innerHeight;if(i
   <div class="entry" style="display:block">
     <h2 id="pl-title">الربح</h2>
     <div id="pl-body"></div>
-    <div class="actions sheet-acts"><button class="btn" type="button" data-close>إغلاق</button></div>
   </div>
 </dialog>
 
@@ -1548,7 +1554,10 @@ function renderPurchases(){
 function partyView(k){
   const K=KINDS[k];
   return '<div id="'+k+'-index" style="display:flex;flex-direction:column;gap:14px">'+
-    '<div class="vhead"><h2>الحسابات</h2><button class="btn" type="button" id="'+k+'-add" aria-expanded="false">+ '+(k==='cust'?'زبون':'مورّد')+'</button></div>'+
+    '<div class="vhead"><h2>الحسابات</h2><div class="vhbtns"><button class="btn ghost" type="button" id="'+k+'-more" aria-expanded="false" aria-haspopup="true">الكشوف <span aria-hidden="true">▾</span></button>'+
+      '<button class="btn" type="button" id="'+k+'-add" aria-expanded="false">+ '+(k==='cust'?'زبون':'مورّد')+'</button>'+
+      '<div class="pmenu" id="'+k+'-menu" role="menu" hidden><button type="button" id="'+k+'-img" role="menuitem">'+IMG_LABEL+'</button>'+
+      '<button type="button" id="'+k+'-monthly" role="menuitem">الدفعات الشهرية</button></div></div></div>'+
     '<div class="seg acctseg" role="group" aria-label="الحسابات"><button type="button" data-go="customers" aria-pressed="'+(k==='cust')+'">الزبناء</button><button type="button" data-go="suppliers" aria-pressed="'+(k==='supp')+'">الموردون</button></div>'+
     '<form class="entry card addparty" id="'+k+'-form" novalidate hidden>'+
       '<h3>'+K.addTitle+'</h3>'+
@@ -1558,8 +1567,6 @@ function partyView(k){
     '</form>'+
     '<div class="ptools">'+
       '<input type="search" id="'+k+'-q" list="'+k+'-names" autocomplete="off" placeholder="'+K.searchPh+'" aria-label="'+K.regTitle+'">'+
-      '<div class="ptbtns"><button class="btn ghost small" id="'+k+'-img" type="button">'+IMG_LABEL+'</button>'+
-      '<button class="btn ghost small" id="'+k+'-monthly" type="button">الدفعات الشهرية</button></div>'+
     '</div>'+
     '<div class="seg sortseg" role="group" aria-label="الترتيب"><button type="button" data-sort="bal">الأكثر باقيًا</button><button type="button" data-sort="name">حسب الاسم</button></div>'+
     '<div id="'+k+'-list"></div>'+
@@ -1599,7 +1606,8 @@ function renderParty(k){
   $('#'+k+'-list').innerHTML='<div class="list">'+rows.map(x=>{
     const w=balanceWords(x.bal,k),cls=x.bal>0?'due':x.bal<0?'adv':'credit';
     return '<button class="it withav" type="button" data-party="'+k+'" data-name="'+esc(x.name)+'">'+avatar(x.name)+'<span class="m"><span class="n">'+esc(x.name)+(x.bal>0?'':' '+w.pill)+'</span>'+
-      '<span class="d">'+(k==='cust'?'دُفع ':'دفعنا ')+amt(x.paid)+' من '+amt(x.debit)+(x.other?' · مرتجع وخصم '+amt(x.other):'')+'</span></span>'+
+      (x.debit>0?'<span class="pbar"><i style="width:'+Math.min(100,Math.round((x.paid+(x.other||0))/x.debit*100))+'%"></i></span>':'')+
+      '<span class="d"><span class="nw">'+(k==='cust'?'دُفع ':'دفعنا ')+amt(x.paid)+' من '+amt(x.debit)+'</span>'+(x.other?' <span class="nw">· مرتجع وخصم '+amt(x.other)+'</span>':'')+'</span></span>'+
       '<span class="a"><span class="'+cls+'">'+amt(Math.abs(x.bal))+'</span><small>'+w.label+'</small></span></button>';
   }).join('')+'</div>';
 }
@@ -1658,12 +1666,12 @@ function renderProducts(){
   const item=p=>'<button class="it" type="button" data-prod="'+esc(p.name)+'"><span class="m"><span class="n">'+esc(p.name)+(p.raw?' <span class="rawpill">مادة أولية</span>':'')+lowPill(p)+'</span>'+
       // with a sort note, the line keeps only what is on the shelf (one line on a phone)
       '<span class="d">'+note(p)+'الموجود '+amt(Math.round(p.qty*100))+(note(p)?'':(p.known?' · التكلفة '+amt(Math.round(p.avg))+' للواحدة':' · بلا تكلفة بعد'))+'</span></span>'+
-      '<span class="a">'+amt(p.value)+'<small>إجمالي التكلفة</small></span></button>';
+      '<span class="a">'+amt(p.value)+'</span></button>';
   // raw materials first, apart: they are bought and used in «إنتاج», never sold
   const raw=rows.filter(p=>p.raw),sell=rows.filter(p=>!p.raw);
   if(ps==='sold')sell.sort((a,b)=>(sold[b.name]||0)-(sold[a.name]||0)||a.name.localeCompare(b.name,'ar'));
   else if(ps==='stale')sell.sort((a,b)=>(lastS[a.name]||'')<(lastS[b.name]||'')?-1:(lastS[a.name]||'')>(lastS[b.name]||'')?1:b.value-a.value);
-  $('#prod-list').innerHTML='<div class="vtotal"><span>'+arN(st.list.length,['منتج واحد','منتجان','منتجات','منتجًا'])+'</span><span>قيمة المخزون: <b>'+amt(val)+'</b> '+esc(cur())+'</span></div>'+
+  $('#prod-list').innerHTML='<div class="vtotal"><span>'+arN(st.list.length,['منتج واحد','منتجان','منتجات','منتجًا'])+'</span><span>قيمة المخزون بالتكلفة: <b>'+amt(val)+'</b> '+esc(cur())+'</span></div>'+
     (raw.length?'<div class="rawh"><span>مواد أولية</span><span>قيمتها: <b>'+amt(raw.reduce((t,p)=>t+p.value,0))+'</b></span></div><div class="list">'+raw.map(item).join('')+'</div>'+
       (sell.length?'<div class="rawh"><span>منتجات للبيع</span></div>':''):'')+
     (sell.length?'<div class="list">'+sell.map(item).join('')+'</div>':'');
@@ -2386,6 +2394,12 @@ KS.forEach(k=>{
   document.querySelectorAll('#'+k+'-index [data-sort]').forEach(b=>b.addEventListener('click',()=>{try{localStorage.setItem('daftar-sort-'+k,b.dataset.sort);}catch(e){}renderParty(k);}));
   $('#'+k+'-img').addEventListener('click',()=>{const c=pickParty(k);if(!c)return;buildStatement(k,c.name).catch(()=>toast('تعذّر إنشاء الصورة.',true));$('#'+k+'-q').value='';renderParty(k);});
   $('#'+k+'-monthly').addEventListener('click',()=>showMonthly(k));
+  const mb=$('#'+k+'-more'),mn=$('#'+k+'-menu');
+  const menu=o=>{mn.hidden=!o;mb.setAttribute('aria-expanded',String(o));};
+  mb.addEventListener('click',e=>{e.stopPropagation();menu(mn.hidden);});
+  mn.addEventListener('click',()=>menu(false));
+  // a tap outside only closes the menu: it does not also open the row under it
+  document.addEventListener('click',e=>{if(mn.hidden||e.target.closest('#'+k+'-menu')||e.target.closest('#'+k+'-more'))return;menu(false);e.stopPropagation();e.preventDefault();},true);
   $('#'+k+'-back').addEventListener('click',()=>{current[k]=null;renderParty(k);window.scrollTo(0,0);});
   if(k==='cust'){$('#cust-ret').addEventListener('click',()=>openReturn(null));$('#cust-disc').addEventListener('click',()=>openDiscount(null));}
   if(k==='cust')$('#cust-remind').addEventListener('click',()=>{if(current.cust)openRemind(current.cust).catch(()=>toast('تعذّر تجهيز التذكير.',true));});
