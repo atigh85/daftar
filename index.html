@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-17 09:06";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-17 09:20";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -1484,12 +1484,12 @@ function openPL(){
     '<button class="btn ghost" type="button" id="pl-months" style="width:100%;margin-top:8px">تقارير كل الشهور</button>';
   openDialog($('#sh-pl'));
 }
-/* every month since the first record, newest first: any past month's report, whenever it is wanted */
+/* the months since the first record, newest first, at most the last 13: any of their reports, whenever it is wanted */
 function openMonths(){
   const cur=today().slice(0,7);let first=cur;
   COLS.forEach(c=>state[c].forEach(r=>{const m=String(r.date||'').slice(0,7);if(/^\d{4}-\d{2}$/.test(m)&&m<first)first=m;}));
   const ms=[];let y=+cur.slice(0,4),mo=+cur.slice(5);
-  while(true){const m=y+'-'+String(mo).padStart(2,'0');ms.push(m);if(m<=first||ms.length>120)break;mo--;if(!mo){mo=12;y--;}}
+  while(true){const m=y+'-'+String(mo).padStart(2,'0');ms.push(m);if(m<=first||ms.length>=13)break;/* the last 13 months: this month and the 12 before it */mo--;if(!mo){mo=12;y--;}}
   $('#months-list').innerHTML=ms.map(m=>{const P=periodPL(r=>String(r.date||'').slice(0,7)===m);
     return '<button class="it" type="button" data-mon="'+m+'"><span class="m"><span class="n">'+MONTHS[+m.slice(5)-1]+' '+m.slice(0,4)+(m===cur?' <small class="mnow">حتى اليوم</small>':'')+'</span>'+
       '<span class="d">المبيعات '+amt(P.ns)+' · الربح <span class="'+(P.net<0?'loss':'')+'">'+amt(P.net)+'</span></span></span><span class="a mgo">صورة ‹</span></button>';}).join('');
