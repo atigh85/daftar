@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-14 14:24";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-17 09:06";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -549,6 +549,10 @@ html.tight .quick button{min-height:46px}
 html.big.tight2 .wrap:has(#v-home.on){zoom:var(--hz,1.04)}
 .bknote span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.big .bknote{font-size:12px}html.big .bknote .btn{font-size:12px}
+.mlist .it .n{font-weight:700}.mnow{font-weight:600;color:var(--accent);font-size:12.5px}.mgo{color:var(--accent);font-weight:700;font-size:14px}.mlist .loss{color:var(--bad)}
+.repnote{display:flex;gap:8px;align-items:stretch}.repnote .lowalert{margin-top:0}
+.lowalert.rep{background:var(--accent-soft);color:var(--accent)}
+.repx{flex:none;width:42px;border:0;border-radius:14px;background:var(--accent-soft);color:var(--muted);font:inherit;font-size:15px}
 .cmdnote{grid-column:1/-1;margin:-6px 0 0;font-size:13.5px;color:var(--muted);font-weight:600}
 .cmdnote.warn{color:var(--warn)}
 .addparty h3{grid-column:1/-1;margin:0;font-size:17px}
@@ -734,6 +738,14 @@ setTimeout(show,700);(function f(){if(done)return;var ih=window.innerHeight;if(i
   </form>
 </dialog>
 
+<dialog id="sh-months" class="sheet">
+  <div class="entry" style="display:block">
+    <h2>التقارير الشهرية</h2>
+    <p class="note" style="margin:0 0 10px">اضغط على أي شهر لترى تقريره صورة وترسله.</p>
+    <div id="months-list" class="mlist"></div>
+    <div class="actions sheet-acts"><button class="btn" type="button" data-close>إغلاق</button></div>
+  </div>
+</dialog>
 <dialog id="sh-pl" class="sheet">
   <div class="entry" style="display:block">
     <h2 id="pl-title">الربح</h2>
@@ -1411,7 +1423,10 @@ function renderSummary(){
     tile('products','قيمة المخزون',val,st.list.length?arN(st.list.length,['منتج واحد','منتجان','منتجات','منتجًا']):'لا منتجات بعد')+
     tile('customers','لك عند الزبناء',due,nc?arN(nc,['زبون واحد','زبونان','زبناء','زبونًا'])+(nc===1?' عليه باقٍ':nc===2?' عليهما باقٍ':' عليهم باقٍ'):'لا أحد عليه باقٍ',due?'credit':'')+
     tile('suppliers','عليك للموردين',owe,ns?arN(ns,['مورّد واحد','مورّدان','موردين','مورّدًا']):'لا شيء عليك',owe?'warn-t':'')+'</div>';
-  $('#lowslot').innerHTML=(need.length?'<button class="lowalert" type="button" data-go="products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span style="flex:1">تحتاج شراء: '+need.slice(0,3).map(x=>esc(x.name)+' (<bdi dir="ltr">'+fq(x.qty)+'</bdi>)').join('، ')+(need.length>3?' و'+(need.length-3)+' غيرها':'')+'</span><span aria-hidden="true">‹</span></button>':'');
+  // the low-stock line is no longer on the home screen (the products page still marks them).
+  // In the first week of a month: last month's report is ready, until it is opened or ✕
+  const rpm=repMonth();
+  $('#lowslot').innerHTML=rpm?'<div class="repnote"><button class="lowalert rep" type="button" id="rep-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span style="flex:1">تقرير '+MONTHS[+rpm.slice(5)-1]+' جاهز</span><span>اعرضه ‹</span></button><button class="repx" type="button" id="rep-x" aria-label="إخفاء">✕</button></div>':'';
   const bn=$('#biz-name');bn.textContent=state.settings.biz||'';bn.hidden=!state.settings.biz;
   renderRecent();
   if(animNext&&ready&&$('#v-home').classList.contains('on')){animNext=false;animateHome();}
@@ -1465,10 +1480,23 @@ function openPL(){
     '<div class="tot"><span>= الربح</span><b class="'+(d.net<0?'loss':'')+'">'+amt(d.net)+'</b></div></div>'+
     '<p class="note" style="margin:12px 0 0">تكلفة البضاعة المباعة بمتوسط تكلفة كل منتج. البضاعة التي لم تُبع لا تُطرح من الربح، فهي في «قيمة المخزون».</p>'+
     (d.noCost?'<p class="phint warn" style="margin:10px 0 0">'+arN(d.noCost,['عملية بيع واحدة','عمليتا بيع','عمليات بيع','عملية بيع'])+' لمنتجات بلا تكلفة مسجّلة (لا شراء ولا جرد)، فالربح أعلى من الحقيقي.</p>':'')+
-    '<button class="btn" type="button" id="pl-report" style="width:100%;margin-top:14px">تقرير '+(d.month?MONTHS[+d.month.slice(5)-1]:MONTHS[+today().slice(5,7)-1])+' (صورة لواتساب)</button>';
+    '<button class="btn" type="button" id="pl-report" style="width:100%;margin-top:14px">تقرير '+(d.month?MONTHS[+d.month.slice(5)-1]:MONTHS[+today().slice(5,7)-1])+' (صورة لواتساب)</button>'+
+    '<button class="btn ghost" type="button" id="pl-months" style="width:100%;margin-top:8px">تقارير كل الشهور</button>';
   openDialog($('#sh-pl'));
 }
-$('#pl-body').addEventListener('click',e=>{if(!e.target.closest('#pl-report'))return;const m=plData&&plData.month?plData.month:today().slice(0,7);closeDialog($('#sh-pl'));buildReport(m).catch(()=>toast('تعذّر إنشاء التقرير.',true));});
+/* every month since the first record, newest first: any past month's report, whenever it is wanted */
+function openMonths(){
+  const cur=today().slice(0,7);let first=cur;
+  COLS.forEach(c=>state[c].forEach(r=>{const m=String(r.date||'').slice(0,7);if(/^\d{4}-\d{2}$/.test(m)&&m<first)first=m;}));
+  const ms=[];let y=+cur.slice(0,4),mo=+cur.slice(5);
+  while(true){const m=y+'-'+String(mo).padStart(2,'0');ms.push(m);if(m<=first||ms.length>120)break;mo--;if(!mo){mo=12;y--;}}
+  $('#months-list').innerHTML=ms.map(m=>{const P=periodPL(r=>String(r.date||'').slice(0,7)===m);
+    return '<button class="it" type="button" data-mon="'+m+'"><span class="m"><span class="n">'+MONTHS[+m.slice(5)-1]+' '+m.slice(0,4)+(m===cur?' <small class="mnow">حتى اليوم</small>':'')+'</span>'+
+      '<span class="d">المبيعات '+amt(P.ns)+' · الربح <span class="'+(P.net<0?'loss':'')+'">'+amt(P.net)+'</span></span></span><span class="a mgo">صورة ‹</span></button>';}).join('');
+  openDialog($('#sh-months'));
+}
+$('#months-list').addEventListener('click',e=>{const b=e.target.closest('[data-mon]');if(!b)return;closeDialog($('#sh-months'));buildReport(b.dataset.mon).catch(()=>toast('تعذّر إنشاء التقرير.',true));});
+$('#pl-body').addEventListener('click',e=>{if(e.target.closest('#pl-months')){closeDialog($('#sh-pl'));openMonths();return;}if(!e.target.closest('#pl-report'))return;const m=plData&&plData.month?plData.month:today().slice(0,7);closeDialog($('#sh-pl'));buildReport(m).catch(()=>toast('تعذّر إنشاء التقرير.',true));});
 $('#summary').addEventListener('click',e=>{if(e.target.closest('#open-pl')){openPL();return;}const b=e.target.closest('[data-per]');if(!b)return;period=b.dataset.per;animNext=true;renderSummary();});
 /* day headings for the lists: اليوم / أمس / 9 ديسمبر (the year only when it is not this year) */
 function dayLabel(d){
@@ -3244,7 +3272,8 @@ const INK='#14213d',MUTED='#5b6782',LINE='#e3e9f5',ACC='#1f4fc9',GOOD='#047857',
 const MINT='#2fe0ae',ACC_SOFT='#e4ecfc',GOOD_SOFT='#d9f3e9',ON_ACC='#d6e2ff',PANEL='#f4f7fd',ZEBRA='#f8faff';
 // the blue band used at the top of both images and behind the remaining balance
 const band=(x,x0,y0,w,h)=>{const g=x.createLinearGradient(x0,y0,x0+w,y0+h);g.addColorStop(0,'#3470ff');g.addColorStop(.55,'#2457d6');g.addColorStop(1,'#1a3fae');x.fillStyle=g;x.fillRect(x0,y0,w,h);};
-const font=(wt,s)=>wt+' '+s+'px "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif';
+// the text of statements, invoices and reports a fifth larger than it was, to read easily on a phone; the big titles stay
+const font=(wt,s)=>wt+' '+(s<=32?Math.round(s*1.2):s)+'px "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif';
 const mv=v=>String.fromCharCode(0x202A)+fmt(v)+String.fromCharCode(0x202C)+' '+cur();
 async function sheet(W,H){
   try{await Promise.all([400,600,700].map(k=>document.fonts.load(font(k,22),'كشف حساب 123')));}catch(e){}
@@ -3269,15 +3298,40 @@ function oldDebtPaid(inP){
   });
   return t;
 }
+/* the books as they stood at the end of a past day: records dated after it are left out for one calculation */
+function asOf(endD,fn){
+  const keep={},saved=plCache;
+  ['purchases','sales','payments','spays','makes','expenses','adjusts','returns','discounts'].forEach(c=>{keep[c]=state[c];state[c]=state[c].filter(r=>!r.date||r.date<=endD);});
+  plCache={};
+  try{return fn();}finally{Object.assign(state,keep);plCache=saved;}
+}
+/* the month whose report the home screen offers: last month, during the first 7 days, if it has records and was not opened or dismissed */
+function repMonth(){
+  const t=today();if(+t.slice(8)>7)return '';
+  let y=+t.slice(0,4),m=+t.slice(5,7)-1;if(!m){m=12;y--;}
+  const pm=y+'-'+String(m).padStart(2,'0');
+  try{if(localStorage.getItem('daftar-rep-seen')===pm)return '';}catch(e){}
+  return COLS.some(c=>c!=='customers'&&c!=='suppliers'&&c!=='products'&&state[c].some(r=>String(r.date||'').slice(0,7)===pm))?pm:'';
+}
+$('#lowslot').addEventListener('click',e=>{
+  const o=e.target.closest('#rep-open'),x=e.target.closest('#rep-x');if(!o&&!x)return;
+  const pm=repMonth();try{localStorage.setItem('daftar-rep-seen',pm);}catch(er){}
+  renderSummary();
+  if(o&&pm)buildReport(pm).catch(()=>toast('تعذّر إنشاء التقرير.',true));
+});
 async function buildReport(mon){
   const inP=r=>String(r.date||'').slice(0,7)===mon,P=periodPL(inP),st=stockInfo();
+  const past=mon!==today().slice(0,7);
   const mName=MONTHS[+mon.slice(5)-1]+' '+mon.slice(0,4),old=oldDebtPaid(inP);
   const q={},a={};
   state.sales.filter(inP).forEach(r=>{if(!r.product)return;q[r.product]=(q[r.product]||0)+Number(r.qty||0);a[r.product]=(a[r.product]||0)+cents(r.amount);});
   state.returns.filter(inP).forEach(r=>{if(!r.product)return;q[r.product]=(q[r.product]||0)-Number(r.qty||0);a[r.product]=(a[r.product]||0)-cents(r.amount);});
   const top=Object.keys(q).filter(n=>q[n]>0).sort((x,y)=>q[y]-q[x]||a[y]-a[x]).slice(0,5);
-  const due=partyList('cust').reduce(pos,0),owe=partyList('supp').reduce(pos,0),val=st.list.reduce((t,x)=>t+x.value,0);
-  const need=st.list.filter(x=>x.low).map(x=>x.name);
+  const endD=past?mon+'-'+String(new Date(+mon.slice(0,4),+mon.slice(5),0).getDate()).padStart(2,'0'):today();
+  // a past month shows how things stood at its last day; «تحتاج شراء» is about today, so only in the current month
+  const now=()=>({due:partyList('cust').reduce(pos,0),owe:partyList('supp').reduce(pos,0),val:stockInfo().list.reduce((t,x)=>t+x.value,0)});
+  const {due,owe,val}=past?asOf(endD,now):now();
+  const need=past?[]:st.list.filter(x=>x.low).map(x=>x.name);
   const ek=Object.keys(P.expK);
   const pl=[['المبيعات',P.s]].concat(P.ret?[['− المرتجعات',P.ret]]:[],[['− تكلفة البضاعة المباعة',P.cogs],['− المصاريف'+(ek.length?' ('+ek.join('، ')+')':''),P.exp]],
     P.adj?[[P.adj>0?'− خسائر الجرد':'+ زيادة في الجرد',Math.abs(P.adj)]]:[],P.disc?[['− الخصومات',P.disc]]:[]);
@@ -3288,7 +3342,6 @@ async function buildReport(mon){
   band(x,0,0,W,250);x.fillStyle=MINT;x.fillRect(0,250,W,8);
   if(biz){ar('تقرير '+mName,R,132,font(700,70),WHITE);ar(fit(biz,font(500,30),TW-360),R,190,font(500,30),ON_ACC);}
   else ar('تقرير '+mName,R,156,font(700,74),WHITE);
-  const endD=mon===today().slice(0,7)?today():mon+'-'+String(new Date(+mon.slice(0,4),+mon.slice(5),0).getDate()).padStart(2,'0');
   ar('حتى تاريخ',M,118,font(400,22),ON_ACC,'left');ar(arDate(endD),M,160,font(600,30),WHITE,'left');
   // three boxes
   let y=300;const bw=(TW-40)/3;
@@ -3307,7 +3360,7 @@ async function buildReport(mon){
   y=tableHead(g,cols,y,ACC,ACC_SOFT,M,TW,R);
   if(!top.length){ar('لا مبيعات لمنتجات في هذا الشهر',cols[0].r-22,y+38,font(400,23),MUTED);line(M,y+58,R,y+58,LINE,1);y+=58;}
   top.forEach(n=>{ar(fit(n,font(600,24),cols[0].w-40),cols[0].r-22,y+38,font(600,24));ar(nb(Math.round(q[n]*100)),cols[1].l+22,y+38,font(600,24),INK,'left');ar(nb(a[n]),cols[2].l+22,y+38,font(600,24),INK,'left');line(M,y+58,R,y+58,LINE,1);y+=58;});
-  y+=40;sec('الحال اليوم');row('قيمة المخزون',val);row('لك عند الزبناء',due,false,GOOD);row('عليك للموردين',owe,false,'#b45309');
+  y+=40;sec(past?'الحال في '+arDate(endD):'الحال اليوم');row('قيمة المخزون',val);row('لك عند الزبناء',due,false,GOOD);row('عليك للموردين',owe,false,'#b45309');
   if(need.length){y+=40;sec('تحتاج شراء');x.fillStyle='#fdebd3';x.fillRect(M,y,TW,needLines.length*46+30);
     needLines.forEach((t,i)=>ar(t,R-24,y+46+i*46,font(600,24),'#b45309'));y+=needLines.length*46+30;}
   return previewAndSave([g.cv],'تقرير '+mName);
@@ -3332,7 +3385,7 @@ function sheetRemain(g,c,w,y,M,TW,R,K){
   band(x,M,y,TW,170);
   x.fillStyle=MINT;x.fillRect(R-10,y,10,170);
   if(c.bal===0){ar('الحساب مسدَّد بالكامل',R-44,y+104,font(700,46),WHITE);}
-  else{ar(c.bal>0&&K?K.remLabel:w.label,R-44,y+72,font(600,32),ON_ACC);ar(mv(Math.abs(c.bal)),R-44,y+136,font(700,58),WHITE);}
+  else{ar(c.bal>0&&K?K.remLabel:w.label,R-44,y+60,font(600,32),ON_ACC);ar(mv(Math.abs(c.bal)),R-44,y+142,font(700,58),WHITE);}
 }
 /* long accounts are split into pages: at most PER rows per image, so every image stays
    well inside the largest picture an iPhone can draw (about 216 rows at this size) */
