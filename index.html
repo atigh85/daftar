@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-19 21:27";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-19 21:40";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -1695,8 +1695,8 @@ const MK_IC='<svg class="mkic" viewBox="0 0 24 24" fill="none" stroke="currentCo
 $('#v-products').innerHTML=
   '<div id="prod-index" style="display:flex;flex-direction:column;gap:14px">'+
     '<div class="vhead"><h2>المنتجات</h2><div class="vacts"><button class="btn ghost" type="button" id="add-prod">+ منتج</button><button class="btn" type="button" id="add-make">'+MK_IC+'إنتاج</button></div></div>'+
-    '<input type="search" id="prod-q" placeholder="بحث باسم المنتج" aria-label="بحث في المنتجات">'+
-    '<div class="seg psort" role="group" aria-label="ترتيب المنتجات"><button type="button" data-psort="sold">الأكثر بيعًا</button><button type="button" data-psort="stale">الراكدة</button><button type="button" data-psort="name">حسب الاسم</button></div>'+
+    '<div class="ptools prow"><input type="search" id="prod-q" placeholder="بحث باسم المنتج" aria-label="بحث في المنتجات">'+
+      '<button type="button" class="sortbtn" id="prod-sort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg><span></span></button></div>'+
     '<div id="prod-list"></div></div>'+
   '<div id="prod-detail" style="display:none;flex-direction:column;gap:12px"></div>';
 const lowPill=x=>x.qty<0?' <span class="pill out">أقل من صفر</span>':x.low==='out'?' <span class="pill out">نفد</span>':x.low==='low'?' <span class="pill due">قارب على النفاد</span>':'';
@@ -1711,8 +1711,8 @@ function renderProducts(){
   const val=st.list.reduce((t,p)=>t+p.value,0);
   /* order of the products for sale: most sold in the last 30 days, the slowest (longest since a
      sale, never sold first), or by name; each line then says how much sold or since when */
-  let ps='sold';try{ps=localStorage.getItem('daftar-psort')||'sold';}catch(e){}
-  document.querySelectorAll('[data-psort]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.psort===ps)));
+  const ps=prodSort;
+  {const sb=$('#prod-sort'),t=ps==='stale'?'الراكدة':'الأكثر بيعًا';sb.querySelector('span').textContent=t;sb.setAttribute('aria-label','الترتيب: '+t+'. اضغط للتبديل');}
   const d30=new Date();d30.setDate(d30.getDate()-29);const from=d30.toISOString().slice(0,10),T=today();
   const sold={},lastS={};
   state.sales.forEach(r=>{if(!r.product)return;if(r.date>=from&&r.date<=T)sold[r.product]=(sold[r.product]||0)+Number(r.qty||0);if(!lastS[r.product]||r.date>lastS[r.product])lastS[r.product]=r.date;});
@@ -1777,9 +1777,11 @@ function renderAll(){plCache={};renderSummary();renderSales();renderPurchases();
 const TABS=['home','sales','purchases','products','customers','suppliers'];
 // «الحسابات» in the bar holds both account lists, with الزبناء / الموردون buttons at its top
 const navTab=t=>t==='customers'||t==='suppliers'?'accounts':t;
+let prodSort='sold';
 function showTab(){
   {const tt=$('#toast');if(tt.classList.contains('err'))tt.classList.remove('show','err');}
   let t=(location.hash||'').replace('#','');if(TABS.indexOf(t)<0)t='home';
+  if(t!=='products'&&prodSort!=='sold'){prodSort='sold';if(typeof renderProducts==='function')renderProducts();}
   TABS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===t);});
   $('header.top').hidden=t!=='home';
   if(t==='home')requestAnimationFrame(()=>{fitRecent();if(animNext&&ready){animNext=false;animateHome();}});
@@ -2135,7 +2137,7 @@ function openProdSheet(name,raw){
 }
 $('#add-prod').addEventListener('click',()=>openProdSheet(null));
 $('#prod-q').addEventListener('input',renderProducts);
-document.querySelectorAll('[data-psort]').forEach(b=>b.addEventListener('click',()=>{try{localStorage.setItem('daftar-psort',b.dataset.psort);}catch(e){}renderProducts();}));
+$('#prod-sort').addEventListener('click',()=>{prodSort=prodSort==='stale'?'sold':'stale';renderProducts();});
 $('#pr-del').addEventListener('click',async()=>{
   const b=$('#pr-del');
   if(!b.dataset.armed){b.dataset.armed='1';b.textContent='تأكيد الحذف';b.classList.add('armed');return;}
