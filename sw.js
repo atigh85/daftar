@@ -1,8 +1,11 @@
 // BUILD must equal version.txt and window.DAFTAR_BUILD in index.html
-const BUILD = '2026-12-20 12:54';
-const CACHE = 'daftar-v93';
+const BUILD = '2026-12-20 14:33';
+const CACHE = 'daftar-v94';
 const EXTRA = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png',
   'icons/icon-maskable-512.png', 'icons/logo.svg'];
+// the fonts keep their own copy across versions, so an update while offline still shows the app's fonts
+const FONTS = 'daftar-fonts';
+const isFont = u => u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
 const HTML = {'Content-Type': 'text/html; charset=utf-8'};
 
 // install: fetch the page fresh (never from the browser's cache) and only accept it if it is this version.
@@ -17,6 +20,15 @@ self.addEventListener('install', e => {
     await c.put('./', new Response(t, {headers: HTML}));
     // small files: a failure here must not block the update
     await Promise.all(EXTRA.map(u => fetch(u, {cache: 'reload'}).then(x => x.ok && c.put(u, x)).catch(() => {})));
+    // keep the fonts the older version had already saved
+    try {
+      const fc = await caches.open(FONTS);
+      for (const k of await caches.keys()) {
+        if (k === FONTS || k === CACHE) continue;
+        const oc = await caches.open(k);
+        for (const r of await oc.keys()) { const u = new URL(r.url); if (isFont(u)) { const m = await oc.match(r); if (m) await fc.put(r.url, m); } }
+      }
+    } catch (e2) {}
     await self.skipWaiting();
   })());
 });
@@ -24,7 +36,7 @@ self.addEventListener('install', e => {
 // activate: drop the old copies and take over; the open screen reloads itself (once) when it sees the new copy
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    const old = (await caches.keys()).filter(k => k !== CACHE);
+    const old = (await caches.keys()).filter(k => k !== CACHE && k !== FONTS);
     await Promise.all(old.map(k => caches.delete(k)));
     await self.clients.claim();
   })());
@@ -44,11 +56,13 @@ self.addEventListener('fetch', e => {
   const page = req.mode === 'navigate' || (own && /\/(index\.html)?$/.test(url.pathname));
   // the app opens instantly from the copy this version saved; a new version arrives as a new sw.js
   e.respondWith((async () => {
-    const hit = page ? (await fromCache(new Request(self.registration.scope + 'index.html'))) : await fromCache(req);
+    const font = !own && isFont(url);
+    const hit = page ? (await fromCache(new Request(self.registration.scope + 'index.html')))
+      : font ? ((await caches.open(FONTS).then(c => c.match(req.url))) || (await fromCache(req))) : await fromCache(req);
     if (hit) return hit;
     try {
       const r = await fetch(req);
-      if (r && (r.ok || r.type === 'opaque') && !page) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(key(req), copy))); }
+      if (r && (r.ok || r.type === 'opaque') && !page) { const copy = r.clone(); e.waitUntil(caches.open(font ? FONTS : CACHE).then(c => c.put(font ? req.url : key(req), copy))); }
       return r;
     } catch (err) {
       return page ? offline() : new Response('', {status: 504});

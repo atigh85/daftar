@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-20 12:54";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-20 14:33";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -50,8 +50,9 @@ window.addEventListener('error',function(e){
   --accent:#2457d6; --accent-ink:#ffffff; --accent-soft:#e4ecfc;
   --good:#047857; --warn:#b45309; --bad:#c42b43;
   --good-soft:#d9f3e9; --warn-soft:#fdecd3; --bad-soft:#fbe2e6;
-  --hero:linear-gradient(135deg,#3470ff 0%,#2457d6 55%,#1a3fae 100%);
-  --hero-soft:rgba(255,255,255,.16); --hero-muted:#d6e2ff;
+  --hero:linear-gradient(135deg,#2659de 0%,#2253cf 55%,#1a3fae 100%);
+  --hero-soft:rgba(255,255,255,.08); --hero-muted:#f2f6ff;
+  --warn-ink:#92400e; --wa:#0d7a3f;
   --shadow:0 1px 2px rgba(20,40,110,.06),0 4px 14px rgba(20,40,110,.05);
   --font-display:'Reem Kufi','IBM Plex Sans Arabic',Tahoma,sans-serif;
   --font-body:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;
@@ -64,8 +65,9 @@ window.addEventListener('error',function(e){
     --accent:#6f9cff; --accent-ink:#0a1838; --accent-soft:#1b2a4b;
     --good:#34d399; --warn:#f5b14c; --bad:#ff8a98;
     --good-soft:#0f3328; --warn-soft:#3a2a12; --bad-soft:#3d1c26;
-    --hero:linear-gradient(135deg,#2f63ec 0%,#1f47c0 60%,#14307f 100%);
-    --hero-soft:rgba(255,255,255,.12); --hero-muted:#c8d6ff;
+    --hero:linear-gradient(135deg,#2858dc 0%,#1f47c0 60%,#14307f 100%);
+    --hero-soft:rgba(255,255,255,.10); --hero-muted:#f2f6ff;
+    --warn-ink:#f5b14c; --wa:#2fbf71;
     --shadow:0 0 0 1px var(--line);
     color-scheme:dark;
   }
@@ -75,8 +77,9 @@ window.addEventListener('error',function(e){
   --accent:#6f9cff; --accent-ink:#0a1838; --accent-soft:#1b2a4b;
   --good:#34d399; --warn:#f5b14c; --bad:#ff8a98;
   --good-soft:#0f3328; --warn-soft:#3a2a12; --bad-soft:#3d1c26;
-  --hero:linear-gradient(135deg,#2f63ec 0%,#1f47c0 60%,#14307f 100%);
-  --hero-soft:rgba(255,255,255,.12); --hero-muted:#c8d6ff;
+  --hero:linear-gradient(135deg,#2858dc 0%,#1f47c0 60%,#14307f 100%);
+  --hero-soft:rgba(255,255,255,.10); --hero-muted:#f2f6ff;
+    --warn-ink:#f5b14c; --wa:#2fbf71;
   --shadow:0 0 0 1px var(--line);
   color-scheme:dark;
 }
@@ -97,7 +100,7 @@ header.top{flex-wrap:nowrap}
 .gear svg{width:22px;height:22px}
 span.num{font-family:var(--font-num);font-weight:600}
 .chip{font-size:13px;padding:4px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
-.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.warn{background:var(--warn-soft);color:var(--warn-ink)}
 button{font:inherit;cursor:pointer;touch-action:manipulation}
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 .btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:10px 18px;border-radius:12px;font-weight:600;transition:transform .12s ease,box-shadow .12s ease}
@@ -105,6 +108,7 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 .btn:active{transform:scale(.97)}
 .btn.ghost{background:transparent;color:var(--accent)}
 .btn.small{padding:6px 14px;font-size:14px;border-radius:10px}
+#bk-block .btn.small{min-height:44px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .link{border:0;background:none;color:var(--accent);padding:0;font-weight:600;text-align:start}
 .del{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:2px 10px;font-size:13px;white-space:nowrap}
@@ -130,7 +134,8 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 .hero{background:var(--hero);color:#fff;border-radius:24px;padding:14px 18px 16px;box-shadow:0 12px 28px rgba(26,63,174,.28)}
 /* الكل / this month, inside the blue card */
 .per{display:inline-flex;background:var(--hero-soft);border-radius:12px;padding:3px;margin-bottom:8px}
-.per button{border:0;background:none;color:#fff;font-size:13px;font-weight:600;padding:5px 14px;border-radius:9px;opacity:.85;min-height:32px}
+.per button{position:relative;border:0;background:none;color:#fff;font-size:13px;font-weight:600;padding:5px 14px;border-radius:9px;min-height:32px}
+.per button::after{content:'';position:absolute;inset:-8px 0}
 .per button[aria-pressed="true"]{background:#fff;color:#2457d6;opacity:1}
 .hero .lbl{font-size:13px;color:var(--hero-muted)}
 .hero .val{font-size:36px;font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -149,7 +154,7 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 .qt b{font:600 21px var(--font-num);overflow-wrap:anywhere}
 .qt span{font-size:12px;color:var(--muted)}
 .qt .tb{height:5px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}.qt .tb i{display:block;height:100%;background:var(--good);border-radius:5px}
-.lowalert{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;background:var(--warn-soft);color:var(--warn);border:0;border-radius:16px;padding:11px 14px;font:inherit;font-size:14px;font-weight:600;text-align:start;cursor:pointer}
+.lowalert{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;background:var(--warn-soft);color:var(--warn-ink);border:0;border-radius:16px;padding:11px 14px;font:inherit;font-size:14px;font-weight:600;text-align:start;cursor:pointer}
 .lowalert svg{width:20px;height:20px;flex:none}
 .hero .two .lbl{font-size:12px}
 .hero .two .v{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -306,7 +311,7 @@ details.mo table{min-width:0}
 #pv-body canvas{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff}
 .empty{color:var(--muted);text-align:center;padding:22px 10px}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
-.pill.due{background:var(--warn-soft);color:var(--warn)}
+.pill.due{background:var(--warn-soft);color:var(--warn-ink)}
 .pill.ok{background:var(--good-soft);color:var(--good)}
 .pill.adv{background:var(--accent-soft);color:var(--accent)}
 .cust-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
@@ -338,7 +343,7 @@ dialog h2{margin:0;font-size:18px}
 .month .mrow span{font-size:12px;color:var(--muted)}
 .month .mrow b{font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .phacts.four{grid-template-columns:1fr 1fr}
-.btn.wa{text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center;color:#128c4a;border-color:#128c4a}
+.btn.wa{text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center;color:var(--wa);border-color:var(--wa)}
 .sortseg{margin-bottom:10px;max-width:320px}
 /* products & stock (v63) */
 .acctseg{max-width:360px}
@@ -450,7 +455,7 @@ section#v-home{gap:10px}
 /* one notice at a time under the tiles: backup, then a full phone, then goods to buy */
 #notice:empty{display:none}
 .lowalert{margin-top:0;padding:9px 12px;font-size:13px;border-radius:14px}
-.bknote{display:flex;align-items:center;gap:8px;background:var(--warn-soft);color:var(--warn);border-radius:14px;padding:4px;padding-inline:12px 4px;font-size:13px;font-weight:600;min-height:38px}
+.bknote{display:flex;align-items:center;gap:8px;background:var(--warn-soft);color:var(--warn-ink);border-radius:14px;padding:4px;padding-inline:12px 4px;font-size:13px;font-weight:600;min-height:38px}
 .bknote svg{width:20px;height:20px;flex:none}
 .bknote span{flex:1;min-width:0}
 .bknote .btn{padding:3px 12px;font-size:13px;line-height:1.5;border-radius:10px;background:var(--warn);border-color:var(--warn);box-shadow:none;color:#fff}
@@ -458,7 +463,8 @@ section#v-home{gap:10px}
 /* last operations: shown only when the screen has room left, as many rows as fit */
 .recent{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:6px 12px 2px}
 .recent .rh{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);font-weight:700;padding:2px}
-.recent .rh button{border:0;background:none;color:var(--accent);font-weight:600;font-size:12.5px;padding:2px}
+.recent .rh button{position:relative;border:0;background:none;color:var(--accent);font-weight:600;font-size:12.5px;padding:2px}
+.recent .rh button::after{content:'';position:absolute;inset:-10px -8px}
 .recent .rr{display:flex;align-items:center;gap:10px;width:100%;padding:5px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:start}
 .recent .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none}
 .recent .ic svg{width:16px;height:16px}
@@ -519,7 +525,7 @@ section#v-home{gap:10px}
 .psort{grid-template-columns:1fr 1fr 1fr;margin-top:-4px}
 .sold-g{color:var(--good);font-weight:600}.sold-w{color:var(--warn);font-weight:600}
 /* WhatsApp reminder with the account statement */
-.rmwho{display:flex;justify-content:space-between;align-items:center;background:var(--warn-soft);color:var(--warn);border-radius:14px;padding:10px 14px;font-weight:600}
+.rmwho{display:flex;justify-content:space-between;align-items:center;background:var(--warn-soft);color:var(--warn-ink);border-radius:14px;padding:10px 14px;font-weight:600}
 .rmwho b{font:600 20px var(--font-num)}
 .rmwho b small{font-size:13px;font-weight:500}
 .rml{font-size:12.5px;color:var(--muted);font-weight:700;margin:12px 2px 6px;display:block}
@@ -580,7 +586,7 @@ form.entry:has(.ferr),dialog.sheet form.entry:has(.ferr){align-items:start}
 .ph .sub .del{position:relative}
 .lowalert.start{background:var(--accent-soft);color:var(--accent);width:100%;border:0;font:inherit;text-align:start}
 details.help{border-top:1px solid var(--line);padding-top:12px}
-details.help summary{font-weight:700;font-size:15px;cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--accent)}
+details.help summary{font-weight:700;font-size:15px;cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent)}
 details.help dl{margin:6px 0 0;display:grid;gap:4px 0}
 details.help dt{font-weight:700;font-size:14px;margin-top:6px}
 details.help dd{margin:0;font-size:14px;color:var(--muted);line-height:1.6}
@@ -593,6 +599,11 @@ details.help dd{margin:0;font-size:14px;color:var(--muted);line-height:1.6}
 .ptools input{width:100%;max-width:none}
 .vhbtns{position:relative;display:flex;gap:8px;align-items:center}
 .vhbtns .btn{margin:0}
+.srx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+::placeholder{color:var(--muted);opacity:1}
+/* narrow screens (320, or big text): the buttons drop under the title instead of leaving the screen */
+.vhead{flex-wrap:wrap;row-gap:8px}.vacts .btn{white-space:nowrap}
+.phbal{flex-wrap:wrap}
 @media (max-width:380px){.vhbtns .btn{padding-inline:12px}}
 .pmenu{position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:40;min-width:220px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(20,40,110,.18);padding:4px}
 .pmenu button{border:0;background:none;color:var(--ink);font:inherit;font-weight:600;font-size:15px;text-align:start;padding:12px 14px;border-radius:10px;min-height:44px}
@@ -1463,7 +1474,7 @@ function renderSummary(){
   $('#summary').innerHTML='<div class="hero">'+seg+'<div class="lbl">المبيعات</div><div class="val">'+money(s)+'</div>'+
     // the same card in الكل and in the month: same words, same bar, same height; the pressed button says which
     '<div class="mrow"><div class="meter" role="img" aria-label="قُبض '+ps+'%"><i style="width:'+ps+'%"></i></div><div class="barlbl">قُبض <bdi dir="ltr">'+ps+'%</bdi></div></div>'+
-    '<div class="two"><button type="button" id="open-pl" aria-label="تفصيل الربح"><div class="lbl">الربح</div><div class="v">'+money(net)+'</div></button><i aria-hidden="true"></i>'+
+    '<div class="two"><button type="button" id="open-pl"><div class="lbl">الربح</div><div class="v">'+money(net)+'</div><span class="srx">، اضغط للتفصيل</span></button><i aria-hidden="true"></i>'+
     '<div><div class="lbl">المقبوض</div><div class="v">'+money(got)+'</div></div></div></div>';
   // «نظرة سريعة»: purchases (follows الكل / month), stock, and both sides of the accounts (as of now)
   const val=st.list.reduce((t,x)=>t+x.value,0),need=st.list.filter(x=>x.low);
