@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-20 14:33";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-20 18:53";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -1056,14 +1056,17 @@ const fmt=c=>(Math.round(c/100)||0).toLocaleString('en-US');
 // exact (with fractions when there are any): for amounts written into an input, which are saved as they are
 const fmtx=c=>(c/100).toLocaleString('en-US',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
 const cur=()=>state.settings.cur||'';
-function parseAmount(v){
-  const s=String(v).trim()
+function parseAmount(v,qty){
+  let s=String(v).trim()
     .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
     .replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
     .replace(/٫/g,'.').replace(/[,٬\s]/g,'');
+  // money is in whole ouguiya, so «10.000» or «1.250.000» is written with a dot for the thousands
+  if(!qty&&/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
   if(!/^\d+(\.\d+)?$/.test(s))return NaN;
   return Math.round(parseFloat(s)*100)/100;
 }
+const parseQty=v=>parseAmount(v,true);
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 const norm=s=>String(s||'').trim().replace(/\s+/g,' ');
 const byNewest=(a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.createdAt||0)-(a.createdAt||0);
@@ -1103,7 +1106,7 @@ function persist(){
     if(lowSpace)setSync('المساحة شبه ممتلئة: نزّل نسخة احتياطية',true);
     else setSync('محفوظ على هذا الجهاز');
   }else{
-    setSync('تعذّر الحفظ على هذا الجهاز',true);
+    setSync('تعذّر الحفظ على هذا الجهاز: المساحة ممتلئة',true);
     toast('لم يُحفظ آخر تعديل: مساحة الهاتف ممتلئة. نزّل نسخة احتياطية الآن من الإعدادات.',true);
   }
   bannerCheck();
@@ -1165,6 +1168,11 @@ async function updDoc(col,id,patch){
   if(db){await db.doc(col+'/'+id).update(patch);}
   else{state[col]=state[col].map(x=>x.id===id?Object.assign({},x,patch):x);noteChange(id,false);persist();renderAll();}
 }
+/* the same name written another way («احمد» for «أحمد», «فاطمه» for «فاطمة», «عبدالله» for «عبد الله»):
+   records go to the spelling already in the book, so one person never gets two accounts */
+const sameKey=x=>nrm(norm(x)).replace(/ /g,'');
+function sameAs(list,name,skip){if(!name)return null;const q=sameKey(name);return list.find(x=>x.name!==skip&&sameKey(x.name)===q)||null;}
+function knownName(list,name){if(!name||list.some(x=>x.name===name))return name;const m=sameAs(list,name);return m?m.name:name;}
 async function ensureParty(k,name){
   const col=KINDS[k].people;
   if(state[col].some(c=>c.name===name))return;
@@ -1183,8 +1191,8 @@ async function init(){
   db=d;downloads=dl;ready=true;
   if(!db){setSync('بدون حفظ: البيانات تُمسح عند إغلاق الصفحة',true);return;}
   const loaded={};
-  const timer=setTimeout(()=>setSync('تعذّر الوصول إلى البيانات الآن',true),10000);
-  const fail=()=>{clearTimeout(timer);setSync('انقطع الاتصال بالبيانات، أعد فتح الصفحة',true);};
+  const timer=setTimeout(()=>setSync('تعذّر الوصول إلى البيانات الآن. أغلق التطبيق وافتحه.',true),10000);
+  const fail=()=>{clearTimeout(timer);setSync('انقطع الاتصال بالبيانات. أغلق التطبيق وافتحه.',true);};
   COLS.forEach(col=>{
     db.collection(col).onSnapshot(snap=>{
       state[col]=snap.docs.map(x=>Object.assign({id:x.id},x.data()));
@@ -1212,6 +1220,12 @@ function initLocal(){
   renderAll();
   setTimeout(monthlyCheck,1500);
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+  /* the book open in another tab or window of this browser: what is saved there is taken here at once,
+     so a save from here never writes over it */
+  window.addEventListener('storage',e=>{
+    if(e.key!==KEY||!e.newValue)return;
+    try{loadData(JSON.parse(e.newValue));renderAll();}catch(err){}
+  });
   if('serviceWorker' in navigator&&location.protocol==='https:'){const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl)swReload();});swRegister(BUILD);}
   checkUpdate();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();setTimeout(monthlyCheck,1500);}});
@@ -1558,8 +1572,8 @@ function openMonths(){
       '<span class="d">المبيعات '+amt(P.ns)+' · الربح <span class="'+(P.net<0?'loss':'')+'">'+amt(P.net)+'</span></span></span><span class="a mgo">صورة ‹</span></button>';}).join('');
   openDialog($('#sh-months'));
 }
-$('#months-list').addEventListener('click',e=>{const b=e.target.closest('[data-mon]');if(!b)return;closeDialog($('#sh-months'));buildReport(b.dataset.mon).catch(()=>toast('تعذّر إنشاء التقرير.',true));});
-$('#pl-body').addEventListener('click',e=>{if(e.target.closest('#pl-months')){closeDialog($('#sh-pl'));openMonths();return;}if(!e.target.closest('#pl-report'))return;const m=plData&&plData.month?plData.month:today().slice(0,7);closeDialog($('#sh-pl'));buildReport(m).catch(()=>toast('تعذّر إنشاء التقرير.',true));});
+$('#months-list').addEventListener('click',e=>{const b=e.target.closest('[data-mon]');if(!b)return;closeDialog($('#sh-months'));buildReport(b.dataset.mon).catch(()=>toast('تعذّر إنشاء التقرير. أعد المحاولة، وإن تكرر فأغلق التطبيق وافتحه.',true));});
+$('#pl-body').addEventListener('click',e=>{if(e.target.closest('#pl-months')){closeDialog($('#sh-pl'));openMonths();return;}if(!e.target.closest('#pl-report'))return;const m=plData&&plData.month?plData.month:today().slice(0,7);closeDialog($('#sh-pl'));buildReport(m).catch(()=>toast('تعذّر إنشاء التقرير. أعد المحاولة، وإن تكرر فأغلق التطبيق وافتحه.',true));});
 $('#summary').addEventListener('click',e=>{if(e.target.closest('#open-pl')){openPL();return;}const b=e.target.closest('[data-per]');if(!b)return;period=b.dataset.per;animNext=true;renderSummary();});
 /* day headings for the lists: اليوم / أمس / 9 ديسمبر (the year only when it is not this year) */
 function dayLabel(d){
@@ -1815,7 +1829,7 @@ function undoToast(msg,fn){
   b.type='button';b.className='undo';b.textContent='تراجع';t.appendChild(b);t.classList.add('act');
   clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove('show','act');undoFn=null;},6000);
 }
-function toast(msg,err){undoFn=null;$('#toast').classList.remove('act');const t=$('#toast'),dl=[...document.querySelectorAll('dialog[open]')].pop()||document.body;if(t.parentNode!==dl)dl.appendChild(t);t.classList.toggle('in-dlg',dl!==document.body);t.textContent=msg;t.classList.add('show');t.classList.toggle('err',!!err);clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove('show','err');},3200);}
+function toast(msg,err){undoFn=null;$('#toast').classList.remove('act');const t=$('#toast'),dl=[...document.querySelectorAll('dialog[open]')].pop()||document.body;if(t.parentNode!==dl)dl.appendChild(t);t.classList.toggle('in-dlg',dl!==document.body);t.textContent=msg;t.classList.add('show');t.classList.toggle('err',!!err);clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove('show','err');},err?6000:3200);}
 // paying more than the value is allowed (it leaves a credit) but is usually a typo: ask once, accept on the second press
 function overOk(form,sel,paid,amount){
   const key=paid+'/'+amount;
@@ -1949,7 +1963,7 @@ const quKey=pre=>$('#'+pre+'-qty').value.trim()+'|'+$('#'+pre+'-unit').value.tri
 function fixTotal(pre,total){const A=$('#'+pre+'-amt');if(total==null){delete A.dataset.fix;delete A.dataset.total;}else{A.dataset.fix=quKey(pre);A.dataset.total=String(total);}}
 function fixedTotal(pre){const A=$('#'+pre+'-amt');if(!A.dataset.fix)return null;if(A.dataset.fix!==quKey(pre)){fixTotal(pre,null);return null;}return Number(A.dataset.total);}
 function readQU(pre){
-  const qv=$('#'+pre+'-qty').value.trim(),qty=qv?parseAmount(qv):1,unit=parseAmount($('#'+pre+'-unit').value);
+  const qv=$('#'+pre+'-qty').value.trim(),qty=qv?parseQty(qv):1,unit=parseAmount($('#'+pre+'-unit').value);
   if(!(qty>0))return{err:'اكتب الكمية رقمًا أكبر من صفر.',sel:'#'+pre+'-qty'};
   if(!(unit>0))return{err:pre==='p'?'اكتب تكلفة الوحدة.':'اكتب سعر الوحدة.',sel:'#'+pre+'-unit'};
   const ft=fixedTotal(pre);
@@ -1982,7 +1996,7 @@ function prodForm(pre,kindFn,skipFn,amtWord){
     const dl=$('#'+pre+'-desc-l');if(dl)dl.textContent=has?'ملاحظة (اختياري)':'البيان';
     const x=has?stockInfo(skipFn&&skipFn()).map.get(name):null;
     if(fill&&x&&!U.value.trim()){const v=kind==='sale'?x.price:Math.round(x.last);if(v>0)U.value=String(v/100);}
-    const q=Q.value.trim()?parseAmount(Q.value):1,u=parseAmount(U.value);
+    const q=Q.value.trim()?parseQty(Q.value):1,u=parseAmount(U.value);
     const ft=has?fixedTotal(pre):null,tot=ft!=null?ft:Math.round(q*u*100)/100;
     if(has)A.value=q>0&&u>0?fmtx(cents(tot)):'';
     H.hidden=!has;H.classList.remove('warn');
@@ -2046,7 +2060,7 @@ prodForm('p',()=>'buy',null,()=>'قيمة الشراء');
 
 onSubmit('#f-sale',async e=>{
   e.preventDefault();if(!guard())return;
-  const f=e.currentTarget,date=$('#s-date').value,customer=norm($('#s-cust').value),desc=norm($('#s-desc').value),prod=norm($('#s-prod').value);
+  const f=e.currentTarget,date=$('#s-date').value,customer=knownName(partyList('cust'),norm($('#s-cust').value)),desc=norm($('#s-desc').value),prod=knownName(state.products,norm($('#s-prod').value));
   const paidRaw=$('#s-paid').value.trim(),paid=paidRaw?parseAmount(paidRaw):0;
   let amount=parseAmount($('#s-amt').value),qty=0,unit=0;
   {const miss=[];
@@ -2084,7 +2098,7 @@ onSubmit('#f-sale',async e=>{
 
 onSubmit('#f-purchase',async e=>{
   e.preventDefault();if(!guard())return;
-  const f=e.currentTarget,date=$('#p-date').value,supplier=pMode==='cash'?'':norm($('#p-supp').value),desc=norm($('#p-desc').value),prod=norm($('#p-prod').value);
+  const f=e.currentTarget,date=$('#p-date').value,supplier=pMode==='cash'?'':knownName(partyList('supp'),norm($('#p-supp').value)),desc=norm($('#p-desc').value),prod=knownName(state.products,norm($('#p-prod').value));
   const paidRaw=pMode==='cash'?'':$('#p-paid').value.trim(),paid=paidRaw?parseAmount(paidRaw):0;
   let amount=parseAmount($('#p-amt').value),qty=0;
   {const miss=[];
@@ -2161,10 +2175,11 @@ $('#pr-del').addEventListener('click',async()=>{
 onSubmit('#f-prod',async e=>{
   e.preventDefault();if(!guard())return;
   const name=norm($('#pr-name').value),num=(sel,int)=>{const v=$(sel).value.trim();return v?parseAmount(v):0;};
-  const price=num('#pr-price'),min=num('#pr-min'),oq=num('#pr-oq'),oc=num('#pr-oc');
+  const price=num('#pr-price'),min=num('#pr-min'),oq=(v=>v?parseQty(v):0)($('#pr-oq').value.trim()),oc=num('#pr-oc');
   if(!name)return bad('#pr-name','اكتب اسم المنتج.');
   const old=prEdit?prEdit.name:null;
   if(name!==old&&stockInfo().map.has(name))return bad('#pr-name','هذا المنتج مسجَّل من قبل.');
+  {const m=name!==old&&sameAs(state.products,name,old);if(m)return bad('#pr-name','هذا المنتج مسجَّل من قبل باسم «'+m.name+'».');}
   if(!(price>=0))return bad('#pr-price','سعر البيع غير صحيح.');
   if(!(min>=0))return bad('#pr-min','رقم التنبيه غير صحيح.');
   if(!(oq>=0))return bad('#pr-oq','الكمية غير صحيحة.');
@@ -2231,7 +2246,7 @@ let ajEdit=null,ajProd='';
 const AJ_WHY=['تلف أو كسر','فقد','خطأ في العدّ','أخرى'];
 function ajBook(){const x=stockInfo(ajEdit&&ajEdit.id).map.get(ajProd);return x?x:{qty:0,known:false,avg:0};}
 function ajSync(){
-  const x=ajBook(),v=$('#aj-real').value.trim(),real=v===''?NaN:parseAmount(v),e=$('#aj-eff');
+  const x=ajBook(),v=$('#aj-real').value.trim(),real=v===''?NaN:parseQty(v),e=$('#aj-eff');
   if(!isFinite(real)){e.hidden=true;return;}
   const d=Math.round((real-x.qty)*100)/100,V=x.known?Math.round(Math.abs(d)*x.avg):null;
   e.hidden=false;
@@ -2250,7 +2265,7 @@ function openAdjust(id,prod){
 $('#aj-real').addEventListener('input',ajSync);
 onSubmit('#f-adj',async e=>{
   e.preventDefault();if(!guard())return;
-  const v=$('#aj-real').value.trim(),real=v===''?NaN:parseAmount(v),date=$('#aj-date').value;
+  const v=$('#aj-real').value.trim(),real=v===''?NaN:parseQty(v),date=$('#aj-date').value;
   if(!(real>=0))return bad('#aj-real','اكتب الموجود فعلًا رقمًا (صفر أو أكثر).');
   const d=Math.round((real-ajBook().qty)*100)/100;
   if(!d)return bad('#aj-real','لا فرق بين الموجود والدفتر، فلا حاجة لتسوية.');
@@ -2270,7 +2285,7 @@ function lastPriceFor(cust,prod,skipId){
 }
 function rtSync(){
   const prod=norm($('#rt-prod').value),qv=$('#rt-qty').value.trim(),uv=$('#rt-unit').value.trim();
-  const q=qv?parseAmount(qv):0,u=uv?parseAmount(uv):0,e=$('#rt-eff');
+  const q=qv?parseQty(qv):0,u=uv?parseAmount(uv):0,e=$('#rt-eff');
   const lp=prod?lastPriceFor(rtCust,prod,null):null;
   $('#rt-hint').hidden=!lp;if(lp)$('#rt-hint').textContent='السعر الذي بِيع له/ها به آخر مرة ('+arDate(lp.date)+'): '+fmt(lp.unit)+'.';
   if(!(q>0&&u>0&&prod)){e.hidden=true;return;}
@@ -2296,8 +2311,8 @@ $('#rt-prod').addEventListener('input',()=>{const lp=lastPriceFor(rtCust,norm($(
 ['#rt-qty','#rt-unit'].forEach(q=>$(q).addEventListener('input',rtSync));$('#rt-cash').addEventListener('change',rtSync);
 onSubmit('#f-ret',async e=>{
   e.preventDefault();if(!guard())return;
-  const prod=norm($('#rt-prod').value),qv=$('#rt-qty').value.trim(),uv=$('#rt-unit').value.trim(),date=$('#rt-date').value;
-  const q=qv?parseAmount(qv):NaN,u=uv?parseAmount(uv):NaN;
+  const prod=knownName(state.products,norm($('#rt-prod').value)),qv=$('#rt-qty').value.trim(),uv=$('#rt-unit').value.trim(),date=$('#rt-date').value;
+  const q=qv?parseQty(qv):NaN,u=uv?parseAmount(uv):NaN;
   if(!prod)return bad('#rt-prod','اكتب المنتج المرتجع.');
   if(!state.products.some(x=>x.name===prod))return bad('#rt-prod','هذا المنتج غير مسجّل.');
   if(isRaw(prod))return bad('#rt-prod','«'+prod+'» مادة أولية ولا تُباع، فلا تُرجَع.');
@@ -2369,9 +2384,9 @@ function mkRow(prod,qty,price){
 }
 function mkRead(){
   const rows=[...document.querySelectorAll('#mk-rows .mkrow')].map(d=>{const [P,Q,U]=d.querySelectorAll('input');
-    const qv=Q.value.trim(),uv=U.value.trim();return{P:P,Q:Q,U:U,product:norm(P.value),qty:qv?parseAmount(qv):0,price:uv?parseAmount(uv):0,empty:!norm(P.value)&&!qv&&!uv};});
+    const qv=Q.value.trim(),uv=U.value.trim();return{P:P,Q:Q,U:U,product:norm(P.value),qty:qv?parseQty(qv):0,price:uv?parseAmount(uv):0,empty:!norm(P.value)&&!qv&&!uv};});
   const mqv=$('#mk-mq').value.trim();
-  return{material:$('#mk-mat').value,mq:mqv?parseAmount(mqv):0,rows:rows.filter(r=>!r.empty)};
+  return{material:$('#mk-mat').value,mq:mqv?parseQty(mqv):0,rows:rows.filter(r=>!r.empty)};
 }
 function mkSync(){
   const v=mkRead(),x=v.material?stockInfo(mkEdit&&mkEdit.id).map.get(v.material):null;
@@ -2485,7 +2500,7 @@ KS.forEach(k=>{
     e.preventDefault();if(!guard())return;
     const name=norm($('#'+k+'-name').value),phone=norm($('#'+k+'-phone').value);
     if(!name)return bad('#'+k+'-name',K.needName);
-    if(partyList(k).some(c=>c.name===name))return bad('#'+k+'-name',K.dup);
+    {const m=sameAs(partyList(k),name);if(m)return bad('#'+k+'-name',m.name===name?K.dup:K.dup.replace(/\.$/,' باسم «'+m.name+'».'));}
     try{await addDoc(K.people,{name:name,phone:phone});$('#'+k+'-name').value='';$('#'+k+'-phone').value='';addForm(k,false);toast(K.added+name);}
     catch(err){saveFailed(err);}
   });
@@ -2499,9 +2514,9 @@ KS.forEach(k=>{
   if(k==='cust')menuOn($('#cust-moreb'),$('#cust-morem'));
   $('#'+k+'-back').addEventListener('click',()=>{current[k]=null;renderParty(k);window.scrollTo(0,0);});
   if(k==='cust'){$('#cust-ret').addEventListener('click',()=>openReturn(null));$('#cust-disc').addEventListener('click',()=>openDiscount(null));}
-  if(k==='cust')$('#cust-remind').addEventListener('click',()=>{if(current.cust)openRemind(current.cust).catch(()=>toast('تعذّر تجهيز التذكير.',true));});
-  $('#'+k+'-expimg').addEventListener('click',()=>{if(current[k])buildStatement(k,current[k]).catch(()=>toast('تعذّر إنشاء الصورة.',true));});
-  $('#'+k+'-expdebt').addEventListener('click',()=>{if(current[k])buildInvoice(k,current[k]).catch(()=>toast('تعذّر إنشاء الفاتورة.',true));});
+  if(k==='cust')$('#cust-remind').addEventListener('click',()=>{if(current.cust)openRemind(current.cust).catch(()=>toast('تعذّر تجهيز التذكير. أعد المحاولة، وإن تكرر فأغلق التطبيق وافتحه.',true));});
+  $('#'+k+'-expimg').addEventListener('click',()=>{if(current[k])buildStatement(k,current[k]).catch(()=>toast('تعذّر إنشاء الصورة. أعد المحاولة، وإن تكرر فأغلق التطبيق وافتحه.',true));});
+  $('#'+k+'-expdebt').addEventListener('click',()=>{if(current[k])buildInvoice(k,current[k]).catch(()=>toast('تعذّر إنشاء الفاتورة. أعد المحاولة، وإن تكرر فأغلق التطبيق وافتحه.',true));});
 });
 suggest('#cust-q','cust');suggest('#supp-q','supp');suggest('#s-cust','cust');suggest('#p-supp','supp');
 /* in a sale: the last price this customer paid for this product, one tap away (the usual price stays) */
@@ -2552,7 +2567,7 @@ document.querySelectorAll('.bnav a').forEach(a=>a.addEventListener('click',()=>{
 }));
 onSubmit('#f-pay',async e=>{
   e.preventDefault();if(!guard())return;
-  const k=payK,K=KINDS[k],name=norm($('#y-party').value);
+  const k=payK,K=KINDS[k],name=knownName(partyList(k),norm($('#y-party').value));
   const date=$('#y-date').value,desc=norm($('#y-desc').value),amount=parseAmount($('#y-amt').value);
   if(!name&&!(amount>0))return badAll([['#y-party',K.needName],['#y-amt','اكتب مبلغ الدفعة رقمًا أكبر من صفر.']]);
   if(!name)return bad('#y-party',K.needName);
@@ -2673,7 +2688,7 @@ onSubmit('#f-ed',async e=>{
     if(it.mode==='party'){
       const name=norm($('#ed-party').value),phone=norm($('#ed-phone').value),old=it.old.name;
       if(!name)return bad('#ed-party',K.needName);
-      if(name!==old&&partyList(it.k).some(c=>c.name===name))return bad('#ed-party',K.dup);
+      {const m=name!==old&&sameAs(partyList(it.k),name,old);if(m)return bad('#ed-party',m.name===name?K.dup:K.dup.replace(/\.$/,' باسم «'+m.name+'».'));}
       // the opening debt stays with the person (only name and phone change here)
       if(it.old.id)await updDoc(K.people,it.old.id,{name:name,phone:phone});
       else await addDoc(K.people,{name:name,phone:phone});
@@ -2776,7 +2791,8 @@ const DAYW=new Set(['امس','البارحه','اليوم']);
 const PERW=new Set(['للحبه','الحبه','حبه','للواحده','الواحده','للوحده','الوحده','للقطعه','القطعه','للعلبه','العلبه','للقاروره','القاروره','كل','لكل','للواحد','الواحد']);
 const isCur=n=>n==='اوقيه'||n==='اوقيات'||n==='الاوقيه'||n==='والاوقيه'||n===nrm(cur());
 function numTok(n){
-  const tryIt=x=>/^\d[\d,]*(\.\d+)?$/.test(x)?{t:'d',v:parseFloat(x.replace(/,/g,''))}:(NUM[x]||null);
+  // «10.000» is ten thousand, as in the money fields
+  const tryIt=x=>(/^\d{1,3}(\.\d{3})+$/.test(x)&&(x=x.replace(/\./g,'')),/^\d[\d,]*(\.\d+)?$/.test(x)?{t:'d',v:parseFloat(x.replace(/,/g,''))}:(NUM[x]||null));
   let r=tryIt(n);if(r)return{t:r.t,v:r.v,b:false};
   let w=n;
   if(w[0]==='و'){w=w.slice(1);r=tryIt(w);if(r)return{t:r.t,v:r.v,b:false};}
@@ -2852,7 +2868,7 @@ function nearNames(ks,text){
   const q=nrm(norm(text));if(q.replace(/ /g,'').length<2)return[];
   const qw=q.split(' ').length,out=[];
   ks.forEach(k=>partyList(k).forEach(c=>{
-    const nn=nrm(c.name);if(nn===q)return;
+    const nn=nrm(c.name);if(c.name===norm(text))return;
     const sc=Math.max(...[nn,nn.split(' ').slice(0,qw).join(' ')].map(x=>Math.max(nameSim(q,x),nameSim(q.replace(/ /g,''),x.replace(/ /g,'')))));
     if(sc>=0.5&&!out.some(o=>o.name===c.name))out.push({k:k,name:c.name,sc:sc});
   }));
@@ -2977,7 +2993,7 @@ function runCommand(text){
   cmdSug(null);
   if(r.error&&r.suggest){cmdSug(r);return false;}
   if(r.error){toast(r.error,true);return false;}
-  if(r.type==='statement'){buildStatement(r.kind,r.name).catch(()=>toast('تعذّر إنشاء الصورة.',true));return true;}
+  if(r.type==='statement'){buildStatement(r.kind,r.name).catch(()=>toast('تعذّر إنشاء الصورة. أعد المحاولة، وإن تكرر فأغلق التطبيق وافتحه.',true));return true;}
   if(r.type==='purchase'){
     $('#p-date').value=r.date;$('#p-supp').value=r.party;$('#p-desc').value=r.desc;$('#p-amt').value=String(r.amount);$('#p-paid').value=r.paid?String(r.paid):'';
     $('#p-prod').value=r.product||'';$('#p-qty').value=r.product?String(r.qty):'';$('#p-unit').value=r.product?String(r.unit):'';
@@ -3014,9 +3030,10 @@ document.addEventListener('click',e=>{if(!e.target.closest('#cmd-sug')&&!e.targe
 /* a new name in a sale or purchase that is close to a registered one: «اسم جديد. هل تقصد: سالم؟» */
 function nearSync(pre){
   const inp=$(pre==='s'?'#s-cust':'#p-supp'),b=$('#'+pre+'-near'),k=pre==='s'?'cust':'supp',v=norm(inp.value);
-  const m=v&&!(pre==='p'&&pMode==='cash')&&!partyList(k).some(c=>c.name===v)?nearNames([k],v)[0]:null;
+  const on=v&&!(pre==='p'&&pMode==='cash')&&!partyList(k).some(c=>c.name===v),same=on&&sameAs(partyList(k),v);
+  const m=same?{name:same.name}:on?nearNames([k],v)[0]:null;
   b.hidden=!m;if(!m)return;
-  b.dataset.n=m.name;b.innerHTML='<span>اسم جديد. هل تقصد: <b>'+esc(m.name)+'</b>؟ ‹ استعمله</span>';
+  b.dataset.n=m.name;b.innerHTML=same?'<span>مسجّل في الدفتر باسم <b>'+esc(m.name)+'</b>، ويُسجَّل عليه ‹ استعمل هذه الكتابة</span>':'<span>اسم جديد. هل تقصد: <b>'+esc(m.name)+'</b>؟ ‹ استعمله</span>';
 }
 ['s','p'].forEach(pre=>{
   const inp=$(pre==='s'?'#s-cust':'#p-supp'),b=$('#'+pre+'-near');
@@ -3257,7 +3274,7 @@ $('#snap-load').addEventListener('click',()=>{
   const day=$('#snap-sel').value,sn=getSnaps().find(x=>x.day===day);
   if(!sn)return;
   restoreSaved='';
-  let v=null;try{v=JSON.parse(sn.data);}catch(e){toast('تعذّر استرجاع هذه النسخة.',true);return;}
+  let v=null;try{v=JSON.parse(sn.data);}catch(e){toast('تعذّر استرجاع هذه النسخة: ملفها في الهاتف تالف. اختر نسخة يوم آخر، أو استرجع من ملف نسخة احتياطية.',true);return;}
   askRestore(v,'النسخة اليومية لبداية يوم '+arDate(day),'استُرجعت بيانات بداية يوم '+arDate(day));
 });
 
@@ -3376,7 +3393,7 @@ async function saveFile(filename,data){
   catch(e){
     if(e&&e.code==='declined')toast('أُلغي التنزيل.');
     else if(e&&e.code==='rate_limited')toast('هناك طلب تنزيل مفتوح. أكمله ثم أعد المحاولة.',true);
-    else toast('تعذّر تصدير الملف.',true);
+    else toast('تعذّر تصدير الملف. أعد المحاولة، وإن تكرر فأغلق التطبيق وافتحه.',true);
   }
 }
 /* shared drawing kit for the statement and the invoice images */
@@ -3429,7 +3446,7 @@ $('#lowslot').addEventListener('click',e=>{
   const o=e.target.closest('#rep-open'),x=e.target.closest('#rep-x');if(!o&&!x)return;
   const pm=repMonth();try{localStorage.setItem('daftar-rep-seen',pm);}catch(er){}
   renderSummary();
-  if(o&&pm)buildReport(pm).catch(()=>toast('تعذّر إنشاء التقرير.',true));
+  if(o&&pm)buildReport(pm).catch(()=>toast('تعذّر إنشاء التقرير. أعد المحاولة، وإن تكرر فأغلق التطبيق وافتحه.',true));
 });
 async function buildReport(mon){
   const inP=r=>String(r.date||'').slice(0,7)===mon,P=periodPL(inP),st=stockInfo();
