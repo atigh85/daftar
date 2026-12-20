@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-19 21:40";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-20 12:54";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -593,6 +593,7 @@ details.help dd{margin:0;font-size:14px;color:var(--muted);line-height:1.6}
 .ptools input{width:100%;max-width:none}
 .vhbtns{position:relative;display:flex;gap:8px;align-items:center}
 .vhbtns .btn{margin:0}
+@media (max-width:380px){.vhbtns .btn{padding-inline:12px}}
 .pmenu{position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:40;min-width:220px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(20,40,110,.18);padding:4px}
 .pmenu button{border:0;background:none;color:var(--ink);font:inherit;font-weight:600;font-size:15px;text-align:start;padding:12px 14px;border-radius:10px;min-height:44px}
 .pmenu button+button{border-top:1px solid var(--line);border-radius:0 0 10px 10px}
@@ -1599,11 +1600,9 @@ function renderPurchases(){
 function partyView(k){
   const K=KINDS[k];
   return '<div id="'+k+'-index" style="display:flex;flex-direction:column;gap:14px">'+
-    '<div class="vhead"><h2>الحسابات</h2><div class="vhbtns"><button class="btn ghost mbtn" type="button" id="'+k+'-more" aria-expanded="false" aria-haspopup="true">الكشوف <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>'+
+    '<div class="vhead"><h2>الحسابات</h2><div class="vhbtns"><button class="btn ghost" type="button" id="'+k+'-monthly">الدفعات الشهرية</button>'+
       '<button class="btn" type="button" id="'+k+'-add" aria-expanded="false">+ '+(k==='cust'?'زبون':'مورّد')+'</button>'+
-      '<div class="pmenu" id="'+k+'-menu" role="menu" hidden><button type="button" id="'+k+'-img" role="menuitem"><b>كشف الحساب</b><small>اكتب الاسم في البحث أولًا</small></button>'+
-      '<button type="button" id="'+k+'-inv" role="menuitem"><b>'+K.invTitle+'</b><small>اكتب الاسم في البحث أولًا</small></button>'+
-      '<button type="button" id="'+k+'-monthly" role="menuitem"><b>الدفعات الشهرية</b><small>ما دُفع في كل شهر</small></button></div></div></div>'+
+      '</div></div>'+
     '<div class="seg acctseg" role="group" aria-label="الحسابات"><button type="button" data-go="customers" aria-pressed="'+(k==='cust')+'">الزبناء</button><button type="button" data-go="suppliers" aria-pressed="'+(k==='supp')+'">الموردون</button></div>'+
     '<form class="entry card addparty" id="'+k+'-form" novalidate hidden>'+
       '<h3>'+K.addTitle+'</h3>'+
@@ -2484,17 +2483,9 @@ KS.forEach(k=>{
   $('#'+k+'-addx').addEventListener('click',()=>addForm(k,false));
   $('#'+k+'-q').addEventListener('input',()=>renderParty(k));
   $('#'+k+'-sort').addEventListener('click',()=>{try{localStorage.setItem('daftar-sort-'+k,getSort(k)==='bal'?'name':'bal');}catch(e){}renderParty(k);});
-  $('#'+k+'-img').addEventListener('click',()=>{const c=pickParty(k);if(!c)return;buildStatement(k,c.name).catch(()=>toast('تعذّر إنشاء الصورة.',true));$('#'+k+'-q').value='';renderParty(k);});
-  $('#'+k+'-inv').addEventListener('click',()=>{const c=pickParty(k);if(!c)return;buildInvoice(k,c.name).catch(()=>toast('تعذّر إنشاء الفاتورة.',true));$('#'+k+'-q').value='';renderParty(k);});
   $('#'+k+'-monthly').addEventListener('click',()=>showMonthly(k));
   menuOn($('#'+k+'-sendb'),$('#'+k+'-sendm'));
   if(k==='cust')menuOn($('#cust-moreb'),$('#cust-morem'));
-  const mb=$('#'+k+'-more'),mn=$('#'+k+'-menu');
-  const menu=o=>{mn.hidden=!o;mb.setAttribute('aria-expanded',String(o));};
-  mb.addEventListener('click',e=>{e.stopPropagation();menu(mn.hidden);});
-  mn.addEventListener('click',()=>menu(false));
-  // a tap outside only closes the menu: it does not also open the row under it
-  document.addEventListener('click',e=>{if(mn.hidden||e.target.closest('#'+k+'-menu')||e.target.closest('#'+k+'-more'))return;menu(false);e.stopPropagation();e.preventDefault();},true);
   $('#'+k+'-back').addEventListener('click',()=>{current[k]=null;renderParty(k);window.scrollTo(0,0);});
   if(k==='cust'){$('#cust-ret').addEventListener('click',()=>openReturn(null));$('#cust-disc').addEventListener('click',()=>openDiscount(null));}
   if(k==='cust')$('#cust-remind').addEventListener('click',()=>{if(current.cust)openRemind(current.cust).catch(()=>toast('تعذّر تجهيز التذكير.',true));});

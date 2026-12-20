@@ -1,6 +1,6 @@
 // BUILD must equal version.txt and window.DAFTAR_BUILD in index.html
-const BUILD = '2026-12-19 21:40';
-const CACHE = 'daftar-v92';
+const BUILD = '2026-12-20 12:54';
+const CACHE = 'daftar-v93';
 const EXTRA = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png',
   'icons/icon-maskable-512.png', 'icons/logo.svg'];
 const HTML = {'Content-Type': 'text/html; charset=utf-8'};
