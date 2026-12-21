@@ -1,6 +1,6 @@
 // BUILD must equal version.txt and window.DAFTAR_BUILD in index.html
-const BUILD = '2026-12-20 19:04';
-const CACHE = 'daftar-v96';
+const BUILD = '2026-12-21 08:24';
+const CACHE = 'daftar-v97';
 const EXTRA = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png',
   'icons/icon-maskable-512.png', 'icons/logo.svg'];
 // the fonts keep their own copy across versions, so an update while offline still shows the app's fonts
