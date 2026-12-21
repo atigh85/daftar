@@ -1,11 +1,15 @@
 // BUILD must equal version.txt and window.DAFTAR_BUILD in index.html
-const BUILD = '2026-12-21 10:31';
-const CACHE = 'daftar-v98';
+const BUILD = '2026-12-21 10:50';
+const CACHE = 'daftar-v99';
 const EXTRA = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png',
   'icons/icon-maskable-512.png', 'icons/logo.svg'];
-// the fonts keep their own copy across versions, so an update while offline still shows the app's fonts
+// the fonts live with the app (fonts/) and keep their own copy across versions: saved once, never fetched
+// again on an update, and there before the first screen is drawn. A changed font gets a new file name.
 const FONTS = 'daftar-fonts';
-const isFont = u => u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
+const FONT_FILES = ['400', '500', '600', '700'].flatMap(w => ['fonts/plex-ar-' + w + '.woff2', 'fonts/plex-la-' + w + '.woff2'])
+  .concat(['500', '600'].flatMap(w => ['fonts/readex-ar-' + w + '.woff2', 'fonts/readex-la-' + w + '.woff2']), ['fonts/kufi-ar-600.woff2', 'fonts/kufi-ar-700.woff2']);
+const isFont = u => u.origin === self.location.origin && /\/fonts\/[^/]+\.woff2$/.test(u.pathname);
+const fontKey = u => u.origin + u.pathname;
 const HTML = {'Content-Type': 'text/html; charset=utf-8'};
 
 // install: fetch the page fresh (never from the browser's cache) and only accept it if it is this version.
@@ -20,14 +24,17 @@ self.addEventListener('install', e => {
     await c.put('./', new Response(t, {headers: HTML}));
     // small files: a failure here must not block the update
     await Promise.all(EXTRA.map(u => fetch(u, {cache: 'reload'}).then(x => x.ok && c.put(u, x)).catch(() => {})));
-    // keep the fonts the older version had already saved
+    // the fonts: only the files this phone does not have yet (a failure here must not block the update)
     try {
       const fc = await caches.open(FONTS);
-      for (const k of await caches.keys()) {
-        if (k === FONTS || k === CACHE) continue;
-        const oc = await caches.open(k);
-        for (const r of await oc.keys()) { const u = new URL(r.url); if (isFont(u)) { const m = await oc.match(r); if (m) await fc.put(r.url, m); } }
-      }
+      await Promise.all(FONT_FILES.map(async f => {
+        const k = fontKey(new URL(f, self.registration.scope));
+        if (await fc.match(k)) return;
+        const x = await fetch(f, {cache: 'reload'});
+        if (x.ok) await fc.put(k, x);
+      }));
+      // fonts from Google that older versions saved are no longer used
+      for (const r of await fc.keys()) if (!isFont(new URL(r.url))) await fc.delete(r);
     } catch (e2) {}
     await self.skipWaiting();
   })());
@@ -56,13 +63,13 @@ self.addEventListener('fetch', e => {
   const page = req.mode === 'navigate' || (own && /\/(index\.html)?$/.test(url.pathname));
   // the app opens instantly from the copy this version saved; a new version arrives as a new sw.js
   e.respondWith((async () => {
-    const font = !own && isFont(url);
+    const font = isFont(url);
     const hit = page ? (await fromCache(new Request(self.registration.scope + 'index.html')))
-      : font ? ((await caches.open(FONTS).then(c => c.match(req.url))) || (await fromCache(req))) : await fromCache(req);
+      : font ? (await caches.open(FONTS).then(c => c.match(fontKey(url)))) : await fromCache(req);
     if (hit) return hit;
     try {
       const r = await fetch(req);
-      if (r && (r.ok || r.type === 'opaque') && !page) { const copy = r.clone(); e.waitUntil(caches.open(font ? FONTS : CACHE).then(c => c.put(font ? req.url : key(req), copy))); }
+      if (r && (r.ok || r.type === 'opaque') && !page) { const copy = r.clone(); e.waitUntil(caches.open(font ? FONTS : CACHE).then(c => c.put(font ? fontKey(url) : key(req), copy))); }
       return r;
     } catch (err) {
       return page ? offline() : new Response('', {status: 504});
