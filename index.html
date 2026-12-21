@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-21 08:24";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-21 10:31";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -3290,7 +3290,8 @@ function restored(msg){current.cust=null;current.supp=null;persist();clearUnsave
 let pendingRestore=null;
 const countLine=v=>{
   const n=c=>Array.isArray(v[c])?v[c].length:0;
-  return arN(n('sales'),['عملية بيع واحدة','عمليتا بيع','عمليات بيع','عملية بيع'])+'، '+arN(n('purchases'),['عملية شراء واحدة','عمليتا شراء','عمليات شراء','عملية شراء'])+'، '+arN(n('payments')+n('spays'),['دفعة واحدة','دفعتان','دفعات','دفعة'])+'، '+arN(n('customers')+n('suppliers'),['حساب واحد','حسابان','حسابات','حسابًا'])+(n('products')?'، '+arN(n('products'),['منتج واحد','منتجان','منتجات','منتجًا']):'');
+  const z=(k,f,none)=>k?arN(k,f):none;
+  return z(n('sales'),['عملية بيع واحدة','عمليتا بيع','عمليات بيع','عملية بيع'],'بلا مبيعات')+'، '+z(n('purchases'),['عملية شراء واحدة','عمليتا شراء','عمليات شراء','عملية شراء'],'بلا مشتريات')+'، '+z(n('payments')+n('spays'),['دفعة واحدة','دفعتان','دفعات','دفعة'],'بلا دفعات')+'، '+z(n('customers')+n('suppliers'),['حساب واحد','حسابان','حسابات','حسابًا'],'بلا حسابات')+(n('products')?'، '+arN(n('products'),['منتج واحد','منتجان','منتجات','منتجًا']):'');
 };
 let restoreSaved='';
 function applyRestore(v,msg){
@@ -3300,7 +3301,25 @@ function applyRestore(v,msg){
   if(v.iconVer===ICON_VER||(isIOS()&&isHomeApp()))markIconSeen();
   loadData(v);restored(msg);
 }
+/* a backup from this app whose content is damaged (a list that is not a list, an amount that is not a
+   number, a date that is not a date, a person without a name) is refused whole: nothing is changed */
+function backupBad(v){
+  const isDate=d=>d===undefined||d===''||/^\d{4}-\d{2}-\d{2}$/.test(String(d));
+  const isNum=x=>x===undefined||x===null||x===''||(typeof x==='number'||typeof x==='string')&&Number.isFinite(Number(x));
+  for(const c of COLS){
+    if(v[c]===undefined)continue;
+    if(!Array.isArray(v[c]))return true;
+    for(const r of v[c]){
+      if(!r||typeof r!=='object'||Array.isArray(r))return true;
+      if(!isDate(r.date)||!isNum(r.amount)||!isNum(r.qty)||!isNum(r.open)||!isNum(r.price))return true;
+      if((c==='customers'||c==='suppliers'||c==='products')&&!(typeof r.name==='string'&&r.name.trim()))return true;
+      for(const k of ['customer','supplier','product','desc'])if(r[k]!==undefined&&r[k]!==null&&typeof r[k]!=='string')return true;
+    }
+  }
+  return v.settings!==undefined&&(typeof v.settings!=='object'||Array.isArray(v.settings));
+}
 function askRestore(v,from,msg){
+  if(backupBad(v)){toast('هذه النسخة فيها بيانات تالفة، فلم تُسترجع ولم يتغيّر شيء. جرّب نسخة أخرى.',true);return;}
   if(!hasData()){applyRestore(v,msg);return;}
   pendingRestore={v:v,msg:msg};
   $('#rs-from').textContent=from;
