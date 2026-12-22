@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-21 10:50";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-22 14:18";</script>
 <!-- the fonts live with the app (fonts/), so the first screen is drawn in them from the start, also offline -->
 <link rel="preload" href="fonts/plex-ar-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/plex-ar-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -355,6 +355,8 @@ dialog h2{margin:0;font-size:19px}
 .acctseg{max-width:360px}
 .sug .sq{font-size:13px;color:var(--muted);font-weight:400}
 .sug .sq.neg{color:var(--bad);font-weight:700}
+.sheet-acts.hasdup{flex-wrap:wrap}
+.sheet-acts .dupnote{grid-column:1/-1;flex:1 0 100%;box-sizing:border-box;margin:0;padding:10px 14px;border-radius:16px;background:var(--warn-soft);color:var(--warn-ink);font-weight:600;font-size:15px;line-height:1.6}
 .negnote{margin:0;padding:10px 14px;border-radius:16px;background:var(--bad-soft);color:var(--bad);font-weight:600;font-size:15px;line-height:1.6}
 .sug{max-height:300px;overflow-y:auto}
 .acctseg button{font-size:15px}
@@ -528,6 +530,9 @@ section#v-home{gap:10px}
 .exptag{color:var(--warn)!important}
 .lastp{display:flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent);border:0;border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;width:100%;text-align:start;cursor:pointer}
 .lastp b{font-family:var(--font-num)}
+.ybal:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--accent-soft);color:var(--ink);border-radius:12px;padding:4px 14px;padding-inline-end:4px;min-height:44px;box-sizing:border-box;font-size:15px}
+.ybal b{font-family:var(--font-num);font-weight:700}
+.ybal button{background:var(--surface);color:var(--accent);border:0;border-radius:8px;min-height:44px;padding:0 14px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
 .psort{grid-template-columns:1fr 1fr 1fr;margin-top:-4px}
 .sold-g{color:var(--good);font-weight:600}.sold-w{color:var(--warn);font-weight:600}
 /* WhatsApp reminder with the account statement */
@@ -918,6 +923,7 @@ setTimeout(show,700);(function f(){if(done)return;var ih=window.innerHeight;if(i
     <h2>تسجيل دفعة</h2>
     <div class="seg wide" role="group" aria-label="نوع الدفعة"><button type="button" data-k="cust">من زبون</button><button type="button" data-k="supp">لمورّد</button></div>
     <label class="f wide"><span id="y-party-l">اسم الزبون</span><input type="text" id="y-party" autocomplete="off" placeholder="اكتب أو اختر"></label>
+    <div class="ybal wide" id="y-bal" role="status" hidden><span></span><button type="button" id="y-all">دفع الكل</button></div>
     <label class="f">مبلغ الدفعة<input class="amt" type="text" inputmode="decimal" id="y-amt" placeholder="0"></label>
     <label class="f">التاريخ<input type="date" id="y-date"></label>
     <label class="f wide">البيان (اختياري)<input type="text" id="y-desc" placeholder="نقدًا، تحويل بنكي، شيك…"></label>
@@ -1631,7 +1637,11 @@ function renderPurchases(){
     .concat(state.expenses.filter(r=>!q||nrm(r.kind||'').includes(nq)||nrm(r.desc||'').includes(nq)).map(r=>Object.assign({_exp:true},r))).sort(byNewest);
   if(!rows.length){$('#purch-list').innerHTML='<p class="empty">'+(q?'لا توجد نتائج مطابقة.':'لا توجد مشتريات بعد. اضغط «+ شراء» لتسجيل أول عملية.')+'</p>';return;}
   const ne=rows.filter(r=>r._exp).length,np=rows.length-ne;
-  $('#purch-list').innerHTML='<div class="vtotal"><span>'+arN(np,['عملية شراء واحدة','عمليتا شراء','عمليات شراء','عملية شراء'])+(ne?' · '+arN(ne,['مصروف واحد','مصروفان','مصاريف','مصروفًا']):'')+'</span><span>'+(ne&&np?'مشتريات <b>'+amt(sumC(rows.filter(r=>!r._exp)))+'</b> · مصاريف <b>'+amt(sumC(rows.filter(r=>r._exp)))+'</b>':'الإجمالي: <b>'+amt(sumC(rows))+'</b> '+esc(cur()))+'</span></div>'+
+  // with both kinds in the list: one line for each, so neither breaks on a phone
+  const both=ne&&np,line=(n,f,lbl,t,sub)=>'<div class="vtotal'+(sub?' vsub':'')+'"><span>'+arN(n,f)+'</span><span>'+lbl+': <b>'+amt(t)+'</b> '+esc(cur())+'</span></div>';
+  const PF=['عملية شراء واحدة','عمليتا شراء','عمليات شراء','عملية شراء'],EF=['مصروف واحد','مصروفان','مصاريف','مصروفًا'];
+  $('#purch-list').innerHTML=(np?line(np,PF,both?'المشتريات':'الإجمالي',sumC(rows.filter(r=>!r._exp))):'')+
+    (ne?line(ne,EF,both?'المصاريف':'الإجمالي',sumC(rows.filter(r=>r._exp)),both):'')+
     dayList(rows,r=>r._exp?'<button class="it" type="button" data-edit="expenses" data-id="'+esc(r.id)+'"><span class="m"><span class="n">مصروف · '+esc(r.kind||'أخرى')+'</span><span class="d">'+esc(r.desc||'')+'</span></span><span class="a">'+amt(cents(r.amount))+'<small class="exptag">مصروف</small></span></button>':docRow('purchases','supp',r));
 }
 function partyView(k){
@@ -1794,7 +1804,7 @@ function renderProdDetail(x){
 }
 function openProd(name){curProd=name;clearSearch();if(location.hash!=='#products')location.hash='products';else showTab();window.scrollTo(0,0);}
 /* the green tick after a save: what was saved and, for money, who and how much */
-function done(title,sub,act){
+function done(title,sub,act,ms){
   const host=[...document.querySelectorAll('dialog[open]')].pop()||document.body;
   const old=$('#okmark');if(old)old.remove();
   const o=document.createElement('div');o.id='okmark';o.setAttribute('role','status');
@@ -1809,7 +1819,7 @@ function done(title,sub,act){
     o._t=setTimeout(end,6000);return;}
   host.appendChild(o);
   try{if(navigator.vibrate)navigator.vibrate(25);}catch(e){}
-  setTimeout(()=>o.classList.add('out'),1100);setTimeout(()=>o.remove(),1450);
+  setTimeout(()=>o.classList.add('out'),ms||1100);setTimeout(()=>o.remove(),(ms||1100)+350);
 }
 // the circle's colour comes from the name, so a person keeps the same colour everywhere
 const AV_COL=['#2457d6','#047857','#b45309','#7c3aed','#c42b43','#0e7490','#a16207','#be185d'];
@@ -1870,6 +1880,33 @@ function sureOk(form,amtSel,amount,dateSel,date,oldDate){
   if(dateSel&&date>today()&&date!==oldDate&&form.dataset.fut!==date){form.dataset.fut=date;bad(dateSel,'التاريخ بعد اليوم: '+arDate(date)+'. إن كان صحيحًا اضغط الزر مرة أخرى.');return false;}
   return true;
 }
+/* the very same entry saved again within a few minutes is usually a slip (forgotten, or dictated twice): say so once inside
+   the bar of buttons (always in view, also on a small phone), and save it only on a clear second press. Anything typed or changed, or closing the window, starts over. */
+const DUP_MIN=5;
+function dupClear(form){
+  const n=form.querySelector('.dupnote');if(n){n.parentNode.classList.remove('hasdup');n.remove();}
+  const b=form.querySelector('button[type=submit]');if(b&&b.dataset.lbl){b.textContent=b.dataset.lbl;delete b.dataset.lbl;}
+  delete form.dataset.dup;delete form.dataset.dupAt;
+}
+function dupOk(form,col,rec,keys,what){
+  const now=Date.now(),same=state[col].filter(r=>!r.atSale&&now-(r.createdAt||0)>=0&&now-(r.createdAt||0)<DUP_MIN*60000&&keys.every(k=>String(r[k]||'')===String(rec[k]||'')));
+  if(!same.length){dupClear(form);return true;}
+  const key=JSON.stringify(keys.map(k=>rec[k]||''));
+  if(form.dataset.dup===key){if(now-Number(form.dataset.dupAt)<600)return false;dupClear(form);return true;} // a double tap is not an answer
+  dupClear(form);
+  const it=what==='نفس المصروف'?'ه':'ها',m=Math.floor((now-Math.max(...same.map(r=>r.createdAt)))/60000);
+  const p=document.createElement('p');p.className='dupnote';p.setAttribute('role','alert');
+  p.textContent='سجّلتَ '+what+' قبل '+(m<1?'لحظات':m===1?'دقيقة':m===2?'دقيقتين':m+' دقائق')+'. هل تكرّر'+it+'؟';
+  const acts=form.querySelector('.sheet-acts'),b=acts.querySelector('button[type=submit]');
+  acts.prepend(p);acts.classList.add('hasdup');b.dataset.lbl=b.textContent;b.textContent='نعم، كرّر'+it;
+  form.dataset.dup=key;form.dataset.dupAt=String(now);
+  return false;
+}
+['#f-sale','#f-purchase','#f-pay','#f-exp'].forEach(q=>{
+  const f=$(q),re=e=>{if(!e.target.closest('.sheet-acts'))dupClear(f);};
+  f.addEventListener('input',re);f.addEventListener('change',re);f.addEventListener('click',e=>{if(e.target.closest('button'))re(e);});
+  const d=f.closest('dialog');d.addEventListener('close',()=>{if(!d.open)dupClear(f);}); // the event comes a little late: the window may be open again
+});
 function overOk(form,sel,paid,amount){
   const key=paid+'/'+amount;
   if(!(paid>amount)||form.dataset.over===key)return true;
@@ -1899,8 +1936,8 @@ document.addEventListener('input',e=>{const h=e.target.closest&&e.target.closest
 document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.seg.haserr');if(!s)return;s.classList.remove('haserr');const n=s.nextElementSibling;if(n&&n.classList.contains('ferr'))n.remove();});
 function guard(){if(!ready){toast('لحظة، جارٍ تجهيز الحفظ…');return false;}return true;}
 function saveFailed(e){toast(e&&e.code==='quota_exceeded'?'امتلأت مساحة البيانات. احذف سجلات قديمة ثم أعد المحاولة.':'تعذّر الحفظ. قد لا تملك صلاحية التعديل على هذه الصفحة.',true);}
-function openDialog(d){
-  if(!d.open)d.querySelectorAll('form').forEach(f=>{delete f.dataset.big;delete f.dataset.fut;});
+function openDialog(d){d.querySelectorAll('form').forEach(dupClear);
+  if(!d.open)d.querySelectorAll('form').forEach(f=>{delete f.dataset.big;delete f.dataset.fut;delete f.dataset.over;});
   if(d.showModal){if(!d.open)d.showModal();}else d.setAttribute('open','');
   // one history step per open window, so the phone's back button closes it instead of leaving the app
   if(!d._hist){d._hist=true;try{history.pushState({dlg:d.id},'');}catch(e){}}
@@ -2123,6 +2160,7 @@ onSubmit('#f-sale',async e=>{
   if(!sureOk(f,prod?'#s-unit':'#s-amt',amount,'#s-date',date))return;
   if(!overOk(f,'#s-paid',paid,amount))return;
   if(prod&&!stockOk(f,'#s-qty',prod,qty,null))return;
+  if(!dupOk(f,'sales',{date:date,customer:customer,product:prod,qty:prod?qty:0,desc:desc,amount:amount},['date','customer','product','qty','desc','amount'],'نفس عملية البيع'))return;
   delete f.dataset.over;delete f.dataset.stock;
   try{
     if(customer)await ensureParty('cust',customer);
@@ -2157,6 +2195,7 @@ onSubmit('#f-purchase',async e=>{
   if(paidRaw&&!(paid>=0))return bad('#p-paid','المبلغ المدفوع غير صحيح.');
   if(!sureOk(f,prod?'#p-unit':'#p-amt',amount,'#p-date',date))return;
   if(!overOk(f,'#p-paid',paid,amount))return;
+  if(!dupOk(f,'purchases',{date:date,supplier:supplier,product:prod,qty:prod?qty:0,desc:desc,amount:amount},['date','supplier','product','qty','desc','amount'],'نفس عملية الشراء'))return;
   delete f.dataset.over;
   try{
     if(prod)await ensureProduct(prod);
@@ -2286,6 +2325,7 @@ onSubmit('#f-exp',async e=>{
   if(!date)return bad('#ex-date','اختر التاريخ.');
   if(!sureOk($('#f-exp'),'#ex-amt',a,'#ex-date',date,exEdit&&exEdit.date))return;
   const data={date:date,kind:chipsVal('#ex-kind')||'أخرى',desc:norm($('#ex-desc').value),amount:a};
+  if(!exEdit&&!dupOk($('#f-exp'),'expenses',data,['date','kind','desc','amount'],'نفس المصروف'))return;
   try{if(exEdit)await updDoc('expenses',exEdit.id,data);else await addDoc('expenses',data);
     closeDialog($('#sh-exp'));renderAll();done(exEdit?'حُفظ المصروف':'سُجّل المصروف',data.kind+' · '+fmt(cents(a)));exEdit=null;}catch(err){saveFailed(err);}
 });
@@ -2602,12 +2642,32 @@ function setPayKind(k){
   document.querySelectorAll('#sh-pay .seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));
   $('#y-party-l').textContent=KINDS[k].nameLabel;
 }
+/* what the person still owes (or is owed), under the name, before the amount is written */
+function payBal(){const n=knownName(partyList(payK),norm($('#y-party').value));return n?partyList(payK).find(c=>c.name===n)||null:null;}
+function balSync(){
+  const c=payBal(),w=$('#y-bal'),K=KINDS[payK];
+  w.hidden=!c;if(!c)return;
+  const v=Math.round(c.bal/100);
+  w.querySelector('span').innerHTML=v>0?K.dueWord+': <b>'+fmt(c.bal)+'</b> '+esc(cur()):v<0?K.advLabel+': <b>'+fmt(-c.bal)+'</b> '+esc(cur()):'الحساب مسدَّد، لا باقٍ فيه.';
+  $('#y-all').hidden=!(v>0);
+}
+/* more than what is left is allowed (an advance) but is usually an extra zero: asked once */
+function payOverOk(form,k,c,amount){
+  const key=k+'/'+c.name+'/'+amount,now=Date.now();
+  if(cents(amount)-Math.max(c.bal,0)<100)return true; // under one ouguiya is only the rounding shown
+  if(form.dataset.over===key)return now-Number(form.dataset.overAt)>=600; // a double tap is not an answer
+  form.dataset.over=key;form.dataset.overAt=String(now);
+  bad('#y-amt',(Math.round(c.bal/100)>0?'الدفعة ('+fmt(cents(amount))+') أكبر من الباقي ('+fmt(c.bal)+').':'لا باقٍ في هذا الحساب.')+' إن كان صحيحًا اضغط الزر مرة أخرى.');
+  return false;
+}
+$('#y-party').addEventListener('input',balSync);
+$('#y-all').addEventListener('click',()=>{const c=payBal();if(!c)return;const a=$('#y-amt');a.value=String(c.bal/100);a.dispatchEvent(new Event('input',{bubbles:true}));});
 function openPay(k,name){
   setPayKind(k);$('#y-party').value=name||'';
-  ['#y-amt','#y-desc'].forEach(x=>{$(x).value='';});$('#y-date').value=today();
+  ['#y-amt','#y-desc'].forEach(x=>{$(x).value='';});$('#y-date').value=today();balSync();
   openSheet('#sh-pay',name?'#y-amt':null);
 }
-document.querySelectorAll('#sh-pay .seg button').forEach(b=>b.addEventListener('click',()=>{if(payK!==b.dataset.k){setPayKind(b.dataset.k);$('#y-party').value='';}}));
+document.querySelectorAll('#sh-pay .seg button').forEach(b=>b.addEventListener('click',()=>{if(payK!==b.dataset.k){setPayKind(b.dataset.k);$('#y-party').value='';balSync();}}));
 suggest('#y-party',()=>payK);
 $('#q-sale').addEventListener('click',()=>newDocFor('sale'));
 $('#q-purchase').addEventListener('click',()=>newDocFor('buy'));
@@ -2629,8 +2689,11 @@ onSubmit('#f-pay',async e=>{
   if(!(amount>0))return bad('#y-amt','اكتب مبلغ الدفعة رقمًا أكبر من صفر.');
   if(!date)return bad('#y-date','اختر تاريخ الدفعة.');
   if(!sureOk($('#f-pay'),'#y-amt',amount,'#y-date',date))return;
+  const who=partyList(k).find(c=>c.name===name),left=who.bal-cents(amount);
+  if(!payOverOk($('#f-pay'),k,who,amount))return;
   const rec={date:date,desc:desc||'دفعة',amount:amount};rec[K.key]=name;
-  try{await addDoc(K.pays,rec);closeDialog($('#sh-pay'));done('سُجِّلت الدفعة',name+' · '+fmt(cents(amount)));}
+  if(!dupOk($('#f-pay'),K.pays,rec,['date',K.key,'desc','amount'],'نفس الدفعة'))return;
+  try{await addDoc(K.pays,rec);closeDialog($('#sh-pay'));done('سُجِّلت الدفعة',name+' · '+fmt(cents(amount))+' · '+(Math.round(left/100)>0?'الباقي '+fmt(left):Math.round(left/100)<0?K.advLabel+' '+fmt(-left):'لم يبقَ شيء'),null,2600);}
   catch(err){saveFailed(err);}
 });
 suggest('#ed-party',()=>edItem&&edItem.mode==='doc'?edItem.k:null);
