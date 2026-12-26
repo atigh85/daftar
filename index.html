@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-22 14:18";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-26 23:09";</script>
 <!-- the fonts live with the app (fonts/), so the first screen is drawn in them from the start, also offline -->
 <link rel="preload" href="fonts/plex-ar-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/plex-ar-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -780,7 +780,7 @@ setTimeout(show,700);(function f(){if(done)return;var ih=window.innerHeight;if(i
     <label class="f"><span id="s-amt-l">قيمة البيع</span><input class="amt" type="text" inputmode="decimal" id="s-amt" placeholder="0"></label>
     <label class="f" id="s-paid-w">المدفوع الآن (اختياري)<input class="amt" type="text" inputmode="decimal" id="s-paid" placeholder="0"></label>
     <label class="f wide">التاريخ<input type="date" id="s-date"></label>
-    <p class="note wide" id="s-note" style="margin:0" hidden>البيع نقدًا يُقبض كاملًا ولا يُضاف لحساب أي زبون.</p>
+    <p class="note wide" id="s-note" style="margin:0" hidden>البيع نقدًا يُقبض كاملًا، ويظهر في حساب الزبون مدفوعًا فلا يبقى عليه شيء.</p>
     <p class="pprofit wide" id="s-profit" hidden></p>
     <div class="actions sheet-acts"><button class="btn ghost" type="button" data-close>إلغاء</button><button class="btn" type="submit">إضافة البيع</button></div>
   </form>
@@ -2117,11 +2117,11 @@ let sMode='';
 function setSMode(m){
   sMode=m;$('#s-mode').classList.remove('need');
   document.querySelectorAll('#s-mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
-  const cash=m==='cash';$('#s-cust-w').hidden=cash;$('#s-paid-w').hidden=cash;$('#s-note').hidden=!cash;
-  if(cash){$('#s-cust').value='';$('#s-paid').value='';$('#s-near').hidden=true;}
+  // the customer's name is needed both ways; cash only means paid in full now
+  const cash=m==='cash';$('#s-paid-w').hidden=cash;$('#s-note').hidden=!cash;
+  if(cash)$('#s-paid').value='';
 }
-document.querySelectorAll('#s-mode button').forEach(b=>b.addEventListener('click',()=>{setSMode(b.dataset.m);if(b.dataset.m==='debt'&&!norm($('#s-cust').value))$('#s-cust').focus();}));
-$('#s-cust').addEventListener('input',()=>{if(norm($('#s-cust').value)&&sMode!=='debt')setSMode('debt');});
+document.querySelectorAll('#s-mode button').forEach(b=>b.addEventListener('click',()=>{setSMode(b.dataset.m);if(!norm($('#s-cust').value))$('#s-cust').focus();}));
 // a new sale or purchase, optionally for one product (from its page)
 function newDocFor(kind,prod){
   const pre=kind==='sale'?'s':'p';
@@ -2138,11 +2138,11 @@ prodForm('p',()=>'buy',null,()=>'قيمة الشراء');
 onSubmit('#f-sale',async e=>{
   e.preventDefault();if(!guard())return;
   const f=e.currentTarget,date=$('#s-date').value,customer=knownName(partyList('cust'),norm($('#s-cust').value)),desc=norm($('#s-desc').value),prod=knownName(state.products,norm($('#s-prod').value));
-  const paidRaw=$('#s-paid').value.trim(),paid=paidRaw?parseAmount(paidRaw):0;
+  const paidRaw=sMode==='cash'?'':$('#s-paid').value.trim();let paid=paidRaw?parseAmount(paidRaw):0;
   let amount=parseAmount($('#s-amt').value),qty=0,unit=0;
   {const miss=[];
-    if(!customer&&sMode!=='cash'&&sMode!=='debt')miss.push(['#s-mode','اختر «نقدًا» أو «بالدين».']);
-    if(!customer&&sMode==='debt')miss.push(['#s-cust','اكتب اسم الزبون للبيع بالدين.']);
+    if(sMode!=='cash'&&sMode!=='debt')miss.push(['#s-mode','اختر «نقدًا» أو «بالدين».']);
+    if(!customer)miss.push(['#s-cust','اكتب اسم الزبون.']);
     if(!prod&&!desc)miss.push(['#s-desc','اكتب البيان، أو اختر منتجًا.']);
     if(!prod&&!(amount>0))miss.push(['#s-amt','اكتب قيمة البيع رقمًا أكبر من صفر.']);
     if(miss.length>1){if(miss[0][0]==='#s-mode')$('#s-mode').classList.add('need');return badAll(miss);}}
@@ -2154,11 +2154,11 @@ onSubmit('#f-sale',async e=>{
     if(!(amount>0))return bad('#s-amt','اكتب قيمة البيع رقمًا أكبر من صفر.');
   }
   if(paidRaw&&!(paid>=0))return bad('#s-paid','المبلغ المدفوع غير صحيح.');
-  if(!customer&&sMode==='debt')return bad('#s-cust','اكتب اسم الزبون للبيع بالدين.');
-  if(!customer&&sMode!=='cash'){$('#s-mode').classList.add('need');return bad('#s-mode','اختر «نقدًا»، أو «بالدين» واكتب اسم الزبون.');}
-  if(paid>0&&!customer)return bad('#s-cust','البيع بدون زبون يُعتبر نقدًا مدفوعًا كاملًا. اكتب اسم الزبون إن كان سيدفع جزءًا فقط.');
+  if(sMode!=='cash'&&sMode!=='debt'){$('#s-mode').classList.add('need');return bad('#s-mode','اختر «نقدًا» أو «بالدين».');}
+  if(!customer)return bad('#s-cust','اكتب اسم الزبون.');
+  if(sMode==='cash')paid=amount;
   if(!sureOk(f,prod?'#s-unit':'#s-amt',amount,'#s-date',date))return;
-  if(!overOk(f,'#s-paid',paid,amount))return;
+  if(sMode!=='cash'&&!overOk(f,'#s-paid',paid,amount))return;
   if(prod&&!stockOk(f,'#s-qty',prod,qty,null))return;
   if(!dupOk(f,'sales',{date:date,customer:customer,product:prod,qty:prod?qty:0,desc:desc,amount:amount},['date','customer','product','qty','desc','amount'],'نفس عملية البيع'))return;
   delete f.dataset.over;delete f.dataset.stock;
@@ -2169,7 +2169,7 @@ onSubmit('#f-sale',async e=>{
     if(customer)rec.customer=customer;
     if(prod){rec.product=prod;rec.qty=qty;}
     await addDoc('sales',rec);
-    if(paid>0)await addDoc('payments',{date:date,customer:customer,desc:'دفعة عند البيع: '+docDesc(rec),atSale:true,amount:paid,createdAt:t+1});
+    if(paid>0)await addDoc('payments',{date:date,customer:customer,desc:(sMode==='cash'?'نقدًا عند البيع: ':'دفعة عند البيع: ')+docDesc(rec),atSale:true,amount:paid,createdAt:t+1});
     ['#s-prod','#s-qty','#s-unit','#s-cust','#s-desc','#s-amt','#s-paid'].forEach(s=>{$(s).value='';});formSync.s();
     closeDialog($('#sh-sale'));done('حُفظ البيع',(customer||'بيع نقدًا')+' · '+fmt(cents(amount)),customer?{label:'إرسال الإيصال',fn:()=>buildReceipt(customer,rec,paid)}:null);
   }catch(err){saveFailed(err);}
@@ -3124,7 +3124,7 @@ function runCommand(text){
     $('#s-date').value=r.date;$('#s-cust').value=r.party;$('#s-desc').value=r.desc;$('#s-amt').value=String(r.amount);$('#s-paid').value=r.paid?String(r.paid):'';
     $('#s-prod').value=r.product||'';$('#s-qty').value=r.product?String(r.qty):'';$('#s-unit').value=r.product?String(r.unit):'';
     fixTotal('s',r.product&&Math.round(r.qty*r.unit*100)/100!==r.amount?r.amount:null);
-    setSMode(r.party?'debt':'cash');delete $('#f-sale').dataset.stock;formSync.s(false);
+    setSMode(r.party?(r.paid&&r.paid>=r.amount?'cash':'debt'):'');delete $('#f-sale').dataset.stock;formSync.s(false);
     nearSync('s');
     openSheet('#sh-sale');{const g=markGuess('#s-cust',r.party,text);cmdNote('#sh-sale',g?'تأكد من اسم الزبون «'+r.party+'» ثم اضغط «إضافة البيع».':'راجع البيانات ثم اضغط «إضافة البيع».',g);}
   }else{
