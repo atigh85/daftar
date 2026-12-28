@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-28 13:19";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-28 13:46";</script>
 <!-- the fonts live with the app (fonts/), so the first screen is drawn in them from the start, also offline -->
 <link rel="preload" href="fonts/plex-ar-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/plex-ar-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -583,6 +583,7 @@ html.big .bknote{font-size:12px}html.big .bknote .btn{font-size:12px}
 .pmenu button small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.4}
 .ferr{margin:4px 0 0;font-size:13px;font-weight:600;color:var(--bad);grid-column:1/-1}
 .seg+.ferr{margin-top:-6px}
+.addparty label.f:has(.ferr){grid-column:1/-1}
 form.entry:has(.ferr),dialog.sheet form.entry:has(.ferr){align-items:start}
 .haserr input{border-color:var(--bad)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 18%,transparent)}
 .seg.haserr{box-shadow:0 0 0 2px var(--bad)}
@@ -1189,7 +1190,7 @@ async function updDoc(col,id,patch){
 }
 /* the same name written another way («احمد» for «أحمد», «فاطمه» for «فاطمة», «عبدالله» for «عبد الله»):
    records go to the spelling already in the book, so one person never gets two accounts */
-const sameKey=x=>nrm(norm(x)).replace(/ /g,'');
+const sameKey=x=>nrm(norm(x)).replace(/ /g,'').toLowerCase();
 function sameAs(list,name,skip){if(!name)return null;const q=sameKey(name);return list.find(x=>x.name!==skip&&sameKey(x.name)===q)||null;}
 function knownName(list,name){if(!name||list.some(x=>x.name===name))return name;const m=sameAs(list,name);return m?m.name:name;}
 async function ensureParty(k,name){
@@ -1938,7 +1939,7 @@ document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest
 function guard(){if(!ready){toast('لحظة، جارٍ تجهيز الحفظ…');return false;}return true;}
 function saveFailed(e){toast(e&&e.code==='quota_exceeded'?'امتلأت مساحة البيانات. احذف سجلات قديمة ثم أعد المحاولة.':'تعذّر الحفظ. قد لا تملك صلاحية التعديل على هذه الصفحة.',true);}
 function openDialog(d){d.querySelectorAll('form').forEach(dupClear);
-  if(!d.open)d.querySelectorAll('form').forEach(f=>{delete f.dataset.big;delete f.dataset.fut;delete f.dataset.over;});
+  if(!d.open)d.querySelectorAll('form').forEach(f=>{delete f.dataset.big;delete f.dataset.fut;delete f.dataset.over;delete f.dataset.near;});
   if(d.showModal){if(!d.open)d.showModal();}else d.setAttribute('open','');
   // one history step per open window, so the phone's back button closes it instead of leaving the app
   if(!d._hist){d._hist=true;try{history.pushState({dlg:d.id},'');}catch(e){}}
@@ -2157,6 +2158,7 @@ onSubmit('#f-sale',async e=>{
   if(paidRaw&&!(paid>=0))return bad('#s-paid','المبلغ المدفوع غير صحيح.');
   if(sMode!=='cash'&&sMode!=='debt'){$('#s-mode').classList.add('need');return bad('#s-mode','اختر «نقدًا» أو «بالدين».');}
   if(!customer)return bad('#s-cust','اكتب اسم الزبون.');
+  if(!nearOk('cust',customer,f,t=>{nearSync('s');bad('#s-cust',t);}))return;
   if(sMode==='cash')paid=amount;
   if(!sureOk(f,prod?'#s-unit':'#s-amt',amount,'#s-date',date))return;
   if(sMode!=='cash'&&!overOk(f,'#s-paid',paid,amount))return;
@@ -2196,6 +2198,7 @@ onSubmit('#f-purchase',async e=>{
   if(paidRaw&&!(paid>=0))return bad('#p-paid','المبلغ المدفوع غير صحيح.');
   if(!sureOk(f,prod?'#p-unit':'#p-amt',amount,'#p-date',date))return;
   if(!overOk(f,'#p-paid',paid,amount))return;
+  if(supplier&&!nearOk('supp',supplier,f,t=>{nearSync('p');bad('#p-supp',t);}))return;
   if(!dupOk(f,'purchases',{date:date,supplier:supplier,product:prod,qty:prod?qty:0,desc:desc,amount:amount},['date','supplier','product','qty','desc','amount'],'نفس عملية الشراء'))return;
   delete f.dataset.over;
   try{
@@ -2588,14 +2591,18 @@ function pickParty(k){
   return c;
 }
 // «+ زبون / + مورّد» opens the small add form above the list
-function addForm(k,open){const f=$('#'+k+'-form');f.hidden=!open;$('#'+k+'-add').setAttribute('aria-expanded',String(open));if(open)$('#'+k+'-name').focus();}
+function addForm(k,open){const f=$('#'+k+'-form');f.hidden=!open;delete f.dataset.near;clearErrs(f);$('#'+k+'-add').setAttribute('aria-expanded',String(open));if(open)$('#'+k+'-name').focus();}
 KS.forEach(k=>{
   const K=KINDS[k];
   onSubmit('#'+k+'-form',async e=>{
     e.preventDefault();if(!guard())return;
     const name=norm($('#'+k+'-name').value),phone=norm($('#'+k+'-phone').value);
-    if(!name)return bad('#'+k+'-name',K.needName);
-    {const m=sameAs(partyList(k),name);if(m)return bad('#'+k+'-name',m.name===name?K.dup:K.dup.replace(/\.$/,' باسم «'+m.name+'».'));}
+    // the error stays under the name; a name already in the book is refused, one very close to it is asked about once
+    const f=$('#'+k+'-form'),inp=$('#'+k+'-name'),say=msg=>{clearErrs(f);fieldErr(inp,msg);inp.focus();return false;};
+    if(!name)return say(K.needName);
+    {const m=sameAs(partyList(k),name);if(m)return say(m.name===name?K.dup:K.dup.replace(/\.$/,' باسم «'+m.name+'».'));}
+    if(!nearOk(k,name,f,say))return;
+    delete f.dataset.near;clearErrs(f);
     try{await addDoc(K.people,{name:name,phone:phone});$('#'+k+'-name').value='';$('#'+k+'-phone').value='';addForm(k,false);toast(K.added+name);}
     catch(err){saveFailed(err);}
   });
@@ -2858,6 +2865,7 @@ onSubmit('#f-ed',async e=>{
         if(paidRaw&&!(paid>=0))return bad('#ed-paid','المبلغ المدفوع غير صحيح.');
         // a sale that has a customer keeps one, and a purchase its supplier: clearing the name would drop the debt from the account
         if(!party&&it.rec[K.key])return bad('#ed-party',K.needName);
+        if(party!==it.rec[K.key]&&!nearOk(it.k,party,$('#f-ed'),t=>bad('#ed-party',t)))return;
         if(paid>0&&!party)return bad('#ed-party',it.k==='cust'?'البيع بدون زبون يُعتبر نقدًا مدفوعًا كاملًا. اكتب اسم الزبون ليُسجَّل المدفوع في حسابه.':'اكتب اسم المورّد ليُسجَّل المدفوع في حسابه.');
         if(!overOk($('#f-ed'),'#ed-paid',paid,amount))return;
         if(it.k==='cust'){const n=returnedOver(it.rec,{customer:party,product:prod,qty:qty});
@@ -3171,6 +3179,17 @@ $('#cmd-sug').addEventListener('click',e=>{const x=e.target.closest('button');if
 $('#cmd').addEventListener('input',()=>cmdSug(null));
 document.addEventListener('click',e=>{if(!e.target.closest('#cmd-sug')&&!e.target.closest('#f-cmd'))cmdSug(null);});
 /* a new name in a sale or purchase that is close to a registered one: «اسم جديد. هل تقصد: سالم؟» */
+/* a new name very close to one in the book, or only a part of it («امامه» for «أمامة ممين»), is most
+   likely the same person: asked about once, and saved as a new person only on a clear second press */
+function nearOk(k,name,form,say){
+  const L=partyList(k);if(!name||L.some(c=>c.name===name))return true;
+  const w=nrm(name).split(' '),part=L.filter(c=>{const v=nrm(c.name).split(' ');return w.every(x=>v.includes(x))||v.every((x,i)=>w[i]===x);});
+  const m=part.concat(nearNames([k],name).filter(x=>x.sc>=.75&&!part.some(c=>c.name===x.name))).slice(0,3);
+  if(!m.length||(form.dataset.near===name&&Date.now()-Number(form.dataset.nearAt)>600))return true;
+  if(form.dataset.near!==name){form.dataset.near=name;form.dataset.nearAt=String(Date.now());}
+  say('في الدفتر اسم قريب: '+m.map(x=>'«'+x.name+'»').join('، ')+'. إن كان شخصًا آخر اضغط الزر مرة أخرى.');
+  return false;
+}
 function nearSync(pre){
   const inp=$(pre==='s'?'#s-cust':'#p-supp'),b=$('#'+pre+'-near'),k=pre==='s'?'cust':'supp',v=norm(inp.value);
   const on=v&&!(pre==='p'&&pMode==='cash')&&!partyList(k).some(c=>c.name===v),same=on&&sameAs(partyList(k),v);
