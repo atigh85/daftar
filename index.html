@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-28 11:43";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-28 13:19";</script>
 <!-- the fonts live with the app (fonts/), so the first screen is drawn in them from the start, also offline -->
 <link rel="preload" href="fonts/plex-ar-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/plex-ar-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -976,6 +976,7 @@ setTimeout(show,700);(function f(){if(done)return;var ih=window.innerHeight;if(i
   <p style="margin:0;font-weight:700;color:var(--good)" id="rs-new"></p>
   <p style="margin:0">ستحلّ محلّ ما في التطبيق الآن:</p>
   <p style="margin:0;font-weight:700;color:var(--bad)" id="rs-cur"></p>
+  <p class="note" style="margin:0">ما في التطبيق الآن يُحفظ، وتقدر ترجع إليه بعد الاسترجاع من «الإعدادات».</p>
   <div class="actions rs-actions">
     <button class="btn" type="button" id="rs-ok">استرجع البيانات</button>
     <button class="btn ghost" type="button" id="rs-cancel">إلغاء</button>
@@ -1022,7 +1023,7 @@ setTimeout(show,700);(function f(){if(done)return;var ih=window.innerHeight;if(i
     <label class="f" id="ed-party-w"><span id="ed-party-l"></span><input type="text" id="ed-party" autocomplete="off"></label>
     <label class="f" id="ed-desc-w"><span id="ed-desc-l">البيان</span><input type="text" id="ed-desc"></label>
     <label class="f" id="ed-amt-w"><span id="ed-amt-l"></span><input class="amt" type="text" inputmode="decimal" id="ed-amt"></label>
-    <label class="f" id="ed-paid-w">المدفوع الآن (اختياري)<input class="amt" type="text" inputmode="decimal" id="ed-paid" placeholder="0"></label>
+    <label class="f" id="ed-paid-w"><span id="ed-paid-l">المدفوع الآن (اختياري)</span><input class="amt" type="text" inputmode="decimal" id="ed-paid" placeholder="0"></label>
     <label class="f" id="ed-phone-w">الهاتف (اختياري)<input type="text" inputmode="tel" id="ed-phone" style="direction:ltr;text-align:right"></label>
     <div class="actions" style="justify-content:flex-end">
       <button class="btn ghost small danger" type="button" id="ed-del" style="margin-inline-end:auto">حذف</button>
@@ -1102,7 +1103,7 @@ const fq=q=>Number(q||0).toLocaleString('en-US',{maximumFractionDigits:2});
 const docDesc=(r,word)=>r.product?r.product+' × '+fq(r.qty)+(r.desc?' - '+r.desc:''):(r.desc||word||'');
 
 /* ---------- storage ---------- */
-const KEY='daftar-data-v1',SNAP='daftar-snaps';
+const KEY='daftar-data-v1',SNAP='daftar-snaps',BEFORE='daftar-before';
 let lowSpace=false; // set when old daily copies had to be dropped; cleared by an outside backup
 function setSync(text,warn){const el=$('#sync');el.textContent=text;el.classList.toggle('warn',!!warn);}
 function persist(){
@@ -1116,7 +1117,7 @@ function persist(){
   if(!ok){
     let a=getSnaps();
     while(!ok&&a.length){a.shift();freed=true;try{localStorage.setItem(SNAP,JSON.stringify(a));}catch(e){}ok=put();}
-    if(!ok){try{localStorage.removeItem(SNAP);}catch(e){}freed=true;ok=put();}
+    if(!ok){try{localStorage.removeItem(SNAP);localStorage.removeItem(BEFORE);}catch(e){}freed=true;ok=put();}
   }
   if(ok){
     if(freed&&!lowSpace)setTimeout(()=>toast('مساحة الحفظ على الهاتف شبه ممتلئة، فحُذفت نسخ يومية قديمة. نزّل نسخة احتياطية من الإعدادات لحفظ بياناتك.',true),3400);
@@ -1493,7 +1494,7 @@ function renderSummary(){
   // what is still unpaid on the sales (purchases) themselves: payments go first to a «دين سابق»
   // (as in the monthly report), so what is left of it is taken out of the person's balance
   const docsDue=k=>{const K=KINDS[k],at={};state[K.pays].forEach(p=>{if(p.atSale&&p[K.key])at[p[K.key]]=(at[p[K.key]]||0)+cents(p.amount);});
-    return partyList(k).reduce((t,c)=>{const left=Math.max(0,c.open-(c.credit-(at[c.name]||0)));return t+Math.max(0,c.bal-left);},0);};
+    return partyList(k).reduce((t,c)=>{const left=Math.max(0,(c.open||0)-(c.credit-(at[c.name]||0)));return t+Math.max(0,c.bal-left);},0);};
   // collected: in «الكل» what customers no longer owe; in the month what came in against the month's sales
   const paidP=M_?sumC(state.spays.filter(inM))+sumC(purch.filter(r=>!r.supplier)):paid;
   const ps=M_?(s>0?Math.max(0,Math.min(100,Math.round(got*100/s))):0):pct(s,docsDue('cust')),pp=pct(p,docsDue('supp')),ppP=M_?(p>0?Math.max(0,Math.min(100,Math.round(paidP*100/p))):0):pp;
@@ -2169,7 +2170,7 @@ onSubmit('#f-sale',async e=>{
     if(customer)rec.customer=customer;
     if(prod){rec.product=prod;rec.qty=qty;}
     await addDoc('sales',rec);
-    if(paid>0)await addDoc('payments',{date:date,customer:customer,desc:(sMode==='cash'?'نقدًا عند البيع: ':'دفعة عند البيع: ')+docDesc(rec),atSale:true,amount:paid,createdAt:t+1});
+    if(paid>0)await addDoc('payments',{date:date,customer:customer,desc:(sMode==='cash'?CASH_AT:'دفعة عند البيع: ')+docDesc(rec),atSale:true,amount:paid,createdAt:t+1});
     ['#s-prod','#s-qty','#s-unit','#s-cust','#s-desc','#s-amt','#s-paid'].forEach(s=>{$(s).value='';});formSync.s();
     closeDialog($('#sh-sale'));done('حُفظ البيع',(customer||'بيع نقدًا')+' · '+fmt(cents(amount)),customer?{label:'إرسال الإيصال',fn:()=>buildReceipt(customer,rec,paid)}:null);
   }catch(err){saveFailed(err);}
@@ -2729,6 +2730,8 @@ document.addEventListener('click',async e=>{
   if(ep){openEditParty(ep.dataset.editparty);return;}
   const b=e.target.closest('[data-del]');
   if(!b)return;
+  if(b.dataset.del==='sales'){const r=state.sales.find(x=>x.id===b.dataset.id),n=r?returnedOver(r):0;
+    if(n){bad('#ed-prod','لهذا البيع مرتجع مسجَّل («'+r.product+'»، الكمية '+fq(n)+'). احذف المرتجع أولًا من صفحة الزبون، ثم احذف البيع.');return;}}
   if(!b.dataset.armed){
     b.dataset.armed='1';b.textContent='تأكيد الحذف';b.classList.add('armed');
     setTimeout(()=>{if(b.isConnected&&!b.disabled){delete b.dataset.armed;b.textContent='حذف';b.classList.remove('armed');}},3500);
@@ -2753,6 +2756,20 @@ document.addEventListener('click',async e=>{
 /* ---------- editing saved entries ---------- */
 const COLKIND={sales:'cust',payments:'cust',purchases:'supp',spays:'supp'};
 let edItem=null;
+const CASH_AT='نقدًا عند البيع: ';
+$('#f-ed').addEventListener('input',e=>{
+  if(!edItem||!edItem.follow)return;
+  if(e.target.id==='ed-paid'){edItem.follow=false;$('#ed-paid-l').textContent='المدفوع الآن (اختياري)';return;}
+  const v=$('#ed-amt').value;if(parseAmount(v)>0)$('#ed-paid').value=v;
+});
+/* what a customer returned of a product must still be covered by what they bought once this sale is
+   changed (or deleted: no next); gives the returned quantity when it no longer would be */
+function returnedOver(rec,next){
+  const c=rec.customer,p=rec.product;if(!c||!p)return 0;
+  const sum=col=>state[col].filter(x=>x.customer===c&&x.product===p).reduce((t,x)=>t+Number(x.qty||0),0);
+  const ret=sum('returns'),sold=sum('sales');if(!ret||sold<ret-1e-9)return 0;
+  return sold-Number(rec.qty||0)+(next&&next.customer===c&&next.product===p?next.qty:0)<ret-1e-9?ret:0;
+}
 // the payment recorded together with a sale or purchase ("المدفوع الآن")
 function linkedPay(k,rec){
   const K=KINDS[k],party=rec[K.key];
@@ -2769,10 +2786,13 @@ function openEdit(col,id){
   const r=state[col].find(x=>x.id===id),k=COLKIND[col];if(!r||!k)return;
   const K=KINDS[k],isDoc=col===K.docs,at=!!r.atSale||String(r.desc||'').indexOf('دفعة عند')===0;
   const lp=isDoc?linkedPay(k,r):null;
-  edItem={mode:isDoc?'doc':'pay',k:k,col:col,id:id,rec:r,at:at,linked:lp};
+  // a sale made «نقدًا» is paid in full: while its paid field is not touched, it follows the total
+  const cash=!!lp&&String(lp.desc||'').indexOf(CASH_AT)===0&&cents(lp.amount)===cents(r.amount);
+  edItem={mode:isDoc?'doc':'pay',k:k,col:col,id:id,rec:r,at:at,linked:lp,cash:cash,follow:cash};
+  $('#ed-paid-l').textContent=cash?'المدفوع (نقدًا، يتبع الإجمالي)':'المدفوع الآن (اختياري)';
   $('#ed-title').textContent=isDoc?(k==='cust'?'تعديل عملية بيع':'تعديل عملية شراء'):'تعديل دفعة';
   edShow('#ed-date-w',true);edShow('#ed-party-w',isDoc);edShow('#ed-desc-w',isDoc||!at);edShow('#ed-amt-w',true);edShow('#ed-paid-w',isDoc);edShow('#ed-phone-w',false);
-  $('#ed-party-l').textContent=K.nameLabel+(k==='supp'?' (اختياري)':'');
+  $('#ed-party-l').textContent=K.nameLabel+(k==='supp'&&!r.supplier?' (اختياري)':'');
   $('#ed-amt-l').textContent=isDoc?(k==='cust'?'قيمة البيع':'قيمة الشراء'):'مبلغ الدفعة';
   $('#ed-date').value=r.date||today();$('#ed-party').value=r[K.key]||'';
   $('#ed-desc').value=isDoc?(r.desc||''):((at||r.desc==='دفعة')?'':(r.desc||''));
@@ -2823,7 +2843,7 @@ onSubmit('#f-ed',async e=>{
     }else{
       const date=$('#ed-date').value,desc=norm($('#ed-desc').value);
       let amount=parseAmount($('#ed-amt').value),qty=0;
-      const prod=it.mode==='doc'?norm($('#ed-prod').value):'';
+      const prod=it.mode==='doc'?knownName(state.products,norm($('#ed-prod').value)):'';
       if(prod&&it.k==='cust'&&isRaw(prod))return bad('#ed-prod','«'+prod+'» مادة أولية ولا تُباع.');
       if(prod){const q=readQU('ed');if(q.err)return bad(q.sel,q.err);qty=q.qty;amount=q.total;}
       if(!date)return bad('#ed-date','اختر التاريخ.');
@@ -2832,14 +2852,16 @@ onSubmit('#f-ed',async e=>{
       if(it.mode==='pay'){
         await updDoc(it.col,it.id,{date:date,amount:amount,desc:it.at?it.rec.desc:(desc||'دفعة')});
       }else{
-        const party=norm($('#ed-party').value);
-        const paidRaw=$('#ed-paid').value.trim(),paid=paidRaw?parseAmount(paidRaw):0;
+        const party=knownName(partyList(it.k),norm($('#ed-party').value));
+        const paidRaw=$('#ed-paid').value.trim(),paid=it.follow?amount:paidRaw?parseAmount(paidRaw):0;
         if(!desc&&!prod)return bad('#ed-desc','اكتب البيان، أو اختر منتجًا.');
         if(paidRaw&&!(paid>=0))return bad('#ed-paid','المبلغ المدفوع غير صحيح.');
-        // a sale that has a customer keeps one: clearing the name would drop the debt from the account
-        if(!party&&it.k==='cust'&&it.rec.customer)return bad('#ed-party','اكتب اسم الزبون.');
+        // a sale that has a customer keeps one, and a purchase its supplier: clearing the name would drop the debt from the account
+        if(!party&&it.rec[K.key])return bad('#ed-party',K.needName);
         if(paid>0&&!party)return bad('#ed-party',it.k==='cust'?'البيع بدون زبون يُعتبر نقدًا مدفوعًا كاملًا. اكتب اسم الزبون ليُسجَّل المدفوع في حسابه.':'اكتب اسم المورّد ليُسجَّل المدفوع في حسابه.');
         if(!overOk($('#f-ed'),'#ed-paid',paid,amount))return;
+        if(it.k==='cust'){const n=returnedOver(it.rec,{customer:party,product:prod,qty:qty});
+          if(n)return bad(party!==it.rec.customer?'#ed-party':prod!==it.rec.product?'#ed-prod':'#ed-qty','سُجّل مرتجع من هذا البيع («'+it.rec.product+'»، الكمية '+fq(n)+'). عدّل المرتجع أو احذفه أولًا من صفحة الزبون.');}
         if(prod&&it.k==='cust'&&!stockOk($('#f-ed'),'#ed-qty',prod,qty,it.id))return;
         delete $('#f-ed').dataset.over;delete $('#f-ed').dataset.stock;
         if(party)await ensureParty(it.k,party);
@@ -2847,7 +2869,7 @@ onSubmit('#f-ed',async e=>{
         const patch={date:date,desc:desc,amount:amount,product:prod,qty:prod?qty:0};patch[K.key]=party;
         await updDoc(it.col,it.id,patch);
         // keep the payment made with this sale or purchase in step with it
-        const lp=it.linked,payDesc='دفعة '+K.atWord+': '+docDesc(patch);
+        const lp=it.linked,payDesc=(it.cash&&paid===amount?CASH_AT:'دفعة '+K.atWord+': ')+docDesc(patch);
         if(lp&&paid>0){const q={date:date,amount:paid,desc:payDesc,atSale:true};q[K.key]=party;await updDoc(K.pays,lp.id,q);}
         else if(lp){await delDoc(K.pays,lp.id);}
         else if(paid>0){const q={date:date,amount:paid,desc:payDesc,atSale:true,createdAt:(it.rec.createdAt||Date.now())+1};q[K.key]=party;await addDoc(K.pays,q);}
@@ -3266,10 +3288,29 @@ function dailySnapshot(){
   a.push({day:today(),data:raw});a=a.slice(-7);
   while(a.length){try{localStorage.setItem(SNAP,JSON.stringify(a));break;}catch(e){a.shift();}}
 }
+/* what was in the app just before the last restore, with its backup marks, so a wrong restore can be taken back */
+const MARKS=['daftar-added','daftar-dirty','daftar-exported','daftar-outside'];
+function getBefore(){try{const b=JSON.parse(localStorage.getItem(BEFORE)||'null');return b&&b.data?b:null;}catch(e){return null;}}
+function keepBefore(){
+  try{
+    const o={settings:state.settings},m={};COLS.forEach(c=>{o[c]=state[c];});MARKS.forEach(k=>{m[k]=localStorage.getItem(k);});
+    const b={at:Date.now(),data:JSON.stringify(o),marks:m},raw=JSON.stringify(b);
+    // no room: the oldest daily copies give way, one by one
+    for(let a=getSnaps();;a.shift()){try{localStorage.setItem(BEFORE,raw);return b;}catch(e){if(!a.length)return null;localStorage.setItem(SNAP,JSON.stringify(a.slice(1)));}}
+  }catch(e){return null;}
+}
+function backToBefore(b){
+  let v=null;try{v=JSON.parse(b.data);}catch(e){}
+  if(!v){toast('تعذّر الرجوع إلى البيانات السابقة.',true);return;}
+  applyRestore(v,'رجعت بياناتك كما كانت قبل الاسترجاع.');
+  try{MARKS.forEach(k=>{if(b.marks&&b.marks[k]!=null)localStorage.setItem(k,b.marks[k]);else localStorage.removeItem(k);});}catch(e){}
+  bannerCheck();
+}
+const beforeWhen=b=>{const d=new Date(b.at),z=n=>String(n).padStart(2,'0');return arDate(d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()))+'، '+z(d.getHours())+':'+z(d.getMinutes());};
 function renderSnaps(){
-  const a=getSnaps().slice().reverse();
-  $('#snap-sel').innerHTML=a.length?a.map(x=>'<option value="'+esc(x.day)+'">بداية يوم '+esc(arDate(x.day))+'</option>').join(''):'<option value="">لا توجد نسخ يومية بعد</option>';
-  $('#snap-load').disabled=!a.length;
+  const a=getSnaps().slice().reverse(),bf=getBefore();
+  $('#snap-sel').innerHTML=(bf?'<option value="before">قبل آخر استرجاع ('+esc(beforeWhen(bf))+')</option>':'')+(a.length?a.map(x=>'<option value="'+esc(x.day)+'">بداية يوم '+esc(arDate(x.day))+'</option>').join(''):bf?'':'<option value="">لا توجد نسخ يومية بعد</option>');
+  $('#snap-load').disabled=!a.length&&!bf;
 }
 function bannerCheck(){
   if(!LOCAL)return;
@@ -3287,12 +3328,13 @@ function bannerCheck(){
   $('#lowslot').hidden=!$('#bk-banner').hidden;
   fitRecent();
 }
+const bkName=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return 'نسخة احتياطية - دفتر التجارة '+today()+' '+z(d.getHours())+'-'+z(d.getMinutes())+'.json';};
 async function exportBackup(forIcon){
   const o={app:'daftar',version:2,saved:today(),settings:state.settings};COLS.forEach(c=>{o[c]=state[c];});
   // a copy made to move into the re-added app: restoring it there marks the new icon as done
   if(forIcon===true)o.iconVer=ICON_VER;
   // a share closed without sending is not a backup: nothing is marked
-  if(await saveFile('نسخة احتياطية - دفتر التجارة.json',new Blob([JSON.stringify(o)]))===false)return false;
+  if(await saveFile(bkName(),new Blob([JSON.stringify(o)]))===false)return false;
   try{localStorage.setItem('daftar-exported',today());localStorage.setItem(OUTK,today());}catch(e){}clearUnsaved();
   if(lowSpace){lowSpace=false;setSync('محفوظ على هذا الجهاز');}
   bannerCheck();
@@ -3389,17 +3431,23 @@ function backupBad(v){
   }
   return v.settings!==undefined&&(typeof v.settings!=='object'||Array.isArray(v.settings));
 }
-function askRestore(v,from,msg){
+function askRestore(v,from,msg,back){
   if(backupBad(v)){toast('هذه النسخة فيها بيانات تالفة، فلم تُسترجع ولم يتغيّر شيء. جرّب نسخة أخرى.',true);return;}
   if(!hasData()){applyRestore(v,msg);return;}
-  pendingRestore={v:v,msg:msg};
+  pendingRestore={v:v,msg:msg,back:back};
   $('#rs-from').textContent=from;
   $('#rs-new').textContent=countLine(v);
   const cur={};COLS.forEach(c=>{cur[c]=state[c];});
   $('#rs-cur').textContent=countLine(cur);
   openDialog($('#rs'));
 }
-$('#rs-ok').addEventListener('click',()=>{const it=pendingRestore;pendingRestore=null;closeDialog($('#rs'));if(it)applyRestore(it.v,it.msg);});
+$('#rs-ok').addEventListener('click',()=>{
+  const it=pendingRestore;pendingRestore=null;closeDialog($('#rs'));if(!it)return;
+  const b=keepBefore();
+  if(it.back)backToBefore(it.back);else applyRestore(it.v,it.msg);
+  if(b)undoToast(it.back?'رجعت بياناتك كما كانت.':'استُرجعت النسخة.',()=>backToBefore(b));
+  else toast('استُرجعت النسخة، لكن مساحة الهاتف لم تتّسع لحفظ ما كان قبلها.',true);
+});
 $('#rs-cancel').addEventListener('click',()=>{pendingRestore=null;closeDialog($('#rs'));toast('لم يتغيّر شيء.');});
 $('#bk-load').addEventListener('click',()=>$('#bk-file').click());
 $('#bk-file').addEventListener('change',async e=>{
@@ -3411,7 +3459,9 @@ $('#bk-file').addEventListener('change',async e=>{
   askRestore(v,'الملف «'+f.name+'»'+(v.saved?' المحفوظ في '+arDate(v.saved):''),'استُرجعت البيانات من النسخة: '+countLine(v));
 });
 $('#snap-load').addEventListener('click',()=>{
-  const day=$('#snap-sel').value,sn=getSnaps().find(x=>x.day===day);
+  const day=$('#snap-sel').value;
+  if(day==='before'){const b=getBefore();if(!b)return;restoreSaved='';let o=null;try{o=JSON.parse(b.data);}catch(e){}if(o)askRestore(o,'ما كان في التطبيق قبل آخر استرجاع','',b);return;}
+  const sn=getSnaps().find(x=>x.day===day);
   if(!sn)return;
   restoreSaved='';
   let v=null;try{v=JSON.parse(sn.data);}catch(e){toast('تعذّر استرجاع هذه النسخة: ملفها في الهاتف تالف. اختر نسخة يوم آخر، أو استرجع من ملف نسخة احتياطية.',true);return;}
