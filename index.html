@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-31 11:01";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-31 12:48";</script>
 <!-- the fonts live with the app (fonts/), so the first screen is drawn in them from the start, also offline -->
 <link rel="preload" href="fonts/plex-ar-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/plex-ar-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -332,13 +332,14 @@ dialog{border:1px solid var(--line);border-radius:24px;background:var(--surface)
 dialog::backdrop{background:rgba(10,20,50,.5)}
 dialog form{display:flex;flex-direction:column;gap:12px}
 dialog h2{margin:0;font-size:19px}
-#rs,#mb{display:none;flex-direction:column;gap:10px}
-#rs[open],#mb[open]{display:flex}
+#rs,#mb,#cl{display:none;flex-direction:column;gap:10px}
+#rs[open],#mb[open],#cl[open]{display:flex}
 #mb .mbic{width:46px;height:46px;border-radius:16px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
 #mb .mbic svg{width:24px;height:24px}
 .cmdsug b{font-weight:700}
-.rs-actions{margin-top:6px}
+.rs-actions{margin-top:6px;align-items:stretch}
 .rs-actions .btn{flex:1;min-height:48px}
+.btn.rcbtn{width:100%;min-height:46px;color:var(--good);border-color:var(--good)}
 #toast{position:fixed;inset-inline:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:40;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:16px;box-shadow:0 10px 30px rgba(10,20,50,.3);text-align:center;font-size:15px;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .2s,visibility 0s linear .2s}
 #toast.show{opacity:1;visibility:visible;transition:opacity .2s}
 #toast.act{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:start}
@@ -520,8 +521,8 @@ section#v-home{gap:10px}
 .pl .sub{font-size:13px;padding-inline-start:14px;border-top-style:dashed}
 .chl{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
-.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips button{min-height:42px;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .effect{background:var(--bg);border-radius:16px;padding:10px 12px;font-size:13px;line-height:1.8}
 .effect b{font-family:var(--font-num)}
 .effect .l{color:var(--bad)}.effect .g{color:var(--good)}
@@ -623,6 +624,7 @@ details.help dd{margin:0;font-size:15px;color:var(--muted);line-height:1.6}
 .pmenu button+button{border-top:1px solid var(--line);border-radius:0 0 10px 10px}
 .pmenu button:active{background:var(--accent-soft)}
 .it .nw{white-space:nowrap}
+.it .oth{display:block}
 .pbar{display:block;height:4px;border-radius:4px;background:var(--line);margin:5px 0 3px;overflow:hidden;max-width:180px}
 .pbar i{display:block;height:100%;border-radius:4px;background:var(--good)}
 #cust-index .sortseg,#supp-index .sortseg{margin:0}
@@ -658,8 +660,8 @@ details.help dd{margin:0;font-size:15px;color:var(--muted);line-height:1.6}
 #okmark.act{pointer-events:auto}
 #okmark .okact{background:var(--wa);color:#fff;border:0;box-shadow:none;margin-top:8px;min-height:46px;display:inline-flex;align-items:center;gap:8px;padding-inline:18px;font-size:16px}
 #okmark small{color:var(--muted);font-size:13px}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #okmark .okact{color:#052e16}}
-:root[data-theme="dark"] #okmark .okact{color:#052e16}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #okmark .okact,:root:not([data-theme="light"]) .btn.wa-go{color:#052e16}}
+:root[data-theme="dark"] #okmark .okact,:root[data-theme="dark"] .btn.wa-go{color:#052e16}
 #okmark .ck{stroke-dasharray:40;stroke-dashoffset:40;animation:okdraw .35s .08s ease forwards}
 #okmark.out{opacity:0;transition:opacity .3s ease}
 @keyframes okin{from{opacity:0}}
@@ -764,14 +766,14 @@ setTimeout(show,700);(function f(){if(done)return;var ih=window.innerHeight;if(i
   <!-- المبيعات -->
   <section class="view" id="v-sales">
     <div class="vhead"><h2>المبيعات</h2><button class="btn" type="button" id="add-sale">+ بيع جديد</button></div>
-    <input type="search" id="sales-q" placeholder="بحث بالمنتج أو الزبون أو البيان" aria-label="بحث في المبيعات">
+    <input type="search" id="sales-q" placeholder="بحث بالمنتج أو الزبون أو المبلغ" aria-label="بحث في المبيعات">
     <div id="sales-list"></div>
   </section>
 
   <!-- المشتريات -->
   <section class="view" id="v-purchases">
     <div class="vhead"><h2>المشتريات</h2><div class="vacts"><button class="btn ghost" type="button" id="add-expense">+ مصروف</button><button class="btn" type="button" id="add-purchase">+ شراء</button></div></div>
-    <input type="search" id="purch-q" placeholder="بحث بالمنتج أو المورّد أو البيان" aria-label="بحث في المشتريات">
+    <input type="search" id="purch-q" placeholder="بحث بالمنتج أو المورّد أو المبلغ" aria-label="بحث في المشتريات">
     <div id="purch-list"></div>
   </section>
 
@@ -967,11 +969,12 @@ setTimeout(show,700);(function f(){if(done)return;var ih=window.innerHeight;if(i
     <details class="help"><summary>كيف أستعمل الدفتر</summary>
       <dl>
         <dt>بيع</dt><dd>«+ بيع»، اختر «نقدًا» أو «بالدين»، ثم المنتج والكمية. أو اكتب في خانة الأوامر: «بعت لمحمد 3 عطر عود بخمسة آلاف للحبة».</dd>
-        <dt>دفعة من زبون</dt><dd>«+ دفعة»، أو اكتب: «محمد دفع 10 آلاف».</dd>
+        <dt>دفعة من زبون</dt><dd>«+ دفعة»، أو اكتب: «محمد دفع 10 آلاف». إن سُجّلت على اسم خطأ، اضغطها في حسابه وصحّح الاسم.</dd>
         <dt>قُبض %</dt><dd>كم قبضت من مبيعاتك، نقدًا أو بدفعات.</dd>
         <dt>الربح</dt><dd>المبيعات ناقص تكلفة ما بعته والمصاريف. اضغطه لترى التفصيل وتقارير الشهور.</dd>
         <dt>كشف الحساب</dt><dd>كل حركات الزبون والرصيد بعد كل حركة.</dd>
         <dt>فاتورة الدين</dt><dd>ما اشتراه الزبون وما دفعه والباقي عليه/ها. الاثنان في «إرسال» بصفحة الزبون.</dd>
+        <dt>إيصال البيع</dt><dd>بعد حفظ البيع، أو لاحقًا: اضغط البيع ثم «إرسال الإيصال».</dd>
         <dt>مرتجع وخصم</dt><dd>في صفحة الزبون، تحت «المزيد».</dd>
         <dt>تسوية</dt><dd>في صفحة المنتج: اكتب الموجود فعلًا بعد العدّ، والتطبيق يصحّح المخزون.</dd>
         <dt>دين سابق</dt><dd>ما كان على الزبون أو لك عند المورّد قبل بداية الدفتر.</dd>
@@ -1042,12 +1045,14 @@ setTimeout(show,700);(function f(){if(done)return;var ih=window.innerHeight;if(i
 <dialog id="ed">
   <form id="f-ed" novalidate>
     <h2 id="ed-title"></h2>
+    <button class="btn ghost rcbtn" type="button" id="ed-rc" hidden>إرسال الإيصال</button>
     <label class="f" id="ed-date-w">التاريخ<input type="date" id="ed-date"></label>
     <label class="f" id="ed-prod-w">المنتج (اختياري)<input type="text" id="ed-prod" autocomplete="off"></label>
     <p class="phint" id="ed-hint" hidden></p>
     <label class="f pq" id="ed-qty-w">الكمية<input class="amt" type="text" inputmode="decimal" id="ed-qty"></label>
     <label class="f pq" id="ed-unit-w"><span id="ed-unit-l">سعر الوحدة</span><input class="amt" type="text" inputmode="decimal" id="ed-unit"></label>
     <label class="f" id="ed-party-w"><span id="ed-party-l"></span><input type="text" id="ed-party" autocomplete="off"></label>
+    <p class="phint" id="ed-pnote" hidden></p>
     <label class="f" id="ed-desc-w"><span id="ed-desc-l">البيان</span><input type="text" id="ed-desc"></label>
     <label class="f" id="ed-amt-w"><span id="ed-amt-l"></span><input class="amt" type="text" inputmode="decimal" id="ed-amt"></label>
     <label class="f" id="ed-paid-w"><span id="ed-paid-l">المدفوع الآن (اختياري)</span><input class="amt" type="text" inputmode="decimal" id="ed-paid" placeholder="0"></label>
@@ -1058,6 +1063,15 @@ setTimeout(show,700);(function f(){if(done)return;var ih=window.innerHeight;if(i
       <button class="btn small" type="submit">حفظ التعديل</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="cl" aria-labelledby="cl-t" aria-describedby="cl-d">
+  <h2 id="cl-t"></h2>
+  <p id="cl-d" style="margin:0"></p>
+  <div class="actions rs-actions">
+    <button class="btn" type="button" id="cl-stay">أكمل الكتابة</button>
+    <button class="btn ghost danger" type="button" id="cl-go">أغلق بلا حفظ</button>
+  </div>
 </dialog>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1134,6 +1148,7 @@ const docDesc=(r,word)=>r.product?r.product+' × '+fq(r.qty)+(r.desc?' - '+r.des
 
 /* ---------- storage ---------- */
 const KEY='daftar-data-v1',SNAP='daftar-snaps',BEFORE='daftar-before';
+let saveBad=false; // the last change is not on the phone: no «حُفظ» and no «تراجع» over the warning
 let lowSpace=false; // set when old daily copies had to be dropped; cleared by an outside backup
 function setSync(text,warn){const el=$('#sync');el.textContent=text;el.classList.toggle('warn',!!warn);}
 function persist(){
@@ -1149,6 +1164,7 @@ function persist(){
     while(!ok&&a.length){a.shift();freed=true;try{localStorage.setItem(SNAP,JSON.stringify(a));}catch(e){}ok=put();}
     if(!ok){try{localStorage.removeItem(SNAP);localStorage.removeItem(BEFORE);}catch(e){}freed=true;ok=put();}
   }
+  saveBad=!ok;
   if(ok){
     if(freed&&!lowSpace)setTimeout(()=>toast('مساحة الحفظ على الهاتف شبه ممتلئة، فحُذفت نسخ يومية قديمة. نزّل نسخة احتياطية من الإعدادات لحفظ بياناتك.',true),3400);
     if(freed)lowSpace=true;
@@ -1652,9 +1668,16 @@ function docRow(col,k,r){
   }else{n=party?esc(party):(col==='sales'?'بيع نقدًا':'بدون مورّد');d=esc(r.desc);}
   return '<button class="it" type="button" data-edit="'+col+'" data-id="'+esc(r.id)+'"><span class="m"><span class="n">'+n+'</span><span class="d">'+d+'</span></span><span class="a">'+amt(a)+paid+'</span></button>';
 }
+/* «7500», «7,500» or the start of it finds the amount in the search of the sales and purchases */
+function amtFinder(q){
+  const n=parseAmount(q),s=toLatin(q).replace(/[,٬\s]/g,'');
+  const a=[isNaN(n)?'':String(n),/^\d+(\.\d*)?$/.test(s)?s:''].filter(Boolean);
+  return r=>a.some(x=>String(r.amount).startsWith(x));
+}
+const toLatin=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g,'.');
 function renderSales(){
   const q=norm($('#sales-q').value);
-  const nq=nrm(q),rows=state.sales.filter(r=>!q||nrm(r.customer||'').includes(nq)||nrm(r.desc||'').includes(nq)||nrm(r.product||'').includes(nq)).sort(byNewest);
+  const nq=nrm(q),byAmt=amtFinder(q),rows=state.sales.filter(r=>!q||byAmt(r)||nrm(r.customer||'').includes(nq)||nrm(r.desc||'').includes(nq)||nrm(r.product||'').includes(nq)).sort(byNewest);
   if(!rows.length){$('#sales-list').innerHTML='<p class="empty">'+(q?'لا توجد نتائج مطابقة.':'لا توجد مبيعات بعد. اضغط «+ بيع جديد» لتسجيل أول عملية.')+'</p>';return;}
   const rt=q?0:sumC(state.returns);
   $('#sales-list').innerHTML=vtotal(rows,['عملية بيع واحدة','عمليتا بيع','عمليات بيع','عملية بيع'])+
@@ -1663,9 +1686,9 @@ function renderSales(){
 }
 function renderPurchases(){
   const q=norm($('#purch-q').value);
-  const nq=nrm(q),rows=state.purchases.filter(r=>!q||nrm(r.supplier||'').includes(nq)||nrm(r.desc||'').includes(nq)||nrm(r.product||'').includes(nq))
+  const nq=nrm(q),byAmt=amtFinder(q),rows=state.purchases.filter(r=>!q||byAmt(r)||nrm(r.supplier||'').includes(nq)||nrm(r.desc||'').includes(nq)||nrm(r.product||'').includes(nq))
     // expenses sit in the same list, marked «مصروف»
-    .concat(state.expenses.filter(r=>!q||nrm(r.kind||'').includes(nq)||nrm(r.desc||'').includes(nq)).map(r=>Object.assign({_exp:true},r))).sort(byNewest);
+    .concat(state.expenses.filter(r=>!q||byAmt(r)||nrm(r.kind||'').includes(nq)||nrm(r.desc||'').includes(nq)).map(r=>Object.assign({_exp:true},r))).sort(byNewest);
   if(!rows.length){$('#purch-list').innerHTML='<p class="empty">'+(q?'لا توجد نتائج مطابقة.':'لا توجد مشتريات بعد. اضغط «+ شراء» لتسجيل أول عملية.')+'</p>';return;}
   const ne=rows.filter(r=>r._exp).length,np=rows.length-ne;
   // with both kinds in the list: one line for each, so neither breaks on a phone
@@ -1743,7 +1766,7 @@ function renderParty(k){
     const w=balanceWords(x.bal,k),cls=x.bal>0?'due':x.bal<0?'adv':'credit';
     return '<button class="it withav" type="button" data-party="'+k+'" data-name="'+esc(x.name)+'">'+avatar(x.name)+'<span class="m"><span class="n">'+esc(x.name)+(x.bal>0?'':' '+w.pill)+'</span>'+
       (x.debit>0?'<span class="pbar"><i style="width:'+Math.min(100,Math.round((x.paid+(x.other||0))/x.debit*100))+'%"></i></span>':'')+
-      '<span class="d"><span class="nw">'+(k==='cust'?'دُفع ':'دفعنا ')+amt(x.paid)+' من '+amt(x.debit)+'</span>'+(x.other?' <span class="nw">· مرتجع وخصم '+amt(x.other)+'</span>':'')+'</span></span>'+
+      '<span class="d"><span class="nw">'+(k==='cust'?'دُفع ':'دفعنا ')+amt(x.paid)+' من '+amt(x.debit)+'</span>'+(x.other?'<span class="nw oth">مرتجع وخصم '+amt(x.other)+'</span>':'')+'</span></span>'+
       '<span class="a"><span class="'+cls+'">'+amt(Math.abs(x.bal))+'</span><small>'+w.label+'</small></span></button>';
   }).join('')+'</div>';
 }
@@ -1836,6 +1859,7 @@ function renderProdDetail(x){
 function openProd(name){curProd=name;clearSearch();if(location.hash!=='#products')location.hash='products';else showTab();window.scrollTo(0,0);}
 /* the green tick after a save: what was saved and, for money, who and how much */
 function done(title,sub,act,ms){
+  if(saveBad)return;
   const host=[...document.querySelectorAll('dialog[open]')].pop()||document.body;
   const old=$('#okmark');if(old)old.remove();
   const o=document.createElement('div');o.id='okmark';o.setAttribute('role','status');
@@ -1914,9 +1938,24 @@ function openParty(k,name){
 let toastT;
 let undoFn=null;
 function undoToast(msg,fn){
+  if(saveBad)return;
   toast(msg);undoFn=fn;const t=$('#toast'),b=document.createElement('button');
   b.type='button';b.className='undo';b.textContent='تراجع';t.appendChild(b);t.classList.add('act');
   clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove('show','act');undoFn=null;},6000);
+}
+/* «تراجع» after an edit too: the lists as they were when the save began. The lists are replaced, never
+   changed in place, so keeping them costs nothing. If anything else was recorded since, nothing is touched. */
+let beforeSave=null;
+const bookNow=()=>({lists:COLS.map(c=>state[c]),reminded:JSON.stringify(state.settings.reminded||{}),cur:Object.assign({},current),prod:curProd});
+function offerUndo(msg){
+  const was=beforeSave,now=COLS.map(c=>state[c]);if(db||!was)return;
+  undoToast(msg,()=>{
+    if(COLS.some((c,i)=>state[c]!==now[i])){toast('سُجّل شيء بعد هذا التعديل، فلم يتغيّر شيء. افتح العملية وصحّحها.',true);return;}
+    COLS.forEach((c,i)=>{state[c]=was.lists[i];});
+    if(state.settings.reminded||was.reminded!=='{}')state.settings.reminded=JSON.parse(was.reminded);
+    Object.assign(current,was.cur);curProd=was.prod;
+    persist();renderAll();if(!saveBad)toast('رجعت كما كانت قبل التعديل.');
+  });
 }
 function toast(msg,err){undoFn=null;$('#toast').classList.remove('act');const t=$('#toast'),dl=[...document.querySelectorAll('dialog[open]')].pop()||document.body;if(t.parentNode!==dl)dl.appendChild(t);t.classList.toggle('in-dlg',dl!==document.body);t.textContent=msg;t.classList.add('show');t.classList.toggle('err',!!err);clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove('show','err');},err?6000:3200);}
 // paying more than the value is allowed (it leaves a credit) but is usually a typo: ask once, accept on the second press
@@ -1990,11 +2029,35 @@ document.addEventListener('input',e=>{const h=e.target.closest&&e.target.closest
 document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.seg.haserr');if(!s)return;s.classList.remove('haserr');const n=s.nextElementSibling;if(n&&n.classList.contains('ferr'))n.remove();});
 function guard(){if(!ready){toast('لحظة، جارٍ تجهيز الحفظ…');return false;}return true;}
 function saveFailed(e){toast(e&&e.code==='quota_exceeded'?'امتلأت مساحة البيانات. احذف سجلات قديمة ثم أعد المحاولة.':'تعذّر الحفظ. قد لا تملك صلاحية التعديل على هذه الصفحة.',true);}
+/* a window with something typed in it is not closed by a stray tap: asked once (✕, «إلغاء», Esc and the phone's back button) */
+const ASK_CLOSE={'sh-sale':'البيع','sh-purchase':'الشراء','sh-pay':'الدفعة','sh-prod':'المنتج','sh-exp':'المصروف','sh-adj':'التسوية','sh-ret':'المرتجع','sh-disc':'الخصم','sh-make':'الإنتاج',ed:'التعديل',settings:'الإعدادات'};
+function formState(d){
+  const v=q=>[...d.querySelectorAll(q)].map(x=>norm(x.value)).filter(Boolean).join('\n');
+  return {text:v('input:not([type=date]):not([type=file]),textarea'),
+    rest:v('input[type=date]')+[...d.querySelectorAll('.chips [aria-pressed="true"]')].map(b=>b.textContent).join()};
+}
+// a date or a kind alone, in a window that is still empty, is not worth a question
+function unsaved(d){
+  if(!d._was||!d.open)return false;
+  const n=formState(d);return n.text!==d._was.text||(!!n.text&&n.rest!==d._was.rest);
+}
+let clFor=null;
+function askClose(d){
+  if(!ASK_CLOSE[d.id]||!unsaved(d)){closeDialog(d);return;}
+  const c=$('#cl');if(c.open)return;
+  clFor=d;
+  $('#cl-t').textContent=d.id==='ed'||d.id==='settings'?'لم يُحفظ التغيير':'لم يُحفظ '+ASK_CLOSE[d.id]+' بعد';
+  if(d.id==='sh-pay'||d.id==='sh-adj')$('#cl-t').textContent='لم تُحفظ '+ASK_CLOSE[d.id]+' بعد';
+  $('#cl-d').textContent='إذا أغلقت النافذة الآن، يضيع ما كُتب فيها.';
+  c.showModal(); // no history step of its own: «back» here means «stay»
+}
+function pushHist(d){d._hist=true;try{history.pushState({dlg:d.id},'');}catch(e){}}
 function openDialog(d){d.querySelectorAll('form').forEach(dupClear);
-  if(!d.open)d.querySelectorAll('form').forEach(f=>{delete f.dataset.big;delete f.dataset.fut;delete f.dataset.over;delete f.dataset.near;delete f.dataset.stock;});
+  if(!d.open)d.querySelectorAll('form').forEach(f=>{delete f.dataset.big;delete f.dataset.fut;delete f.dataset.over;delete f.dataset.near;delete f.dataset.stock;delete f.dataset.loss;delete f.dataset.phone;});
   if(d.showModal){if(!d.open)d.showModal();}else d.setAttribute('open','');
+  if(ASK_CLOSE[d.id])d._was=formState(d);
   // one history step per open window, so the phone's back button closes it instead of leaving the app
-  if(!d._hist){d._hist=true;try{history.pushState({dlg:d.id},'');}catch(e){}}
+  if(!d._hist)pushHist(d);
 }
 let popping=false,selfBack=0;
 // take back the window's history step right away (the 'close' event can arrive late), unless the back button closed it
@@ -2003,10 +2066,12 @@ function dropHist(d){
   // step back only when the current history entry is this window's own one, so we can never leave the app
   if(!popping&&history.state&&history.state.dlg===d.id){selfBack++;try{history.back();}catch(e){selfBack--;}}
 }
-document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('cancel',()=>dropHist(d));d.addEventListener('close',()=>dropHist(d));});
+document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('cancel',e=>{if(e.target!==d)return;if(ASK_CLOSE[d.id]&&unsaved(d)){e.preventDefault();askClose(d);return;}dropHist(d);});d.addEventListener('close',()=>dropHist(d));});
 window.addEventListener('popstate',()=>{
   if(selfBack>0){selfBack--;return;} // our own step back after a window closed by its button
+  if($('#cl').open){$('#cl').close();if(clFor&&clFor.open)pushHist(clFor);return;}
   const d=[...document.querySelectorAll('dialog[open]')].pop();
+  if(d&&d._hist&&ASK_CLOSE[d.id]&&unsaved(d)){pushHist(d);askClose(d);return;}
   if(d&&d._hist){popping=true;d._hist=false;d.close();popping=false;}
 });
 
@@ -2014,11 +2079,13 @@ function onSubmit(sel,fn){
   $(sel).addEventListener('submit',async e=>{
     e.preventDefault();
     const f=e.currentTarget;if(f.dataset.busy)return;
-    f.dataset.busy='1';
+    f.dataset.busy='1';beforeSave=bookNow();
     try{await fn(e);}finally{delete f.dataset.busy;}
   });
 }
 function closeDialog(d){if(d.open||d.hasAttribute('open'))dropHist(d);if(d.close){if(d.open)d.close();}else d.removeAttribute('open');}
+$('#cl-stay').addEventListener('click',()=>$('#cl').close());
+$('#cl-go').addEventListener('click',()=>{const d=clFor;clFor=null;$('#cl').close();if(d)closeDialog(d);});
 /* ---------- build the two account views, then wire the forms ---------- */
 $('#v-suppliers').innerHTML=partyView('supp');
 $('#v-customers').innerHTML=partyView('cust');
@@ -2039,7 +2106,7 @@ function matchNames(k,text){
   const names=k==='prod'||k==='sprod'?prodNames(k==='sprod'):partyList(k).map(c=>c.name);
   return names.filter(n=>nrm(n).startsWith(q)).concat(names.filter(n=>!nrm(n).startsWith(q)&&(' '+nrm(n)).includes(' '+q)));
 }
-function suggest(sel,kind){
+function suggest(sel,kind,owing){
   const inp=$(sel),w=document.createElement('span'),box=document.createElement('div');
   inp.removeAttribute('list');
   w.className='sugwrap';box.className='sug';box.hidden=true;
@@ -2052,10 +2119,12 @@ function suggest(sel,kind){
     // each with what is on the shelf
     const empty=!norm(inp.value);
     const isP=k==='prod'||k==='sprod';
-    const m=isP&&empty?prodNames(k==='sprod').slice(0,8):k?matchNames(k,inp.value).slice(0,isP?8:5):[];
+    // the payment: a tap into the empty name shows who still has a balance, the largest first
+    const bal=owing&&k&&!isP?new Map(partyList(k).map(c=>[c.name,c.bal])):null;
+    const m=isP&&empty?prodNames(k==='sprod').slice(0,8):bal&&empty?[...bal].filter(x=>Math.round(x[1]/100)>0).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]):k?matchNames(k,inp.value).slice(0,isP?8:5):[];
     if(!m.length||(m.length===1&&m[0]===norm(inp.value))){box.hidden=true;return;}
     const st=isP?stockInfo().map:null;
-    box.innerHTML=m.map(n=>'<button type="button" data-n="'+esc(n)+'">'+esc(n)+(st&&st.get(n)?' <small class="sq'+(st.get(n).qty<0?' neg':'')+'">· الموجود <bdi dir="ltr">'+fq(st.get(n).qty)+'</bdi>'+(st.get(n).qty<0?' (أقل من صفر)':'')+'</small>':'')+'</button>').join('');
+    box.innerHTML=m.map(n=>'<button type="button" data-n="'+esc(n)+'">'+esc(n)+(st&&st.get(n)?' <small class="sq'+(st.get(n).qty<0?' neg':'')+'">· الموجود <bdi dir="ltr">'+fq(st.get(n).qty)+'</bdi>'+(st.get(n).qty<0?' (أقل من صفر)':'')+'</small>':'')+(bal&&Math.round(bal.get(n)/100)>0?' <small class="sq">· الباقي '+amt(bal.get(n))+'</small>':'')+'</button>').join('');
     box.hidden=false;
   };
   let held=false,sx=0,sy=0,last=0;
@@ -2112,6 +2181,16 @@ function stockOk(form,sel,prod,qty,skipId){
   const key=prod+'/'+qty;
   if(asked(form,'stock',key))return true;
   bad(sel,'الكمية ('+fq(qty)+') أكبر من الموجود ('+fq(x.qty)+'). إن كان صحيحًا اضغط الزر مرة أخرى.');
+  return false;
+}
+/* a price below the cost is allowed (old stock, a gesture) but is usually a missing zero: asked once */
+function lossOk(form,sel,prod,qty,total,skipId){
+  const x=stockInfo(skipId).map.get(prod);
+  if(!x||!x.known)return true;
+  const loss=Math.round(x.avg*qty)-cents(total);
+  if(loss<100)return true; // under one ouguiya is only rounding
+  if(asked(form,'loss',prod+'/'+qty+'/'+total))return true;
+  bad(sel,'السعر أقل من التكلفة، والخسارة '+fmt(loss)+' '+cur()+'. إن كان صحيحًا اضغط الزر مرة أخرى.');
   return false;
 }
 const formSync={};
@@ -2214,6 +2293,7 @@ onSubmit('#f-sale',async e=>{
   if(!sureOk(f,prod?'#s-unit':'#s-amt',amount,'#s-date',date))return;
   if(sMode!=='cash'&&!overOk(f,'#s-paid',paid,amount))return;
   if(prod&&!stockOk(f,'#s-qty',prod,qty,null))return;
+  if(prod&&!lossOk(f,'#s-unit',prod,qty,amount,null))return;
   if(!dupOk(f,'sales',{date:date,customer:customer,product:prod,qty:prod?qty:0,desc:desc,amount:amount},['date','customer','product','qty','desc','amount'],'نفس عملية البيع'))return;
   delete f.dataset.over;delete f.dataset.stock;
   try{
@@ -2338,7 +2418,7 @@ onSubmit('#f-prod',async e=>{
       }
       if(curProd===old)curProd=name;
     }
-    prEdit=null;closeDialog($('#sh-prod'));renderAll();done(old?'حُفظ المنتج':'أُضيف المنتج',name);
+    prEdit=null;closeDialog($('#sh-prod'));renderAll();done(old?'حُفظ المنتج':'أُضيف المنتج',name);if(old)offerUndo('حُفظ التعديل');
   }catch(err){saveFailed(err);}
 });
 
@@ -2382,7 +2462,7 @@ onSubmit('#f-exp',async e=>{
   const data={date:date,kind:chipsVal('#ex-kind')||'أخرى',desc:norm($('#ex-desc').value),amount:a};
   if(!exEdit&&!dupOk($('#f-exp'),'expenses',data,['date','kind','desc','amount'],'نفس المصروف'))return;
   try{if(exEdit)await updDoc('expenses',exEdit.id,data);else await addDoc('expenses',data);
-    closeDialog($('#sh-exp'));renderAll();done(exEdit?'حُفظ المصروف':'سُجّل المصروف',data.kind+' · '+fmt(cents(a)));exEdit=null;}catch(err){saveFailed(err);}
+    closeDialog($('#sh-exp'));renderAll();done(exEdit?'حُفظ المصروف':'سُجّل المصروف',data.kind+' · '+fmt(cents(a)));if(exEdit)offerUndo('حُفظ التعديل');exEdit=null;}catch(err){saveFailed(err);}
 });
 armDel('#ex-del',async()=>{const r=exEdit;exEdit=null;await delWithUndo('expenses',r,'#sh-exp','حُذف المصروف');});
 
@@ -2418,7 +2498,7 @@ onSubmit('#f-adj',async e=>{
   if(!sureOk($('#f-adj'),null,0,'#aj-date',date,ajEdit&&ajEdit.date))return;
   const data={date:date,product:ajProd,qty:d,reason:chipsVal('#aj-why')};
   try{if(ajEdit)await updDoc('adjusts',ajEdit.id,data);else await addDoc('adjusts',data);
-    closeDialog($('#sh-adj'));renderAll();done('سُجّلت التسوية',ajProd+' · '+(d<0?'ناقص ':'زائد ')+fq(Math.abs(d)));ajEdit=null;}catch(err){saveFailed(err);}
+    closeDialog($('#sh-adj'));renderAll();done('سُجّلت التسوية',ajProd+' · '+(d<0?'ناقص ':'زائد ')+fq(Math.abs(d)));if(ajEdit)offerUndo('حُفظ التعديل');ajEdit=null;}catch(err){saveFailed(err);}
 });
 armDel('#aj-del',async()=>{const r=ajEdit;ajEdit=null;await delWithUndo('adjusts',r,'#sh-adj','حُذفت التسوية');});
 
@@ -2472,7 +2552,7 @@ onSubmit('#f-ret',async e=>{
   delete f.dataset.over;
   const data={date:date,customer:rtCust,product:prod,qty:q,amount:Math.round(q*u*100)/100,refund:$('#rt-cash').checked};
   try{if(rtEdit)await updDoc('returns',rtEdit.id,data);else await addDoc('returns',data);
-    closeDialog($('#sh-ret'));renderAll();done('سُجّل المرتجع',prod+' · '+fq(q));rtEdit=null;}catch(err){saveFailed(err);}
+    closeDialog($('#sh-ret'));renderAll();done('سُجّل المرتجع',prod+' · '+fq(q));if(rtEdit)offerUndo('حُفظ التعديل');rtEdit=null;}catch(err){saveFailed(err);}
 });
 armDel('#rt-del',async()=>{const r=rtEdit;rtEdit=null;await delWithUndo('returns',r,'#sh-ret','حُذف المرتجع');});
 
@@ -2505,7 +2585,7 @@ onSubmit('#f-disc',async e=>{
   if(cents(a)>bal&&!asked(f,'over',String(a))){return bad('#dc-amt','الخصم أكبر من الباقي عليه/ها ('+fmt(bal)+'). إن كان صحيحًا اضغط الزر مرة أخرى.');}
   const data={date:date,customer:dcCust,amount:a,reason:norm($('#dc-why').value)};
   try{if(dcEdit)await updDoc('discounts',dcEdit.id,data);else await addDoc('discounts',data);
-    closeDialog($('#sh-disc'));renderAll();done('سُجّل الخصم',dcCust+' · '+fmt(cents(a)));dcEdit=null;}catch(err){saveFailed(err);}
+    closeDialog($('#sh-disc'));renderAll();done('سُجّل الخصم',dcCust+' · '+fmt(cents(a)));if(dcEdit)offerUndo('حُفظ التعديل');dcEdit=null;}catch(err){saveFailed(err);}
 });
 armDel('#dc-del',async()=>{const r=dcEdit;dcEdit=null;await delWithUndo('discounts',r,'#sh-disc','حُذف الخصم');});
 
@@ -2619,7 +2699,7 @@ onSubmit('#f-make',async e=>{
     const data={date:date,material:v.material,mqty:v.mq,outs:outs};
     if(mkEdit)await updDoc('makes',mkEdit.id,data);else await addDoc('makes',data);
     const was=!!mkEdit;mkEdit=null;closeDialog($('#sh-make'));renderAll();
-    done(was?'حُفظ الإنتاج':'سُجّل الإنتاج',outs.map(o=>o.product+' '+fq(o.qty)).join('، '));
+    done(was?'حُفظ الإنتاج':'سُجّل الإنتاج',outs.map(o=>o.product+' '+fq(o.qty)).join('، '));if(was)offerUndo('حُفظ التعديل');
   }catch(err){saveFailed(err);}
 });
 $('#mk-del').addEventListener('click',async()=>{
@@ -2642,17 +2722,25 @@ function pickParty(k){
   return c;
 }
 // «+ زبون / + مورّد» opens the small add form above the list
-function addForm(k,open){const f=$('#'+k+'-form');f.hidden=!open;delete f.dataset.near;clearErrs(f);$('#'+k+'-add').setAttribute('aria-expanded',String(open));if(open)$('#'+k+'-name').focus();}
+/* WhatsApp needs the whole number: a shorter one is asked about once. «٢٢…» is kept as 22… so the link works */
+const cleanPhone=v=>toLatin(norm(v));
+function phoneOk(form,phone,say){
+  const n=phone.replace(/[^0-9]/g,'').length;
+  if(!phone||n>=8||asked(form,'phone',phone))return true;
+  say('الرقم أقصر من 8 أرقام، فلن تصل إليه رسالة واتساب. إن كان صحيحًا اضغط الزر مرة أخرى.');return false;
+}
+function addForm(k,open){const f=$('#'+k+'-form');f.hidden=!open;delete f.dataset.near;delete f.dataset.phone;clearErrs(f);$('#'+k+'-add').setAttribute('aria-expanded',String(open));if(open)$('#'+k+'-name').focus();}
 KS.forEach(k=>{
   const K=KINDS[k];
   onSubmit('#'+k+'-form',async e=>{
     e.preventDefault();if(!guard())return;
-    const name=norm($('#'+k+'-name').value),phone=norm($('#'+k+'-phone').value);
+    const name=norm($('#'+k+'-name').value),phone=cleanPhone($('#'+k+'-phone').value);
     // the error stays under the name; a name already in the book is refused, one very close to it is asked about once
     const f=$('#'+k+'-form'),inp=$('#'+k+'-name'),say=msg=>{clearErrs(f);fieldErr(inp,msg);inp.focus();return false;};
     if(!name)return say(K.needName);
     {const m=sameAs(partyList(k),name);if(m)return say(m.name===name?K.dup:K.dup.replace(/\.$/,' باسم «'+m.name+'».'));}
     if(!nearOk(k,name,f,say))return;
+    if(!phoneOk(f,phone,t=>{clearErrs(f);const x=$('#'+k+'-phone');fieldErr(x,t);x.focus();}))return;
     delete f.dataset.near;clearErrs(f);
     try{await addDoc(K.people,{name:name,phone:phone});$('#'+k+'-name').value='';$('#'+k+'-phone').value='';addForm(k,false);toast(K.added+name);}
     catch(err){saveFailed(err);}
@@ -2694,7 +2782,7 @@ function openSheet(id,focus,fresh){
 }
 // a ✕ at the top of every window, so it can be closed without reaching for «إلغاء» under the keyboard
 document.querySelectorAll('dialog.sheet,#ed,#settings').forEach(d=>d.insertAdjacentHTML('afterbegin','<button type="button" class="shx" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'));
-document.querySelectorAll('dialog.sheet [data-close],#ed .shx,#settings .shx').forEach(b=>b.addEventListener('click',()=>closeDialog(b.closest('dialog'))));
+document.querySelectorAll('dialog.sheet [data-close],#ed .shx,#settings .shx').forEach(b=>b.addEventListener('click',()=>askClose(b.closest('dialog'))));
 let payK='cust';
 function setPayKind(k){
   payK=k;
@@ -2726,7 +2814,7 @@ function openPay(k,name){
   openSheet('#sh-pay',name?'#y-amt':null);
 }
 document.querySelectorAll('#sh-pay .seg button').forEach(b=>b.addEventListener('click',()=>{if(payK!==b.dataset.k){setPayKind(b.dataset.k);$('#y-party').value='';balSync();}}));
-suggest('#y-party',()=>payK);
+suggest('#y-party',()=>payK,true);
 $('#q-sale').addEventListener('click',()=>newDocFor('sale'));
 $('#q-purchase').addEventListener('click',()=>newDocFor('buy'));
 $('#q-pay').addEventListener('click',()=>openPay('cust',''));
@@ -2755,7 +2843,7 @@ onSubmit('#f-pay',async e=>{
     if(who.bal>0&&Math.round(left/100)>=0)rollBalance('الباقي',who.bal,left);}
   catch(err){saveFailed(err);}
 });
-suggest('#ed-party',()=>edItem&&edItem.mode==='doc'?edItem.k:null);
+suggest('#ed-party',()=>edItem&&edItem.mode!=='party'&&!edItem.lock?edItem.k:null);
 prodForm('ed',()=>edItem&&edItem.k==='cust'?'sale':'buy',()=>edItem&&edItem.id,()=>edItem&&edItem.k==='cust'?'قيمة البيع':'قيمة الشراء');
 $('#sales-q').addEventListener('input',renderSales);
 $('#purch-q').addEventListener('input',renderPurchases);
@@ -2853,8 +2941,13 @@ function openEdit(col,id){
   edItem={mode:isDoc?'doc':'pay',k:k,col:col,id:id,rec:r,at:at,linked:lp,cash:cash,follow:cash};
   $('#ed-paid-l').textContent=cash?'المدفوع (نقدًا، يتبع الإجمالي)':'المدفوع الآن (اختياري)';
   $('#ed-title').textContent=isDoc?(k==='cust'?'تعديل عملية بيع':'تعديل عملية شراء'):'تعديل دفعة';
-  edShow('#ed-date-w',true);edShow('#ed-party-w',isDoc);edShow('#ed-desc-w',isDoc||!at);edShow('#ed-amt-w',true);edShow('#ed-paid-w',isDoc);edShow('#ed-phone-w',false);
+  edShow('#ed-date-w',true);edShow('#ed-party-w',true);edShow('#ed-desc-w',isDoc||!at);edShow('#ed-amt-w',true);edShow('#ed-paid-w',isDoc);edShow('#ed-phone-w',false);
   $('#ed-party-l').textContent=K.nameLabel+(k==='supp'&&!r.supplier?' (اختياري)':'');
+  // the payment made with a sale or purchase follows it: its name is changed there
+  const lock=!isDoc&&at&&state[K.docs].some(x=>{const p=linkedPay(k,x);return !!p&&p.id===r.id;});
+  edItem.lock=lock;$('#ed-party').readOnly=lock;$('#ed-party').classList.toggle('auto',lock);
+  $('#ed-pnote').textContent=lock?'دُفعت مع '+(k==='cust'?'البيع':'الشراء')+'. لتغيير الاسم عدّل '+(k==='cust'?'البيع':'الشراء')+' نفسه.':'';edShow('#ed-pnote',lock);
+  edShow('#ed-rc',isDoc&&k==='cust'&&!!r.customer);
   $('#ed-amt-l').textContent=isDoc?(k==='cust'?'قيمة البيع':'قيمة الشراء'):'مبلغ الدفعة';
   $('#ed-date').value=r.date||today();$('#ed-party').value=r[K.key]||'';
   $('#ed-desc').value=isDoc?(r.desc||''):((at||r.desc==='دفعة')?'':(r.desc||''));
@@ -2876,19 +2969,28 @@ function openEditParty(k){
   $('#ed-title').textContent='تعديل بيانات '+K.one;
   edShow('#ed-date-w',false);edShow('#ed-party-w',true);edShow('#ed-desc-w',false);edShow('#ed-amt-w',false);edShow('#ed-paid-w',false);edShow('#ed-phone-w',true);
   $('#ed-party-l').textContent=K.nameLabel;$('#ed-party').removeAttribute('list');edProd(false);
+  $('#ed-party').readOnly=false;$('#ed-party').classList.remove('auto');edShow('#ed-pnote',false);edShow('#ed-rc',false);
   $('#ed-party').value=c.name;$('#ed-phone').value=c.phone||'';
   $('#ed-del').hidden=true;
   openDialog($('#ed'));
 }
-$('#ed-cancel').addEventListener('click',()=>{edItem=null;closeDialog($('#ed'));});
+$('#ed-cancel').addEventListener('click',()=>askClose($('#ed')));
+// the receipt of a saved sale, any time later (the balance on it is today's)
+$('#ed-rc').addEventListener('click',()=>{
+  if(!edItem||edItem.col!=='sales')return;
+  if(unsaved($('#ed'))){toast('احفظ التعديل أولًا، ثم أرسل الإيصال.',true);return;}
+  const r=edItem.rec,lp=edItem.linked;edItem=null;closeDialog($('#ed'));
+  buildReceipt(r.customer,r,lp?Number(lp.amount):0).catch(()=>toast('تعذّر إنشاء الإيصال. أعد المحاولة.',true));
+});
 onSubmit('#f-ed',async e=>{
   e.preventDefault();if(!guard()||!edItem)return;
   const it=edItem,K=KINDS[it.k];
   try{
     if(it.mode==='party'){
-      const name=norm($('#ed-party').value),phone=norm($('#ed-phone').value),old=it.old.name;
+      const name=norm($('#ed-party').value),phone=cleanPhone($('#ed-phone').value),old=it.old.name;
       if(!name)return bad('#ed-party',K.needName);
       {const m=name!==old&&sameAs(partyList(it.k),name,old);if(m)return bad('#ed-party',m.name===name?K.dup:K.dup.replace(/\.$/,' باسم «'+m.name+'».'));}
+      if(phone!==(it.old.phone||'')&&!phoneOk($('#f-ed'),phone,t=>bad('#ed-phone',t)))return;
       // the opening debt stays with the person (only name and phone change here)
       if(it.old.id)await updDoc(K.people,it.old.id,{name:name,phone:phone});
       else await addDoc(K.people,{name:name,phone:phone});
@@ -2913,9 +3015,15 @@ onSubmit('#f-ed',async e=>{
       if(!sureOk($('#f-ed'),prod?'#ed-unit':'#ed-amt',amount,'#ed-date',date,it.rec&&it.rec.date))return;
       if(it.mode==='pay'){
         // raised above what is left without this payment: asked once, as for a new one
-        const c=amount>Number(it.rec.amount)&&partyList(it.k).find(x=>x.name===it.rec[K.key]);
-        if(c&&!payOverOk($('#f-ed'),it.k,{name:c.name,bal:c.bal+cents(it.rec.amount)},amount,'#ed-amt'))return;
-        await updDoc(it.col,it.id,{date:date,amount:amount,desc:it.at?it.rec.desc:(desc||'دفعة')});
+        const was=it.rec[K.key],who=it.lock?was:knownName(partyList(it.k),norm($('#ed-party').value)),moved=who!==was;
+        if(!who)return bad('#ed-party',K.needName);
+        const c=partyList(it.k).find(x=>x.name===who);
+        if(moved&&!c)return bad('#ed-party','لا يوجد '+K.one+' بهذا الاسم. اختره من القائمة، أو أضفه أولًا.');
+        // moved to another account: compared with what is left there, as for a new payment
+        if(c&&(moved||amount>Number(it.rec.amount))&&!payOverOk($('#f-ed'),it.k,{name:c.name,bal:c.bal+(moved?0:cents(it.rec.amount))},amount,'#ed-amt'))return;
+        const patch={date:date,amount:amount,desc:it.at?it.rec.desc:(desc||'دفعة')};patch[K.key]=who;
+        await updDoc(it.col,it.id,patch);
+        if(moved){edItem=null;closeDialog($('#ed'));done('نُقلت الدفعة','من '+was+' إلى '+who+' · '+fmt(cents(amount)),null,2600);offerUndo('نُقلت الدفعة');return;}
       }else{
         const party=knownName(partyList(it.k),norm($('#ed-party').value));
         const paidRaw=$('#ed-paid').value.trim(),paid=it.follow?amount:paidRaw?parseAmount(paidRaw):0;
@@ -2928,7 +3036,8 @@ onSubmit('#f-ed',async e=>{
         if(!overOk($('#f-ed'),'#ed-paid',paid,amount))return;
         if(it.k==='cust'){const n=returnedOver(it.rec,{customer:party,product:prod,qty:qty});
           if(n)return bad(party!==it.rec.customer?'#ed-party':prod!==it.rec.product?'#ed-prod':'#ed-qty','سُجّل مرتجع من هذا البيع («'+it.rec.product+'»، الكمية '+fq(n)+'). عدّل المرتجع أو احذفه أولًا من صفحة الزبون.');}
-        if(prod&&it.k==='cust'&&!stockOk($('#f-ed'),'#ed-qty',prod,qty,it.id))return;
+        if(prod&&it.k==='cust'&&(prod!==it.rec.product||qty!==Number(it.rec.qty))&&!stockOk($('#f-ed'),'#ed-qty',prod,qty,it.id))return;
+        if(prod&&it.k==='cust'&&(prod!==it.rec.product||qty!==Number(it.rec.qty)||amount!==Number(it.rec.amount))&&!lossOk($('#f-ed'),'#ed-unit',prod,qty,amount,it.id))return;
         delete $('#f-ed').dataset.over;delete $('#f-ed').dataset.stock;
         if(party)await ensureParty(it.k,party);
         if(prod)await ensureProduct(prod,it.k==='cust'?Math.round(amount/qty*100)/100:0);
@@ -2941,7 +3050,7 @@ onSubmit('#f-ed',async e=>{
         else if(paid>0){const q={date:date,amount:paid,desc:payDesc,atSale:true,createdAt:(it.rec.createdAt||Date.now())+1};q[K.key]=party;await addDoc(K.pays,q);}
       }
     }
-    edItem=null;closeDialog($('#ed'));done('حُفظ التعديل');
+    edItem=null;closeDialog($('#ed'));done('حُفظ التعديل');offerUndo('حُفظ التعديل');
   }catch(err){saveFailed(err);}
 });
 
@@ -3342,7 +3451,7 @@ $('#f-cmd').addEventListener('submit',e=>{e.preventDefault();const el=$('#cmd');
 /* ---------- settings ---------- */
 const dlg=$('#settings');
 $('#open-settings').addEventListener('click',()=>{clearErrs(dlg);$('#set-biz').value=state.settings.biz;$('#set-cur').value=state.settings.cur;if(LOCAL)renderSnaps();openDialog(dlg);});
-$('#set-cancel').addEventListener('click',()=>closeDialog(dlg));
+$('#set-cancel').addEventListener('click',()=>askClose(dlg));
 const fsSync=()=>{const big=document.documentElement.classList.contains('big');document.querySelectorAll('[data-fs]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.fs==='big')===big)));};
 document.querySelectorAll('[data-fs]').forEach(b=>b.addEventListener('click',()=>{
   const big=b.dataset.fs==='big';document.documentElement.classList.toggle('big',big);
@@ -3565,13 +3674,14 @@ async function openRemind(name){
   try{
     const pages=await statementPages('cust',name);
     for(let i=0;i<pages.length;i++){
-      const png=await new Promise(res=>pages[i].toBlob(res,'image/png'));
+      const png=pngOf(pages[i]);
       rm.files.push(new File([png],'كشف حساب - '+safeName(name)+(pages.length>1?' ('+(i+1)+' من '+pages.length+')':'')+'.png',{type:'image/png'}));
     }
     const img=new Image();img.src=pages[0].toDataURL('image/png');img.alt='كشف حساب '+c.name;box.appendChild(img);
     box.insertAdjacentHTML('beforeend','<span>كشف حساب · '+(pages.length===1?'صورة واحدة':pages.length===2?'صورتان':pages.length+' صور')+'</span>');
   }catch(e){rm.files=[];}
   $('#rm-att').checked=rm.files.length>0;$('#rm-att').disabled=!rm.files.length;
+  if(current.cust!==name||document.querySelector('dialog[open]'))return; // moved on while the picture was made
   remindUi();
   openDialog($('#sh-remind'));
 }
@@ -3612,7 +3722,7 @@ function closePreview(){pvItem=null;closeDialog($('#pv'));$('#pv-body').innerHTM
 async function previewAndSave(canvases,base){
   const files=[];
   for(let i=0;i<canvases.length;i++){
-    const png=await new Promise(res=>canvases[i].toBlob(res,'image/png'));
+    const png=pngOf(canvases[i]);
     if(!png)throw new Error('image');
     files.push({name:base+(canvases.length>1?' ('+(i+1)+' من '+canvases.length+')':'')+'.png',data:png});
   }
@@ -3671,8 +3781,11 @@ const band=(x,x0,y0,w,h)=>{const g=x.createLinearGradient(x0,y0,x0+w,y0+h);g.add
 // the text of statements, invoices and reports a fifth larger than it was, to read easily on a phone; the big titles stay
 const font=(wt,s)=>wt+' '+(s<=32?Math.round(s*1.2):s)+'px "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif';
 const mv=v=>String.fromCharCode(0x202A)+fmt(v)+String.fromCharCode(0x202C)+' '+cur();
+// toBlob can wait up to 3 seconds in Chrome for an idle moment; this way takes about 0.02 s
+function pngOf(cv){const b=atob(cv.toDataURL('image/png').split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:'image/png'});}
 async function sheet(W,H){
-  try{await Promise.all([400,600,700].map(k=>document.fonts.load(font(k,22),'كشف حساب 123')));}catch(e){}
+  // a font that does not arrive must not hold the picture back: at most a second and a half, then the phone's own font
+  try{await Promise.race([Promise.all([400,600,700].map(k=>document.fonts.load(font(k,22),'كشف حساب 123'))),new Promise(r=>setTimeout(r,1500))]);}catch(e){}
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   const ar=(t,px,py,f,color,align)=>{x.font=f;x.fillStyle=color||INK;x.direction='rtl';x.textAlign=align||'right';x.fillText(t,px,py);};
   const fit=(t,f,maxW)=>{x.font=f;t=String(t);if(x.measureText(t).width<=maxW)return t;while(t.length>1&&x.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…';};
@@ -3871,7 +3984,7 @@ async function buildReceipt(name,rec,paid){
   ar(rec.product?nb(Math.round(cents(rec.amount)/Number(rec.qty))):'—',cols[3].l+22,y+39,font(600,23),rec.product?INK:MUTED,'left');
   ar(nb(cents(rec.amount)),cols[4].l+22,y+39,font(700,24),INK,'left');
   line(M,y+62,R,y+62,LINE,1);y+=62;
-  if(paid>0){x.fillStyle=PAY_BG;x.fillRect(M,y,TW,70);payLabel(g,'المدفوع الآن','',R-22,y+44);ar(nb(cents(paid)),cols[4].l+22,y+44,font(700,24),GOOD,'left');y+=70;}
+  if(paid>0){x.fillStyle=PAY_BG;x.fillRect(M,y,TW,70);payLabel(g,rec.date===today()?'المدفوع الآن':'المدفوع عند البيع','',R-22,y+44);ar(nb(cents(paid)),cols[4].l+22,y+44,font(700,24),GOOD,'left');y+=70;}
   sheetRemain(g,c,w,y+40,M,TW,R,K);
   return previewAndSave([g.cv],'إيصال - '+safeName(name)+' - '+today());
 }
