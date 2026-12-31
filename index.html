@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-28 13:46";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-31 08:01";</script>
 <!-- the fonts live with the app (fonts/), so the first screen is drawn in them from the start, also offline -->
 <link rel="preload" href="fonts/plex-ar-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/plex-ar-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -666,6 +666,32 @@ details.help dd{margin:0;font-size:15px;color:var(--muted);line-height:1.6}
 @keyframes okdraw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){#okmark,#okmark .ck{animation:none;stroke-dashoffset:0}}
 .fsseg{margin-top:2px}
+/* three quiet motions: a window rises from the bottom, the choice slides to the chosen button, and after a
+   payment the balance counts down to what is left (rollBalance). None of them with «reduce motion» */
+@media (prefers-reduced-motion:no-preference){
+  dialog.sheet[open]{animation:sheetup .32s cubic-bezier(.2,.7,.2,1)}
+  dialog.sheet[open]::backdrop{animation:okin .32s ease}
+}
+@keyframes sheetup{from{transform:translateY(32px);opacity:0}}
+@media (max-width:640px){@keyframes sheetup{from{transform:translateY(100%)}}}
+@supports selector(:has(*)){
+  .seg{position:relative;isolation:isolate}
+  .seg::before{content:'';position:absolute;z-index:-1;inset-block:4px;inset-inline-start:4px;width:calc(50% - 6px);border-radius:12px;background:var(--surface);box-shadow:0 1px 4px rgba(20,40,110,.14);opacity:0}
+  .seg:has(button[aria-pressed="true"])::before{opacity:1}
+  .seg:has(button:nth-child(2)[aria-pressed="true"])::before{transform:translateX(calc(-100% - 4px))}
+  .seg button[aria-pressed="true"]{background:none;box-shadow:none}
+  @media (prefers-reduced-motion:no-preference){
+    .seg::before{transition:transform .24s cubic-bezier(.2,.7,.2,1),opacity .15s ease}
+    .seg button{transition:color .2s ease}
+    .acctseg.slid::before{animation:segin .24s cubic-bezier(.2,.7,.2,1)}
+    #v-suppliers .acctseg{--from:0px}#v-customers .acctseg{--from:calc(-100% - 4px)}
+  }
+}
+@keyframes segin{from{transform:translateX(var(--from))}}
+#okmark .okbal{display:flex;flex-direction:column;align-items:center;color:var(--muted);font-size:13px;margin-top:2px}
+#okmark .okbal b{font-family:var(--font-num);font-size:30px;font-weight:600;color:var(--warn);line-height:1.3;transition:color .25s ease}
+#okmark .okbal b.zero{color:var(--good)}
+#okmark .okhid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1823,6 +1849,24 @@ function done(title,sub,act,ms){
   try{if(navigator.vibrate)navigator.vibrate(25);}catch(e){}
   setTimeout(()=>o.classList.add('out'),ms||1100);setTimeout(()=>o.remove(),(ms||1100)+350);
 }
+/* under the tick: the balance goes down from what was owed to what is left. Only a picture of numbers
+   already saved; a timer puts the last one whatever happens to the frames */
+function rollBalance(label,from,to){
+  const o=$('#okmark');if(!o)return;
+  // the line above keeps «الباقي …» for screen readers only: the eye reads it from the big number
+  const sp=o.querySelector('span'),i=sp?sp.textContent.lastIndexOf(' · '):-1;
+  if(i>0){const h=document.createElement('i');h.className='okhid';h.textContent=sp.textContent.slice(i);sp.textContent=sp.textContent.slice(0,i);sp.appendChild(h);}
+  const w=document.createElement('div'),b=document.createElement('b'),T=700;w.className='okbal';w.setAttribute('aria-hidden','true');
+  w.textContent=label;b.dir='ltr';w.appendChild(b);o.querySelector('div').appendChild(w);
+  const end=()=>{b.textContent=fmt(to);b.classList.toggle('zero',Math.round(to/100)<=0);b.dataset.end='1';};
+  let calm=false;try{calm=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+  if(calm)return end();
+  b.textContent=fmt(from);b.style.minWidth=b.getBoundingClientRect().width+'px';b.style.textAlign='center';
+  const t0=performance.now()+350;
+  const step=now=>{if(b.dataset.end)return;const k=Math.max(0,Math.min(1,(now-t0)/T));if(k>=1)return end();
+    b.textContent=fmt(Math.round((from+(to-from)*(1-Math.pow(1-k,3)))/100)*100);requestAnimationFrame(step);};
+  requestAnimationFrame(step);setTimeout(()=>{if(!b.dataset.end)end();},T+600);
+}
 // the circle's colour comes from the name, so a person keeps the same colour everywhere
 const AV_COL=['#2457d6','#047857','#b45309','#7c3aed','#c42b43','#0e7490','#a16207','#be185d'];
 const avatar=n=>{const t=String(n||'').trim(),h=[...t].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);return '<span class="av" aria-hidden="true" style="background:'+AV_COL[h%AV_COL.length]+'">'+esc((t.replace(/^ال(?=..)/,'')[0])||'؟')+'</span>';};
@@ -2701,7 +2745,8 @@ onSubmit('#f-pay',async e=>{
   if(!payOverOk($('#f-pay'),k,who,amount))return;
   const rec={date:date,desc:desc||'دفعة',amount:amount};rec[K.key]=name;
   if(!dupOk($('#f-pay'),K.pays,rec,['date',K.key,'desc','amount'],'نفس الدفعة'))return;
-  try{await addDoc(K.pays,rec);closeDialog($('#sh-pay'));done('سُجِّلت الدفعة',name+' · '+fmt(cents(amount))+' · '+(Math.round(left/100)>0?'الباقي '+fmt(left):Math.round(left/100)<0?K.advLabel+' '+fmt(-left):'لم يبقَ شيء'),null,2600);}
+  try{await addDoc(K.pays,rec);closeDialog($('#sh-pay'));done('سُجِّلت الدفعة',name+' · '+fmt(cents(amount))+' · '+(Math.round(left/100)>0?'الباقي '+fmt(left):Math.round(left/100)<0?K.advLabel+' '+fmt(-left):'لم يبقَ شيء'),null,2600);
+    if(who.bal>0&&Math.round(left/100)>=0)rollBalance('الباقي',who.bal,left);}
   catch(err){saveFailed(err);}
 });
 suggest('#ed-party',()=>edItem&&edItem.mode==='doc'?edItem.k:null);
@@ -2714,7 +2759,11 @@ document.addEventListener('click',async e=>{
   const c=e.target.closest('[data-party]');
   if(c){openParty(c.dataset.party,c.dataset.name);return;}
   const go=e.target.closest('[data-go]');
-  if(go){location.hash=go.dataset.go;return;}
+  if(go){
+    // the two account pages have a switch each: the one that opens starts its slide from the other side
+    const sg=go.closest('.acctseg')&&go.getAttribute('aria-pressed')!=='true'&&$('#v-'+go.dataset.go+' .acctseg');
+    if(sg){sg.classList.add('slid');setTimeout(()=>sg.classList.remove('slid'),400);}
+    location.hash=go.dataset.go;return;}
   const pr=e.target.closest('[data-prod]');
   if(pr){openProd(pr.dataset.prod);return;}
   const ep2=e.target.closest('[data-editprod]');
