@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-31 13:24";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-31 14:24";</script>
 <!-- the fonts live with the app (fonts/), so the first screen is drawn in them from the start, also offline -->
 <link rel="preload" href="fonts/plex-ar-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/plex-ar-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -54,7 +54,7 @@ window.addEventListener('error',function(e){
 :root{
   --bg:#f4f7fd; --surface:#ffffff; --ink:#14213d; --muted:#5b6782; --line:#e3e9f5;
   --accent:#2457d6; --accent-ink:#ffffff; --accent-soft:#e4ecfc;
-  --good:#047857; --warn:#b45309; --bad:#c42b43;
+  --good:#047857; --warn:#b45309; --on-warn:#fff; --bad:#c42b43;
   --good-soft:#d9f3e9; --warn-soft:#fdecd3; --bad-soft:#fbe2e6;
   --hero:linear-gradient(135deg,#2659de 0%,#2253cf 55%,#1a3fae 100%);
   --hero-soft:rgba(255,255,255,.08); --hero-muted:#f2f6ff;
@@ -69,7 +69,7 @@ window.addEventListener('error',function(e){
   :root:not([data-theme="light"]){
     --bg:#0c1322; --surface:#141e34; --ink:#e8eefb; --muted:#9aa8c4; --line:#24324f;
     --accent:#6f9cff; --accent-ink:#0a1838; --accent-soft:#1b2a4b;
-    --good:#34d399; --warn:#f5b14c; --bad:#ff8a98;
+    --good:#34d399; --warn:#f5b14c; --on-warn:#2a1c06; --bad:#ff8a98;
     --good-soft:#0f3328; --warn-soft:#3a2a12; --bad-soft:#3d1c26;
     --hero:linear-gradient(135deg,#2858dc 0%,#1f47c0 60%,#14307f 100%);
     --hero-soft:rgba(255,255,255,.10); --hero-muted:#f2f6ff;
@@ -81,7 +81,7 @@ window.addEventListener('error',function(e){
 :root[data-theme="dark"]{
   --bg:#0c1322; --surface:#141e34; --ink:#e8eefb; --muted:#9aa8c4; --line:#24324f;
   --accent:#6f9cff; --accent-ink:#0a1838; --accent-soft:#1b2a4b;
-  --good:#34d399; --warn:#f5b14c; --bad:#ff8a98;
+  --good:#34d399; --warn:#f5b14c; --on-warn:#2a1c06; --bad:#ff8a98;
   --good-soft:#0f3328; --warn-soft:#3a2a12; --bad-soft:#3d1c26;
   --hero:linear-gradient(135deg,#2858dc 0%,#1f47c0 60%,#14307f 100%);
   --hero-soft:rgba(255,255,255,.10); --hero-muted:#f2f6ff;
@@ -468,8 +468,9 @@ section#v-home{gap:10px}
 .bknote{display:flex;align-items:center;gap:8px;background:var(--warn-soft);color:var(--warn-ink);border-radius:16px;padding:4px;padding-inline:12px 4px;font-size:13px;font-weight:600;min-height:38px}
 .bknote svg{width:20px;height:20px;flex:none}
 .bknote span{flex:1;min-width:0}
-.bknote .btn{padding:3px 12px;font-size:13px;line-height:1.5;border-radius:8px;background:var(--warn);border-color:var(--warn);box-shadow:none;color:#fff}
-.bknote .x{border:0;background:none;color:var(--warn);width:30px;height:30px;font-size:16px;padding:0;flex:none}
+.bknote .btn{padding:3px 12px;font-size:13px;line-height:1.5;border-radius:8px;background:var(--warn);border-color:var(--warn);box-shadow:none;color:var(--on-warn)}
+.bknote button{position:relative}.bknote button::after{content:'';position:absolute;inset:-8px -4px}.bknote .x::after{inset-inline-end:-8px}
+.bknote .x{border:0;background:none;color:var(--warn-ink);width:30px;height:30px;font-size:16px;padding:0;flex:none}
 /* last operations: shown only when the screen has room left, as many rows as fit */
 .recent{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:6px 12px 2px}
 .recent .rh{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);font-weight:700;padding:2px}
@@ -1671,7 +1672,7 @@ function openMonths(){
   openDialog($('#sh-months'));
 }
 $('#months-list').addEventListener('click',e=>{const b=e.target.closest('[data-mon]');if(!b)return;closeDialog($('#sh-months'));buildReport(b.dataset.mon).catch(()=>toast('تعذّر إنشاء التقرير. أعد المحاولة، وإن تكرر فأغلق التطبيق وافتحه.',true));});
-$('#nocost-list').addEventListener('click',e=>{const b=e.target.closest('[data-nc]');if(!b)return;const n=b.dataset.nc;closeDialog($('#sh-nocost'));fixCost(n);});
+$('#nocost-list').addEventListener('click',e=>{const b=e.target.closest('[data-nc]');if(!b)return;const n=b.dataset.nc;closeDialog($('#sh-nocost'));afterBack(()=>fixCost(n));});
 $('#pl-body').addEventListener('click',e=>{if(e.target.closest('#pl-nocost')){closeDialog($('#sh-pl'));openNoCost();return;}if(e.target.closest('#pl-months')){closeDialog($('#sh-pl'));openMonths();return;}if(!e.target.closest('#pl-report'))return;const m=plData&&plData.month?plData.month:today().slice(0,7);closeDialog($('#sh-pl'));buildReport(m).catch(()=>toast('تعذّر إنشاء التقرير. أعد المحاولة، وإن تكرر فأغلق التطبيق وافتحه.',true));});
 $('#summary').addEventListener('click',e=>{if(e.target.closest('#open-pl')){openPL();return;}const b=e.target.closest('[data-per]');if(!b)return;period=b.dataset.per;animNext=true;renderSummary();});
 /* day headings for the lists: اليوم / أمس / 9 ديسمبر (the year only when it is not this year) */
@@ -1890,7 +1891,7 @@ function renderProdDetail(x){
     '<div class="day" style="margin-top:4px"><span>حركة المنتج</span><span>الأحدث أولًا · اضغط للتعديل</span></div>'+
     (mv.length?'<div class="list">'+mv.map(line).join('')+'</div>':'<p class="empty">لا توجد حركة على هذا المنتج بعد.</p>');
 }
-function openProd(name){curProd=name;clearSearch();if(location.hash!=='#products')location.hash='products';else showTab();window.scrollTo(0,0);}
+function openProd(name){openView('prod',name);}
 /* the green tick after a save: what was saved and, for money, who and how much */
 function done(title,sub,act,ms){
   if(saveBad)return;
@@ -1960,13 +1961,41 @@ function showTab(){
   document.querySelectorAll('.bnav a').forEach(a=>{if(a.dataset.tab===navTab(t))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
 }
 try{const a=localStorage.getItem('daftar-acct');if(a==='suppliers')$('.bnav a[data-tab="accounts"]').setAttribute('href','#suppliers');}catch(e){}
-window.addEventListener('hashchange',()=>{clearSearch();showTab();window.scrollTo(0,0);});
-function openParty(k,name){
-  current[k]=name;clearSearch();
-  const tab=KINDS[k].tab;
-  if(location.hash!=='#'+tab)location.hash=tab;else showTab();
-  window.scrollTo(0,0);
+window.addEventListener('hashchange',()=>{syncView();clearSearch();showTab();window.scrollTo(0,0);});
+function openParty(k,name){openView(k,name);}
+/* An account or a product page is one step above its list: the phone's back button (or the swipe from the
+   edge) returns to the list, at the place it was left. Going to another section ends the page, so the
+   section always opens on its list. What is open is written in the history entry itself: {view:{k,name}}. */
+const VTAB={cust:'customers',supp:'suppliers',prod:'products'},VQ={cust:'#cust-q',supp:'#supp-q',prod:'#prod-q'},listY={};
+let viewWait=null;
+const viewOf=k=>k==='prod'?curProd:current[k];
+const tabKey=()=>Object.keys(VTAB).find(k=>'#'+VTAB[k]===location.hash);
+function setView(v){current.cust=null;current.supp=null;curProd=null;if(v){if(v.k==='prod')curProd=v.name;else current[v.k]=v.name;}}
+function openView(k,name){afterBack(()=>{
+  const at=tabKey()===k,st=history.state,had=at&&st&&st.view,v={k:k,name:name};
+  if(!at)listY[k]=0;else if(!viewOf(k))listY[k]=norm($(VQ[k]).value)?0:window.scrollY;
+  setView(v);
+  try{
+    if(!at)history.pushState(null,'','#'+VTAB[k]);
+    if(had)history.replaceState({view:v},'');else history.pushState({view:v},'');
+  }catch(e){if(!at){viewWait=v;location.hash=VTAB[k];}}
+  clearSearch();showTab();window.scrollTo(0,0);
+});}
+const drawViews=()=>{KS.forEach(renderParty);renderProducts();};
+// back to the list from a button on the screen: the page's own history step is taken back with it
+function dropView(){
+  const k=tabKey(),st=history.state;setView(null);drawViews();
+  if(k)window.scrollTo(0,listY[k]||0);
+  // two steps when «forward» had led to a window that is no longer open
+  if(st&&st.view){selfBack++;try{history.go(st.dlg?-2:-1);}catch(e){selfBack--;}}
 }
+// the phone's own back or forward, or another section: show what the history entry says
+function syncView(){
+  const st=history.state,v=viewWait||(st&&st.view)||null,k=tabKey();viewWait=null;
+  if(v?viewOf(v.k)===v.name:!(current.cust||current.supp||curProd))return;
+  setView(v);drawViews();showTab();window.scrollTo(0,v||!k?0:listY[k]||0);
+}
+try{history.scrollRestoration='manual';if(history.state)history.replaceState(null,'');}catch(e){}
 
 /* ---------- toast & guards ---------- */
 let toastT;
@@ -1982,12 +2011,14 @@ function undoToast(msg,fn){
 let beforeSave=null;
 const bookNow=()=>({lists:COLS.map(c=>state[c]),reminded:JSON.stringify(state.settings.reminded||{}),cur:Object.assign({},current),prod:curProd});
 function offerUndo(msg){
-  const was=beforeSave,now=COLS.map(c=>state[c]);if(db||!was)return;
+  const was=beforeSave,now=COLS.map(c=>state[c]),then=bookNow();if(db||!was)return;
   undoToast(msg,()=>{
     if(COLS.some((c,i)=>state[c]!==now[i])){toast('سُجّل شيء بعد هذا التعديل، فلم يتغيّر شيء. افتح العملية وصحّحها.',true);return;}
     COLS.forEach((c,i)=>{state[c]=was.lists[i];});
     if(state.settings.reminded||was.reminded!=='{}')state.settings.reminded=JSON.parse(was.reminded);
-    Object.assign(current,was.cur);curProd=was.prod;
+    // only a page still open goes back to its old name; one opened since stays
+    KS.forEach(k=>{if(current[k]&&current[k]===then.cur[k]&&was.cur[k])current[k]=was.cur[k];});if(curProd&&curProd===then.prod&&was.prod)curProd=was.prod;
+    sameName();
     persist();renderAll();if(!saveBad)toast('رجعت كما كانت قبل التعديل.');
   });
 }
@@ -2085,7 +2116,13 @@ function askClose(d){
   $('#cl-d').textContent='إذا أغلقت النافذة الآن، يضيع ما كُتب فيها.';
   c.showModal();calmFocus(c); // no history step of its own: «back» here means «stay»
 }
-function pushHist(d){d._hist=true;try{history.pushState({dlg:d.id},'');}catch(e){}}
+// a window that opens while the step of the one before it is still being taken back waits for that,
+// or the two steps cross and the page behind changes
+let histWait=null;
+// runs once the step back of a window just closed is over: for what changes the page itself
+const backQ=[];
+function afterBack(fn){if(selfBack>0){backQ.push(fn);setTimeout(()=>{const i=backQ.indexOf(fn);if(i>=0){backQ.splice(i,1);fn();}},600);}else fn();}
+function pushHist(d){d._hist=true;if(selfBack>0){histWait=d;return;}try{history.pushState({dlg:d.id,view:history.state&&history.state.view||null},'');}catch(e){}}
 /* a window that opens puts the focus on its first button, and the iPhone draws a ring round it: the window itself takes it */
 function calmFocus(d){const a=document.activeElement;if(a&&a.tagName==='BUTTON'&&d.contains(a)){d.tabIndex=-1;d.focus({preventScroll:true});}}
 function openDialog(d){d.querySelectorAll('form').forEach(dupClear);
@@ -2102,14 +2139,20 @@ function dropHist(d){
   // step back only when the current history entry is this window's own one, so we can never leave the app
   if(!popping&&history.state&&history.state.dlg===d.id){selfBack++;try{history.back();}catch(e){selfBack--;}}
 }
-document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('cancel',e=>{if(e.target!==d)return;if(ASK_CLOSE[d.id]&&unsaved(d)){e.preventDefault();askClose(d);return;}dropHist(d);});d.addEventListener('close',()=>dropHist(d));});
+document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('cancel',e=>{if(e.target!==d)return;if(ASK_CLOSE[d.id]&&unsaved(d)){e.preventDefault();askClose(d);return;}dropHist(d);});d.addEventListener('close',()=>{if(!d.open)dropHist(d);});});
 window.addEventListener('popstate',()=>{
-  if(selfBack>0){selfBack--;return;} // our own step back after a window closed by its button
+  if(selfBack>0){selfBack--;if(!selfBack){sameName();backQ.splice(0).forEach(f=>f());if(histWait){const w=histWait;histWait=null;if(w.open&&w._hist)pushHist(w);}}return;} // our own step back after a window closed by its button
   if($('#cl').open){$('#cl').close();if(clFor&&clFor.open)pushHist(clFor);return;}
   const d=[...document.querySelectorAll('dialog[open]')].pop();
   if(d&&d._hist&&ASK_CLOSE[d.id]&&unsaved(d)){pushHist(d);askClose(d);return;}
-  if(d&&d._hist){popping=true;d._hist=false;d.close();popping=false;}
+  if(d&&d._hist){popping=true;d._hist=false;d.close();popping=false;return;}
+  if(!d)syncView();
 });
+// the open account or product was given another name: its history entry follows
+function sameName(){
+  const st=history.state,v=st&&!st.dlg&&st.view,n=v&&viewOf(v.k);
+  if(n&&n!==v.name)try{history.replaceState({view:{k:v.k,name:n}},'');}catch(e){}
+}
 
 function onSubmit(sel,fn){
   $(sel).addEventListener('submit',async e=>{
@@ -2171,7 +2214,7 @@ function suggest(sel,kind,owing){
     box.style.maxHeight=box.children.length>n?Math.round(h*(n+.5)+5)+'px':'none';
   };
   if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(!box.hidden)[120,500].forEach(t=>setTimeout(()=>{if(!held)fit();},t));});
-  let held=false,tx=0,ty=0,tb=null,last=0;
+  let held=false,tx=0,ty=0,tb=null,last=0,moved=0;
   const pick=btn=>{
     if(!btn||Date.now()-last<400)return;
     last=Date.now();
@@ -2184,7 +2227,9 @@ function suggest(sel,kind,owing){
   inp.addEventListener('input',show);inp.addEventListener('focus',show);
   inp.addEventListener('blur',()=>setTimeout(()=>{if(!held&&Date.now()-last>450)box.hidden=true;},200));
   // a tap chooses, a drag moves the list
-  box.addEventListener('touchstart',e=>{const t=e.touches[0];tb=e.touches.length===1?e.target.closest('button'):null;tx=t.clientX;ty=t.clientY;held=true;},{passive:true});
+  // a touch that stops a list still gliding is not a choice
+  box.addEventListener('scroll',()=>{moved=Date.now();},{passive:true});
+  box.addEventListener('touchstart',e=>{const t=e.touches[0];tb=e.touches.length===1&&Date.now()-moved>90?e.target.closest('button'):null;tx=t.clientX;ty=t.clientY;held=true;},{passive:true});
   box.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.abs(t.clientX-tx)>8||Math.abs(t.clientY-ty)>8)tb=null;},{passive:true});
   box.addEventListener('touchend',e=>{held=false;if(e.cancelable)e.preventDefault();if(tb)pick(tb);tb=null;});
   box.addEventListener('touchcancel',()=>{held=false;tb=null;});
@@ -2437,7 +2482,7 @@ $('#pr-del').addEventListener('click',async()=>{
   const it=prEdit;if(!it||!it.id)return;
   const rec=state.products.find(p=>p.id===it.id);
   try{
-    await delDoc('products',it.id);prEdit=null;curProd=null;closeDialog($('#sh-prod'));renderProducts();
+    await delDoc('products',it.id);prEdit=null;closeDialog($('#sh-prod'));if(curProd)afterBack(dropView);else renderProducts();
     undoToast('حُذف المنتج',async()=>{const c=Object.assign({},rec);delete c.id;await addDoc('products',c);toast('تمت الاستعادة');});
   }catch(err){saveFailed(err);}
 });
@@ -2455,6 +2500,7 @@ onSubmit('#f-prod',async e=>{
   if(oq>0&&!(oc>0))return bad('#pr-oc','اكتب تكلفة الواحدة للكمية الموجودة.');
   const data={name:name,price:prRaw?0:price,min:min,openQty:oq,openCost:oq>0?oc:0,raw:prRaw};
   try{
+    const open=!!old&&curProd===old;
     if(prEdit&&prEdit.id)await updDoc('products',prEdit.id,data);else await addDoc('products',data);
     if(old&&name!==old){
       for(const col of ['sales','purchases','returns','adjusts']){const ids=state[col].filter(r=>r.product===old).map(r=>r.id);for(const id of ids)await updDoc(col,id,{product:name});}
@@ -2462,7 +2508,7 @@ onSubmit('#f-prod',async e=>{
         if(m.material!==old&&!(Array.isArray(m.outs)&&m.outs.some(o=>o&&o.product===old)))continue;
         await updDoc('makes',m.id,{material:m.material===old?name:m.material,outs:m.outs.map(o=>o&&o.product===old?Object.assign({},o,{product:name}):o)});
       }
-      if(curProd===old)curProd=name;
+      if(open)curProd=name;
     }
     prEdit=null;closeDialog($('#sh-prod'));renderAll();done(old?'حُفظ المنتج':'أُضيف المنتج',name);if(old)offerUndo('حُفظ التعديل');
   }catch(err){saveFailed(err);}
@@ -2799,7 +2845,7 @@ KS.forEach(k=>{
   $('#'+k+'-monthly').addEventListener('click',()=>showMonthly(k));
   menuOn($('#'+k+'-sendb'),$('#'+k+'-sendm'));
   if(k==='cust')menuOn($('#cust-moreb'),$('#cust-morem'));
-  $('#'+k+'-back').addEventListener('click',()=>{current[k]=null;renderParty(k);window.scrollTo(0,0);});
+  $('#'+k+'-back').addEventListener('click',dropView);
   if(k==='cust'){$('#cust-ret').addEventListener('click',()=>openReturn(null));$('#cust-disc').addEventListener('click',()=>openDiscount(null));}
   if(k==='cust')$('#cust-remind').addEventListener('click',()=>{if(current.cust)openRemind(current.cust).catch(()=>toast('تعذّر تجهيز التذكير. أعد المحاولة، وإن تكرر فأغلق التطبيق وافتحه.',true));});
   $('#'+k+'-expimg').addEventListener('click',()=>{if(current[k])buildStatement(k,current[k]).catch(()=>toast('تعذّر إنشاء الصورة. أعد المحاولة، وإن تكرر فأغلق التطبيق وافتحه.',true));});
@@ -2867,9 +2913,10 @@ $('#q-pay').addEventListener('click',()=>openPay('cust',''));
 $('#add-sale').addEventListener('click',()=>newDocFor('sale'));
 $('#add-purchase').addEventListener('click',()=>newDocFor('buy'));
 /* tapping the section you are already in brings you back to its start (e.g. from an account to the full list) */
-document.querySelectorAll('.bnav a').forEach(a=>a.addEventListener('click',()=>{
+document.querySelectorAll('.bnav a').forEach(a=>a.addEventListener('click',e=>{
   const t=a.dataset.tab,h=location.hash.replace('#','');if(navTab(h)!==t&&!(t==='home'&&!location.hash))return;
-  KS.forEach(k=>{if(KINDS[k].tab===h)current[k]=null;});if(t==='products')curProd=null;clearSearch();window.scrollTo({top:0,behavior:'smooth'});
+  e.preventDefault();const k=tabKey();if(k&&viewOf(k)){dropView();return;}
+  clearSearch();window.scrollTo({top:0,behavior:'smooth'});
 }));
 onSubmit('#f-pay',async e=>{
   e.preventDefault();if(!guard())return;
@@ -2910,7 +2957,7 @@ document.addEventListener('click',async e=>{
   if(ep2){openProdSheet(ep2.dataset.editprod);return;}
   const pn=e.target.closest('[data-pnew]');
   if(pn){newDocFor(pn.dataset.pnew,curProd);return;}
-  if(e.target.closest('#prod-back')){curProd=null;renderProducts();window.scrollTo(0,0);return;}
+  if(e.target.closest('#prod-back')){dropView();return;}
   const mk=e.target.closest('[data-mknew]');
   if(mk){openMake(null,mk.dataset.mknew);return;}
   const aj=e.target.closest('[data-adjnew]');
@@ -3038,10 +3085,11 @@ onSubmit('#f-ed',async e=>{
       {const m=name!==old&&sameAs(partyList(it.k),name,old);if(m)return bad('#ed-party',m.name===name?K.dup:K.dup.replace(/\.$/,' باسم «'+m.name+'».'));}
       if(phone!==(it.old.phone||'')&&!phoneOk($('#f-ed'),phone,t=>bad('#ed-phone',t)))return;
       // the opening debt stays with the person (only name and phone change here)
+      const open=current[it.k]===old; // a page with nothing recorded yet loses its old name at once
       if(it.old.id)await updDoc(K.people,it.old.id,{name:name,phone:phone});
       else await addDoc(K.people,{name:name,phone:phone});
       if(name!==old){
-        if(current[it.k]===old)current[it.k]=name;
+        if(open)current[it.k]=name;
         const rmd=state.settings.reminded||{};if(it.k==='cust'&&rmd[old]){rmd[name]=rmd[old];delete rmd[old];persist();}
         const patch={};patch[K.key]=name;
         for(const col of it.k==='cust'?[K.docs,K.pays,'returns','discounts']:[K.docs,K.pays]){
@@ -3277,7 +3325,8 @@ function parseCommand(text){
   }
   // «كم على مريم», «باقي محمد», «رصيد سالم»: the balance, and the account opens
   const ASKW=['كم','باقي','الباقي','رصيد','دين','يبقي','بقي'];
-  if(T.length>1&&(T[0].n==='كم'||ASKW.slice(1,4).includes(T[0].n))&&!T.some(t=>isSale(t)||isBuy(t)||PAYW.has(t.n))&&!runs.length){
+  const how=T.some(t=>t.n==='كم'); // «مريم كم عليها» too
+  if(T.length>1&&(how||ASKW.slice(1,4).includes(T[0].n))&&!T.some(t=>isSale(t)||isBuy(t)||PAYW.has(t.n))&&(how||!runs.length)){
     const wi=T.map((t,i)=>i).filter(i=>!NOISE.includes(T[i].n)&&!ASKW.includes(T[i].n)&&!['لي','عند','عنده','عندها','له','لها','عليه','عليها'].includes(T[i].n));
     if(wi.length){
       const c=anyParty(0,T.length,wi.map(i=>T[i].raw).join(' '));
@@ -3645,7 +3694,7 @@ const onMark=()=>{
 $('#mark').addEventListener('click',onMark);
 $('#mark').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onMark();}});
 $('#bk-later').addEventListener('click',()=>{try{sessionStorage.setItem('bk-later','1');}catch(e){}bannerCheck();});
-function restored(msg){current.cust=null;current.supp=null;persist();clearUnsaved();bannerCheck();renderAll();closeDialog(dlg);iconBannerCheck();toast(msg);}
+function restored(msg){setView(null);persist();clearUnsaved();bannerCheck();renderAll();closeDialog(dlg);afterBack(dropView);iconBannerCheck();toast(msg);}
 /* restoring: straight away into an empty app (nothing to lose, e.g. right after re-adding it),
    otherwise through a clear confirmation window with two big buttons and no time limit */
 let pendingRestore=null;
