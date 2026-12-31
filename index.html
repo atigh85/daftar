@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-31 12:48";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-31 13:24";</script>
 <!-- the fonts live with the app (fonts/), so the first screen is drawn in them from the start, also offline -->
 <link rel="preload" href="fonts/plex-ar-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/plex-ar-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -121,12 +121,13 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 .sugwrap{position:relative;display:block;min-width:0}
 .bar .sugwrap{flex:1 1 160px;max-width:220px}
 .bar .sugwrap input{max-width:none}
-.sug{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 28px rgba(20,40,110,.18);padding:4px;touch-action:none}
+.sug{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 28px rgba(20,40,110,.18);padding:4px;touch-action:pan-y;overscroll-behavior:contain}
 .sug button{display:block;width:100%;text-align:start;border:0;background:none;color:var(--ink);padding:10px 12px;border-radius:8px;font:inherit}
 .sug button:hover,.sug button:focus-visible{background:var(--accent-soft)}
 .acts{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .del.armed,.btn.armed{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+dialog:focus,dialog:focus-visible{outline:none}
 
 .summary{display:block}
 .fig{background:var(--surface);border:0;border-radius:16px;padding:12px 14px;min-width:0;box-shadow:var(--shadow)}
@@ -392,14 +393,14 @@ input.auto{background:var(--accent-soft)!important;color:var(--accent)!important
   /* pop-up windows fill the phone screen; actions stay at the bottom */
   #settings,#pv,#mo,#ed{width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;margin:0;inset:0;border:0;border-radius:0;padding:16px}
   #settings[open],#pv[open],#mo[open],#ed[open]{display:flex;flex-direction:column}
-  #settings form,#ed form{flex:1;min-height:0;overflow:auto}
+  #settings form,#ed form{flex:1;min-height:0;overflow:auto;margin-inline:-6px;padding-inline:6px}
   #settings form>.actions:last-child,#ed form>.actions:last-child{margin-top:auto;position:sticky;bottom:0;background:var(--surface);padding-top:10px}
   #pv-body,#mo-body{flex:1;min-height:0;max-height:none}
   /* entry sheets fill the phone screen like the other windows, with big buttons at the bottom */
   dialog.sheet{width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;margin:0;inset:0;border:0;border-radius:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
   dialog.sheet[open]{display:flex;flex-direction:column}
   dialog.sheet form.entry .wide{grid-column:1/-1}
-  dialog.sheet form.entry{flex:1;min-height:0;overflow:auto;align-content:start}
+  dialog.sheet form.entry{flex:1;min-height:0;overflow:auto;align-content:start;margin-inline:-6px;padding-inline:6px}
   dialog.sheet .sheet-acts{position:sticky;bottom:0;background:var(--surface);padding-top:10px;margin-top:auto}
   #pv .actions .btn,#mo .actions .btn,#settings form>.actions:last-child .btn,#ed form>.actions:last-child .btn{flex:1;min-height:46px}
   input,select{font-size:16px}
@@ -605,6 +606,8 @@ details.help dt{font-weight:700;font-size:15px;margin-top:6px}
 details.help dd{margin:0;font-size:15px;color:var(--muted);line-height:1.6}
 .cmdnote{grid-column:1/-1;margin:-6px 0 0;font-size:13px;color:var(--muted);font-weight:600}
 .cmdnote.warn{color:var(--warn)}
+.nocost{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 0;padding:10px 12px;min-height:46px;border:0;border-radius:12px;background:var(--warn-soft);color:var(--warn-ink);font:inherit;font-size:13px;line-height:1.5;text-align:start;cursor:pointer}
+.nocost span{flex:1}.nocost b{white-space:nowrap}
 .addparty h3{grid-column:1/-1;margin:0;font-size:16px}
 .addparty .actions{grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end}
 .ptools{display:flex;flex-direction:column;gap:8px}
@@ -834,6 +837,15 @@ setTimeout(show,700);(function f(){if(done)return;var ih=window.innerHeight;if(i
   </form>
 </dialog>
 
+<dialog id="sh-nocost" class="sheet">
+  <div class="entry" style="display:block">
+    <h2>بيع بلا تكلفة</h2>
+    <p class="note" style="margin:0 0 10px">بيعت هذه المنتجات قبل تسجيل تكلفتها، فحُسب ثمنها كله ربحًا. اضغط المنتج لتكتب تكلفته.</p>
+    <div id="nocost-list" class="mlist"></div>
+    <div class="actions sheet-acts"><button class="btn" type="button" data-close>إغلاق</button></div>
+  </div>
+</dialog>
+
 <dialog id="sh-months" class="sheet">
   <div class="entry" style="display:block">
     <h2>التقارير الشهرية</h2>
@@ -972,6 +984,7 @@ setTimeout(show,700);(function f(){if(done)return;var ih=window.innerHeight;if(i
         <dt>دفعة من زبون</dt><dd>«+ دفعة»، أو اكتب: «محمد دفع 10 آلاف». إن سُجّلت على اسم خطأ، اضغطها في حسابه وصحّح الاسم.</dd>
         <dt>قُبض %</dt><dd>كم قبضت من مبيعاتك، نقدًا أو بدفعات.</dd>
         <dt>الربح</dt><dd>المبيعات ناقص تكلفة ما بعته والمصاريف. اضغطه لترى التفصيل وتقارير الشهور.</dd>
+        <dt>كم على الزبون؟</dt><dd>اكتب في خانة الأوامر أو قل: «كم على محمد»، فيظهر الباقي ويُفتح حسابه.</dd>
         <dt>كشف الحساب</dt><dd>كل حركات الزبون والرصيد بعد كل حركة.</dd>
         <dt>فاتورة الدين</dt><dd>ما اشتراه الزبون وما دفعه والباقي عليه/ها. الاثنان في «إرسال» بصفحة الزبون.</dd>
         <dt>إيصال البيع</dt><dd>بعد حفظ البيع، أو لاحقًا: اضغط البيع ثم «إرسال الإيصال».</dd>
@@ -1621,10 +1634,30 @@ function openPL(){
     (d.adj?row(d.adj>0?'− خسائر الجرد':'+ زيادة في الجرد',Math.abs(d.adj)):'')+(d.disc?row('− الخصومات',d.disc):'')+
     '<div class="tot"><span>= الربح</span><b class="'+(d.net<0?'loss':'')+'">'+amt(d.net)+'</b></div></div>'+
     '<p class="note" style="margin:12px 0 0">تكلفة البضاعة المباعة بمتوسط تكلفة كل منتج. البضاعة التي لم تُبع لا تُطرح من الربح، فهي في «قيمة المخزون».</p>'+
-    (d.noCost?'<p class="phint warn" style="margin:10px 0 0">'+arN(d.noCost,['عملية بيع واحدة','عمليتا بيع','عمليات بيع','عملية بيع'])+' لمنتجات بلا تكلفة مسجّلة (لا شراء ولا جرد)، فالربح أعلى من الحقيقي.</p>':'')+
+    (d.noCost?'<button class="nocost" type="button" id="pl-nocost"><span>'+arN(d.noCost,['عملية بيع واحدة','عمليتا بيع','عمليات بيع','عملية بيع'])+' لمنتجات بلا تكلفة مسجّلة (لا شراء ولا جرد)، فالربح أعلى من الحقيقي.</span><b>اعرضها ‹</b></button>':'')+
     '<button class="btn" type="button" id="pl-report" style="width:100%;margin-top:14px">تقرير '+(d.month?MONTHS[+d.month.slice(5)-1]:MONTHS[+today().slice(5,7)-1])+' (صورة لواتساب)</button>'+
     '<button class="btn ghost" type="button" id="pl-months" style="width:100%;margin-top:8px">تقارير كل الشهور</button>';
   openDialog($('#sh-pl'));
+}
+/* the products sold before any cost was recorded for them; a tap opens the product's window, where the
+   first count and its cost are written, and the profit is then right */
+function noCostList(){
+  const st=stockInfo(),mo=plData&&plData.month,m=new Map();
+  state.sales.forEach(r=>{if(!r.product||st.profit[r.id]!=null||(mo&&String(r.date||'').slice(0,7)!==mo))return;
+    const x=m.get(r.product)||{name:r.product,n:0,q:0,tot:0,last:''};x.n++;x.q+=Number(r.qty)||0;x.tot+=cents(r.amount);if(r.date>x.last)x.last=r.date;m.set(r.product,x);});
+  return [...m.values()].sort((a,b)=>b.tot-a.tot);
+}
+function openNoCost(){
+  const L=noCostList();if(!L.length)return;
+  $('#nocost-list').innerHTML=L.map(x=>'<button class="it" type="button" data-nc="'+esc(x.name)+'"><span class="m"><span class="n">'+esc(x.name)+'</span>'+
+    '<span class="d">'+arN(x.n,['عملية بيع واحدة','عمليتا بيع','عمليات بيع','عملية بيع'])+' · الكمية '+fq(x.q)+' · بيعت بـ<bdi dir="ltr">'+fmt(x.tot)+'</bdi></span></span><span class="a mgo">صحّحها ‹</span></button>').join('');
+  openDialog($('#sh-nocost'));
+}
+function fixCost(name){
+  const L=noCostList().find(x=>x.name===name),buy=state.purchases.filter(r=>r.product===name).map(r=>String(r.date||'')).sort()[0];
+  openProd(name);openProdSheet(name);
+  cmdNote('#sh-prod',buy&&L?'بيع هذا المنتج قبل أول شراء مسجّل له ('+dayLabel(buy)+'). إن كان تاريخ الشراء خطأ فصحّحه من صفحة المنتج، وإلا فاكتب ما كان عندك قبل البيع وتكلفة الواحدة تحت «الجرد الأول».'
+    :'لا تكلفة مسجّلة لهذا المنتج. تحت «الجرد الأول» اكتب الكمية التي كانت عندك قبل البيع وتكلفة الواحدة.',true);
 }
 /* the months since the first record, newest first, at most the last 13: any of their reports, whenever it is wanted */
 function openMonths(){
@@ -1638,7 +1671,8 @@ function openMonths(){
   openDialog($('#sh-months'));
 }
 $('#months-list').addEventListener('click',e=>{const b=e.target.closest('[data-mon]');if(!b)return;closeDialog($('#sh-months'));buildReport(b.dataset.mon).catch(()=>toast('تعذّر إنشاء التقرير. أعد المحاولة، وإن تكرر فأغلق التطبيق وافتحه.',true));});
-$('#pl-body').addEventListener('click',e=>{if(e.target.closest('#pl-months')){closeDialog($('#sh-pl'));openMonths();return;}if(!e.target.closest('#pl-report'))return;const m=plData&&plData.month?plData.month:today().slice(0,7);closeDialog($('#sh-pl'));buildReport(m).catch(()=>toast('تعذّر إنشاء التقرير. أعد المحاولة، وإن تكرر فأغلق التطبيق وافتحه.',true));});
+$('#nocost-list').addEventListener('click',e=>{const b=e.target.closest('[data-nc]');if(!b)return;const n=b.dataset.nc;closeDialog($('#sh-nocost'));fixCost(n);});
+$('#pl-body').addEventListener('click',e=>{if(e.target.closest('#pl-nocost')){closeDialog($('#sh-pl'));openNoCost();return;}if(e.target.closest('#pl-months')){closeDialog($('#sh-pl'));openMonths();return;}if(!e.target.closest('#pl-report'))return;const m=plData&&plData.month?plData.month:today().slice(0,7);closeDialog($('#sh-pl'));buildReport(m).catch(()=>toast('تعذّر إنشاء التقرير. أعد المحاولة، وإن تكرر فأغلق التطبيق وافتحه.',true));});
 $('#summary').addEventListener('click',e=>{if(e.target.closest('#open-pl')){openPL();return;}const b=e.target.closest('[data-per]');if(!b)return;period=b.dataset.per;animNext=true;renderSummary();});
 /* day headings for the lists: اليوم / أمس / 9 ديسمبر (the year only when it is not this year) */
 function dayLabel(d){
@@ -2049,12 +2083,14 @@ function askClose(d){
   $('#cl-t').textContent=d.id==='ed'||d.id==='settings'?'لم يُحفظ التغيير':'لم يُحفظ '+ASK_CLOSE[d.id]+' بعد';
   if(d.id==='sh-pay'||d.id==='sh-adj')$('#cl-t').textContent='لم تُحفظ '+ASK_CLOSE[d.id]+' بعد';
   $('#cl-d').textContent='إذا أغلقت النافذة الآن، يضيع ما كُتب فيها.';
-  c.showModal(); // no history step of its own: «back» here means «stay»
+  c.showModal();calmFocus(c); // no history step of its own: «back» here means «stay»
 }
 function pushHist(d){d._hist=true;try{history.pushState({dlg:d.id},'');}catch(e){}}
+/* a window that opens puts the focus on its first button, and the iPhone draws a ring round it: the window itself takes it */
+function calmFocus(d){const a=document.activeElement;if(a&&a.tagName==='BUTTON'&&d.contains(a)){d.tabIndex=-1;d.focus({preventScroll:true});}}
 function openDialog(d){d.querySelectorAll('form').forEach(dupClear);
   if(!d.open)d.querySelectorAll('form').forEach(f=>{delete f.dataset.big;delete f.dataset.fut;delete f.dataset.over;delete f.dataset.near;delete f.dataset.stock;delete f.dataset.loss;delete f.dataset.phone;});
-  if(d.showModal){if(!d.open)d.showModal();}else d.setAttribute('open','');
+  if(d.showModal){if(!d.open){d.showModal();calmFocus(d);}}else d.setAttribute('open','');
   if(ASK_CLOSE[d.id])d._was=formState(d);
   // one history step per open window, so the phone's back button closes it instead of leaving the app
   if(!d._hist)pushHist(d);
@@ -2121,13 +2157,21 @@ function suggest(sel,kind,owing){
     const isP=k==='prod'||k==='sprod';
     // the payment: a tap into the empty name shows who still has a balance, the largest first
     const bal=owing&&k&&!isP?new Map(partyList(k).map(c=>[c.name,c.bal])):null;
-    const m=isP&&empty?prodNames(k==='sprod').slice(0,8):bal&&empty?[...bal].filter(x=>Math.round(x[1]/100)>0).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]):k?matchNames(k,inp.value).slice(0,isP?8:5):[];
+    const m=isP&&empty?prodNames(k==='sprod'):bal&&empty?[...bal].filter(x=>Math.round(x[1]/100)>0).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]):k?matchNames(k,inp.value).slice(0,isP?undefined:5):[];
     if(!m.length||(m.length===1&&m[0]===norm(inp.value))){box.hidden=true;return;}
     const st=isP?stockInfo().map:null;
     box.innerHTML=m.map(n=>'<button type="button" data-n="'+esc(n)+'">'+esc(n)+(st&&st.get(n)?' <small class="sq'+(st.get(n).qty<0?' neg':'')+'">· الموجود <bdi dir="ltr">'+fq(st.get(n).qty)+'</bdi>'+(st.get(n).qty<0?' (أقل من صفر)':'')+'</small>':'')+(bal&&Math.round(bal.get(n)/100)>0?' <small class="sq">· الباقي '+amt(bal.get(n))+'</small>':'')+'</button>').join('');
-    box.hidden=false;
+    box.hidden=false;box.scrollTop=0;fit();
   };
-  let held=false,sx=0,sy=0,last=0;
+  // a long list ends on half a line, so it is seen that there is more, and it stays above the keyboard
+  const fit=()=>{
+    if(box.hidden||!box.firstChild)return;
+    const vv=window.visualViewport,h=box.firstChild.offsetHeight||42,room=(vv?vv.offsetTop+vv.height:innerHeight)-inp.getBoundingClientRect().bottom-12;
+    const n=Math.max(3,Math.min(6,Math.floor(room/h-.6)));
+    box.style.maxHeight=box.children.length>n?Math.round(h*(n+.5)+5)+'px':'none';
+  };
+  if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(!box.hidden)[120,500].forEach(t=>setTimeout(()=>{if(!held)fit();},t));});
+  let held=false,tx=0,ty=0,tb=null,last=0;
   const pick=btn=>{
     if(!btn||Date.now()-last<400)return;
     last=Date.now();
@@ -2139,10 +2183,11 @@ function suggest(sel,kind,owing){
   };
   inp.addEventListener('input',show);inp.addEventListener('focus',show);
   inp.addEventListener('blur',()=>setTimeout(()=>{if(!held&&Date.now()-last>450)box.hidden=true;},200));
-  box.addEventListener('touchstart',e=>{
-    const btn=e.target.closest('button');if(!btn)return;
-    e.preventDefault();pick(btn);
-  },{passive:false});
+  // a tap chooses, a drag moves the list
+  box.addEventListener('touchstart',e=>{const t=e.touches[0];tb=e.touches.length===1?e.target.closest('button'):null;tx=t.clientX;ty=t.clientY;held=true;},{passive:true});
+  box.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.abs(t.clientX-tx)>8||Math.abs(t.clientY-ty)>8)tb=null;},{passive:true});
+  box.addEventListener('touchend',e=>{held=false;if(e.cancelable)e.preventDefault();if(tb)pick(tb);tb=null;});
+  box.addEventListener('touchcancel',()=>{held=false;tb=null;});
   box.addEventListener('mousedown',e=>{e.preventDefault();held=true;});
   document.addEventListener('mouseup',()=>{held=false;});
   box.addEventListener('click',e=>pick(e.target.closest('button')));
@@ -2356,6 +2401,7 @@ const usedInMakes=n=>state.makes.some(m=>m.material===n||(Array.isArray(m.outs)&
 const madeOf=n=>state.makes.some(m=>Array.isArray(m.outs)&&m.outs.some(o=>o&&o.product===n));
 function openProdSheet(name,raw){
   const x=name?stockInfo().map.get(name):null;
+  {const n=$('#sh-prod .cmdnote');if(n)n.hidden=true;}
   prEdit=x?{name:x.name,id:x.id,rec:x.rec||null}:null;
   const r=prEdit&&prEdit.rec||{};
   $('#pr-title').textContent=prEdit?'تعديل المنتج':'منتج جديد';
@@ -3229,6 +3275,16 @@ function parseCommand(text){
     if(!c)return offer(wi,'لم أجد زبونًا أو مورّدًا بهذا الاسم. اكتب: كشف حساب ثم الاسم كما هو مسجَّل.');
     return{type:'statement',kind:c.k,name:c.name};
   }
+  // «كم على مريم», «باقي محمد», «رصيد سالم»: the balance, and the account opens
+  const ASKW=['كم','باقي','الباقي','رصيد','دين','يبقي','بقي'];
+  if(T.length>1&&(T[0].n==='كم'||ASKW.slice(1,4).includes(T[0].n))&&!T.some(t=>isSale(t)||isBuy(t)||PAYW.has(t.n))&&!runs.length){
+    const wi=T.map((t,i)=>i).filter(i=>!NOISE.includes(T[i].n)&&!ASKW.includes(T[i].n)&&!['لي','عند','عنده','عندها','له','لها','عليه','عليها'].includes(T[i].n));
+    if(wi.length){
+      const c=anyParty(0,T.length,wi.map(i=>T[i].raw).join(' '));
+      if(!c)return offer(wi,'لم أجد زبونًا أو مورّدًا بهذا الاسم. اكتب: كم على ثم الاسم كما هو مسجَّل.');
+      return{type:'balance',kind:c.k,name:c.name};
+    }
+  }
   const v=T.findIndex(t=>isSale(t)||isBuy(t));
   if(v>=0){
     const buy=isBuy(T[v]),k=buy?'supp':'cust';
@@ -3290,7 +3346,7 @@ function parseCommand(text){
     if(!c)return offer(idx,'لم أجد زبونًا أو مورّدًا بهذا الاسم. الدفعة تُسجَّل لاسم مسجَّل من قبل.');
     return{type:'payment',kind:c.k,name:c.name,date:date,desc:text_(rest(amt.e,T.length,new Set())),amount:amt.v};
   }
-  return{error:'لم أفهم الأمر. ابدأ بكلمة مثل: اشتريت، بعت، دفع، أو كشف حساب.'};
+  return{error:'لم أفهم الأمر. ابدأ بكلمة مثل: اشتريت، بعت، دفع، كشف حساب، أو كم على.'};
 }
 function markGuess(sel,name,text){
   const el=$(sel);if(!el)return false;
@@ -3312,6 +3368,12 @@ function runCommand(text){
   if(r.error&&r.suggest){cmdSug(r);return false;}
   if(r.error){toast(r.error,true);return false;}
   if(r.type==='statement'){buildStatement(r.kind,r.name).catch(()=>toast('تعذّر إنشاء الصورة. أعد المحاولة، وإن تكرر فأغلق التطبيق وافتحه.',true));return true;}
+  if(r.type==='balance'){
+    const c=partyList(r.kind).find(x=>x.name===r.name),b=c?c.bal:0,m=fmt(Math.abs(b))+' '+cur();
+    openParty(r.kind,r.name);
+    toast(Math.abs(b)<50?'لا شيء باقٍ في حساب '+r.name+'.':r.kind==='cust'?(b>0?'الباقي على '+r.name+': '+m:'دفع '+r.name+' أكثر مما عليه بـ'+m):(b>0?'الباقي للمورّد '+r.name+': '+m:'دفعتَ للمورّد '+r.name+' زيادة: '+m));
+    return true;
+  }
   if(r.type==='purchase'){
     $('#p-date').value=r.date;$('#p-supp').value=r.party;$('#p-desc').value=r.desc;$('#p-amt').value=String(r.amount);$('#p-paid').value=r.paid?String(r.paid):'';
     $('#p-prod').value=r.product||'';$('#p-qty').value=r.product?String(r.qty):'';$('#p-unit').value=r.product?String(r.unit):'';
@@ -3372,7 +3434,7 @@ function nearSync(pre){
 $('#f-cmd').addEventListener('submit',e=>{e.preventDefault();const el=$('#cmd');if(runCommand(el.value)){el.value='';el.blur();}else el.focus();});
 // examples: a tap into the empty command box lists them; a tap on one puts it in the box to edit
 (()=>{
-  const EX=['بعت لمحمد 3 عطر عود بخمسة آلاف للحبة ودفع ألفين','بعت لمحمد بعشرة آلاف ودفع ثلاثة آلاف','اشتريت من أحمد 10 مسك بألف وخمسمائة للحبة','محمد دفع خمسة آلاف','كشف حساب محمد'];
+  const EX=['بعت لمحمد 3 عطر عود بخمسة آلاف للحبة ودفع ألفين','بعت لمحمد بعشرة آلاف ودفع ثلاثة آلاف','اشتريت من أحمد 10 مسك بألف وخمسمائة للحبة','محمد دفع خمسة آلاف','كشف حساب محمد','كم على محمد'];
   const box=$('#cmd-ex'),inp=$('#cmd');
   box.insertAdjacentHTML('beforeend',EX.map(t=>'<button type="button">'+esc(t)+'</button>').join(''));
   const sync=()=>{box.hidden=!!inp.value.trim()||document.activeElement!==inp;};
