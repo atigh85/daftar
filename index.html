@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://atigh85.github.io/daftar/icons/icon-512.png">
 <script>try{if(localStorage.getItem('daftar-fs')==='big')document.documentElement.classList.add('big');}catch(e){}</script>
-<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-31 08:01";</script>
+<script>window.DAFTAR_LOCAL=true;window.DAFTAR_BUILD="2026-12-31 11:01";</script>
 <!-- the fonts live with the app (fonts/), so the first screen is drawn in them from the start, also offline -->
 <link rel="preload" href="fonts/plex-ar-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/plex-ar-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -1102,11 +1102,14 @@ const fmt=c=>(Math.round(c/100)||0).toLocaleString('en-US');
 // exact (with fractions when there are any): for amounts written into an input, which are saved as they are
 const fmtx=c=>(c/100).toLocaleString('en-US',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
 const cur=()=>state.settings.cur||'';
+// some phones have a comma where others have the dot: «1,5» is one and a half; «1,500» is still a thousand and a half
+const decComma=s=>/^(\d+|\d{1,3}(,\d{3})+),\d{1,2}$/.test(s)?s.replace(/,(\d{1,2})$/,'.$1'):s;
 function parseAmount(v,qty){
   let s=String(v).trim()
     .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
     .replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
-    .replace(/٫/g,'.').replace(/[,٬\s]/g,'');
+    .replace(/٫/g,'.').replace(/[٬\s]/g,'');
+  s=decComma(s).replace(/,/g,'');
   // money is in whole ouguiya, so «10.000» or «1.250.000» is written with a dot for the thousands
   if(!qty&&/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
   if(!/^\d+(\.\d+)?$/.test(s))return NaN;
@@ -1919,11 +1922,17 @@ function toast(msg,err){undoFn=null;$('#toast').classList.remove('act');const t=
 // paying more than the value is allowed (it leaves a credit) but is usually a typo: ask once, accept on the second press
 /* an amount or a date that is very likely a slip (an extra zero, next year instead of this one):
    asked once, a second tap saves it as written. Past the limit an amount is refused. */
+/* the same warning asked before, and long enough ago to have been read: a double tap is not an answer */
+function asked(form,k,key){
+  const at=k+'At',now=Date.now();
+  if(form.dataset[k]===key)return now-Number(form.dataset[at]||0)>=600;
+  form.dataset[k]=key;form.dataset[at]=String(now);return false;
+}
 const BIG_AMT=10000000,MAX_AMT=100000000000;
 function sureOk(form,amtSel,amount,dateSel,date,oldDate){
   if(amtSel&&amount>MAX_AMT){bad(amtSel,'المبلغ أكبر من المسموح ('+fmt(cents(MAX_AMT))+'). راجع عدد الأصفار.');return false;}
-  if(amtSel&&amount>=BIG_AMT&&form.dataset.big!==String(amount)){form.dataset.big=String(amount);bad(amtSel,'المبلغ كبير: '+fmt(cents(amount))+' '+cur()+'. راجع الأصفار، وإن كان صحيحًا اضغط الزر مرة أخرى.');return false;}
-  if(dateSel&&date>today()&&date!==oldDate&&form.dataset.fut!==date){form.dataset.fut=date;bad(dateSel,'التاريخ بعد اليوم: '+arDate(date)+'. إن كان صحيحًا اضغط الزر مرة أخرى.');return false;}
+  if(amtSel&&amount>=BIG_AMT&&!asked(form,'big',String(amount))){bad(amtSel,'المبلغ كبير: '+fmt(cents(amount))+' '+cur()+'. راجع الأصفار، وإن كان صحيحًا اضغط الزر مرة أخرى.');return false;}
+  if(dateSel&&date>today()&&date!==oldDate&&!asked(form,'fut',date)){bad(dateSel,'التاريخ بعد اليوم: '+arDate(date)+'. إن كان صحيحًا اضغط الزر مرة أخرى.');return false;}
   return true;
 }
 /* the very same entry saved again within a few minutes is usually a slip (forgotten, or dictated twice): say so once inside
@@ -1955,8 +1964,7 @@ function dupOk(form,col,rec,keys,what){
 });
 function overOk(form,sel,paid,amount){
   const key=paid+'/'+amount;
-  if(!(paid>amount)||form.dataset.over===key)return true;
-  form.dataset.over=key;
+  if(!(paid>amount)||asked(form,'over',key))return true;
   bad(sel,'المدفوع ('+fmt(cents(paid))+') أكبر من القيمة ('+fmt(cents(amount))+'). إن كان صحيحًا اضغط الزر مرة أخرى.');
   return false;
 }
@@ -1983,7 +1991,7 @@ document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest
 function guard(){if(!ready){toast('لحظة، جارٍ تجهيز الحفظ…');return false;}return true;}
 function saveFailed(e){toast(e&&e.code==='quota_exceeded'?'امتلأت مساحة البيانات. احذف سجلات قديمة ثم أعد المحاولة.':'تعذّر الحفظ. قد لا تملك صلاحية التعديل على هذه الصفحة.',true);}
 function openDialog(d){d.querySelectorAll('form').forEach(dupClear);
-  if(!d.open)d.querySelectorAll('form').forEach(f=>{delete f.dataset.big;delete f.dataset.fut;delete f.dataset.over;delete f.dataset.near;});
+  if(!d.open)d.querySelectorAll('form').forEach(f=>{delete f.dataset.big;delete f.dataset.fut;delete f.dataset.over;delete f.dataset.near;delete f.dataset.stock;});
   if(d.showModal){if(!d.open)d.showModal();}else d.setAttribute('open','');
   // one history step per open window, so the phone's back button closes it instead of leaving the app
   if(!d._hist){d._hist=true;try{history.pushState({dlg:d.id},'');}catch(e){}}
@@ -2102,8 +2110,7 @@ function stockOk(form,sel,prod,qty,skipId){
   const x=stockInfo(skipId).map.get(prod);
   if(!x||!(qty>x.qty))return true;
   const key=prod+'/'+qty;
-  if(form.dataset.stock===key)return true;
-  form.dataset.stock=key;
+  if(asked(form,'stock',key))return true;
   bad(sel,'الكمية ('+fq(qty)+') أكبر من الموجود ('+fq(x.qty)+'). إن كان صحيحًا اضغط الزر مرة أخرى.');
   return false;
 }
@@ -2461,7 +2468,7 @@ onSubmit('#f-ret',async e=>{
   if(!sureOk($('#f-ret'),'#rt-unit',q*u,'#rt-date',date,rtEdit&&rtEdit.date))return;
   const f=e.currentTarget,bought=state.sales.filter(x=>x.customer===rtCust&&x.product===prod).reduce((t,x)=>t+Number(x.qty||0),0)-
     state.returns.filter(x=>x.customer===rtCust&&x.product===prod&&(!rtEdit||x.id!==rtEdit.id)).reduce((t,x)=>t+Number(x.qty||0),0);
-  if(q>bought+1e-9&&f.dataset.over!==prod+'/'+q){f.dataset.over=prod+'/'+q;return bad('#rt-qty',(bought>0?'الكمية ('+fq(q)+') أكبر مما اشتراه/ته ولم يُرجعه/تُرجعه ('+fq(bought)+').':'لم يُسجَّل بيع «'+prod+'» لـ'+rtCust+'.')+' إن كان صحيحًا اضغط الزر مرة أخرى.');}
+  if(q>bought+1e-9&&!asked(f,'over',prod+'/'+q))return bad('#rt-qty',(bought>0?'الكمية ('+fq(q)+') أكبر مما اشتراه/ته ولم يُرجعه/تُرجعه ('+fq(bought)+').':'لم يُسجَّل بيع «'+prod+'» لـ'+rtCust+'.')+' إن كان صحيحًا اضغط الزر مرة أخرى.');
   delete f.dataset.over;
   const data={date:date,customer:rtCust,product:prod,qty:q,amount:Math.round(q*u*100)/100,refund:$('#rt-cash').checked};
   try{if(rtEdit)await updDoc('returns',rtEdit.id,data);else await addDoc('returns',data);
@@ -2495,7 +2502,7 @@ onSubmit('#f-disc',async e=>{
   if(!date)return bad('#dc-date','اختر التاريخ.');
   if(!sureOk(f,'#dc-amt',a,'#dc-date',date,dcEdit&&dcEdit.date))return;
   const c=partyList('cust').find(x=>x.name===dcCust),bal=(c?c.bal:0)+(dcEdit?cents(dcEdit.amount):0);
-  if(cents(a)>bal&&f.dataset.over!==String(a)){f.dataset.over=String(a);return bad('#dc-amt','الخصم أكبر من الباقي عليه/ها ('+fmt(bal)+'). إن كان صحيحًا اضغط الزر مرة أخرى.');}
+  if(cents(a)>bal&&!asked(f,'over',String(a))){return bad('#dc-amt','الخصم أكبر من الباقي عليه/ها ('+fmt(bal)+'). إن كان صحيحًا اضغط الزر مرة أخرى.');}
   const data={date:date,customer:dcCust,amount:a,reason:norm($('#dc-why').value)};
   try{if(dcEdit)await updDoc('discounts',dcEdit.id,data);else await addDoc('discounts',data);
     closeDialog($('#sh-disc'));renderAll();done('سُجّل الخصم',dcCust+' · '+fmt(cents(a)));dcEdit=null;}catch(err){saveFailed(err);}
@@ -2601,7 +2608,7 @@ onSubmit('#f-make',async e=>{
   if(!date)return bad('#mk-date','اختر التاريخ.');
   if(!sureOk(f,null,0,'#mk-date',date,mkEdit&&mkEdit.rec.date))return;
   const x=stockInfo(mkEdit&&mkEdit.id).map.get(v.material);
-  if(x&&v.mq>x.qty+1e-9){const key=v.material+'/'+v.mq;if(f.dataset.over!==key){f.dataset.over=key;return bad('#mk-mq','الكمية المستعملة ('+fq(v.mq)+') أكبر من الموجود ('+fq(x.qty)+'). إن كان صحيحًا اضغط الزر مرة أخرى.');}}
+  if(x&&v.mq>x.qty+1e-9){const key=v.material+'/'+v.mq;if(!asked(f,'over',key))return bad('#mk-mq','الكمية المستعملة ('+fq(v.mq)+') أكبر من الموجود ('+fq(x.qty)+'). إن كان صحيحًا اضغط الزر مرة أخرى.');}
   const outs=v.rows.map(r=>({product:r.product,qty:r.qty,price:r.price}));
   try{
     for(const o of outs){
@@ -2704,12 +2711,11 @@ function balSync(){
   $('#y-all').hidden=!(v>0);
 }
 /* more than what is left is allowed (an advance) but is usually an extra zero: asked once */
-function payOverOk(form,k,c,amount){
-  const key=k+'/'+c.name+'/'+amount,now=Date.now();
+function payOverOk(form,k,c,amount,sel){
+  const key=k+'/'+c.name+'/'+amount;
   if(cents(amount)-Math.max(c.bal,0)<100)return true; // under one ouguiya is only the rounding shown
-  if(form.dataset.over===key)return now-Number(form.dataset.overAt)>=600; // a double tap is not an answer
-  form.dataset.over=key;form.dataset.overAt=String(now);
-  bad('#y-amt',(Math.round(c.bal/100)>0?'الدفعة ('+fmt(cents(amount))+') أكبر من الباقي ('+fmt(c.bal)+').':'لا باقٍ في هذا الحساب.')+' إن كان صحيحًا اضغط الزر مرة أخرى.');
+  if(asked(form,'over',key))return true;
+  bad(sel||'#y-amt',(Math.round(c.bal/100)>0?'الدفعة ('+fmt(cents(amount))+') أكبر من الباقي ('+fmt(c.bal)+').':'لا باقٍ في هذا الحساب.')+' إن كان صحيحًا اضغط الزر مرة أخرى.');
   return false;
 }
 $('#y-party').addEventListener('input',balSync);
@@ -2906,6 +2912,9 @@ onSubmit('#f-ed',async e=>{
       if(!(amount>0))return bad('#ed-amt','اكتب المبلغ رقمًا أكبر من صفر.');
       if(!sureOk($('#f-ed'),prod?'#ed-unit':'#ed-amt',amount,'#ed-date',date,it.rec&&it.rec.date))return;
       if(it.mode==='pay'){
+        // raised above what is left without this payment: asked once, as for a new one
+        const c=amount>Number(it.rec.amount)&&partyList(it.k).find(x=>x.name===it.rec[K.key]);
+        if(c&&!payOverOk($('#f-ed'),it.k,{name:c.name,bal:c.bal+cents(it.rec.amount)},amount,'#ed-amt'))return;
         await updDoc(it.col,it.id,{date:date,amount:amount,desc:it.at?it.rec.desc:(desc||'دفعة')});
       }else{
         const party=knownName(partyList(it.k),norm($('#ed-party').value));
@@ -2992,7 +3001,7 @@ const PERW=new Set(['للحبه','الحبه','حبه','للواحده','الو�
 const isCur=n=>n==='اوقيه'||n==='اوقيات'||n==='الاوقيه'||n==='والاوقيه'||n===nrm(cur());
 function numTok(n){
   // «10.000» is ten thousand, as in the money fields
-  const tryIt=x=>(/^\d{1,3}(\.\d{3})+$/.test(x)&&(x=x.replace(/\./g,'')),/^\d[\d,]*(\.\d+)?$/.test(x)?{t:'d',v:parseFloat(x.replace(/,/g,''))}:(NUM[x]||null));
+  const tryIt=x=>(x=decComma(x),/^\d{1,3}(\.\d{3})+$/.test(x)&&(x=x.replace(/\./g,'')),/^\d[\d,]*(\.\d+)?$/.test(x)?{t:'d',v:parseFloat(x.replace(/,/g,''))}:(NUM[x]||null));
   let r=tryIt(n);if(r)return{t:r.t,v:r.v,b:false};
   let w=n;
   if(w[0]==='و'){w=w.slice(1);r=tryIt(w);if(r)return{t:r.t,v:r.v,b:false};}
