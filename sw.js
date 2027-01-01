@@ -1,6 +1,6 @@
 // BUILD must equal version.txt and window.DAFTAR_BUILD in index.html
-const BUILD = '2026-12-31 14:24';
-const CACHE = 'daftar-v109';
+const BUILD = '2027-01-01 18:37';
+const CACHE = 'daftar-v110';
 const EXTRA = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png',
   'icons/icon-maskable-512.png', 'icons/logo.svg'];
 // the fonts live with the app (fonts/) and keep their own copy across versions: saved once, never fetched
